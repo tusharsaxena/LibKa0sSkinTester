@@ -803,6 +803,17 @@ test("AD-86-ST: the showroom's marks are W.HeaderButtons', settings beside the c
     assertTrue(hb.optOut == nil, "no opt-out")
 end)
 
+test("ST-HB: the showroom's own title strip stays as it was, no extras and no badge", function()
+    -- Characterization (ST-HB, LibKa0s v1.124.0 re-vendor, WidgetsHeader 3): the owner's ruling leaves
+    -- the showroom's title bar alone; the badge sample lives in Library widgets instead.
+    local _, mock = opened()
+    local hb = window(mock).headerButtons
+    assertTrue(next(hb.extras) == nil, "no extras on the title strip")
+    assertEqual(table.concat(hb.order, ","), "settings,close", "still settings, close")
+    assertTrue(hb.settings:GetBadge() == nil, "the settings mark is not badged")
+    assertTrue(hb.settings.badge == nil, "and draws no badge square")
+end)
+
 test("AD-86-ST: the settings mark sits on S.Band's middle with the close, in every skin", function()
     local NS, mock = bandOpened()
     local f = window(mock)

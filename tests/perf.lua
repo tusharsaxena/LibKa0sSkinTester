@@ -251,9 +251,14 @@ NS.Showroom.Hide()
 -- only on Refresh. A skin change is one click, so the figure is accepted. Pinned as before: the API
 -- count measured, the bytes measured plus about 20, to the nearest 10.
 --
+-- Re-pinned 2026-12-01 (ST-HB) at 1624 calls and 274949.3 bytes, stable over four runs: +5 calls and
+-- +1384 bytes over ST-FEED's measured figure, the Library widgets header-mark sample (W.HeaderButtons,
+-- WidgetsHeader 3) repainted on the switch: its bar's TitleBar paint and its four shown marks' replay,
+-- the two badged ones repainting their square and their art in win.bg. Pinned as before.
+--
 -- Raise a ceiling only by re-measuring and saying why; a rise IS the finding. A LibKa0s re-vendor or a
 -- new sample moves the repaint's figures, so that is the moment to re-measure and re-pin them.
-local REPAINT_MAX_BYTES, REPAINT_MAX_API = 273590, 1619
+local REPAINT_MAX_BYTES, REPAINT_MAX_API = 274970, 1624
 assert_(repaint.apiPerIter <= REPAINT_MAX_API,
     ("skinRepaint made %.1f API calls, over its pinned %d"):format(repaint.apiPerIter, REPAINT_MAX_API))
 local CEILINGS = {

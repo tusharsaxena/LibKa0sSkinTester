@@ -28,6 +28,14 @@ local addonName, NS = ...
 --                        and BarFillColor at a still 60%, the glow in GlowColor. Repainted on every
 --                        looks change while shown; released when the showroom hides, taken again
 --                        when it shows. A library without Feed.PreviewRow leaves the cell empty
+--   header marks         a W.HeaderButtons strip on a title bar of its own (WidgetsHeader 3, LibKa0s
+--                        v1.123.0, ST-HB): a plain eye mark, a mark badged in its icon.tint, one
+--                        badged in sem.good, a chevron turned 180 degrees by a reversed texCoord, and
+--                        a mark built hidden (shown = false) that the eye shows and hides, so the
+--                        strip re-lays. A companion strip: no settings mark and no close. The badged
+--                        art is drawn in win.bg and every square follows a skin switch. A library
+--                        before WidgetsHeader 3 leaves the cell empty (minor 2 would draw every mark
+--                        shown and unbadged). The showroom's own title strip is left as it was
 --
 -- Built only through the sample's own frames; the tooltip is the client's GameTooltip, as the drag
 -- handle draws it in every host.
@@ -287,6 +295,41 @@ local TOAST_SPEC = {
 }
 local widgetsBody   -- the section's body, for the looks-change repaint
 
+-- The header-mark sample (ST-HB). Every icon is one this addon already declares (CLAUDE.md).
+local STRIP_W, STRIP_H = 220, 24
+local STRIP_CAPTION = "HeaderButtons (badges: icon.tint, sem.good; a turned crop; a hidden mark)"
+
+--- The Widgets major, only where its header marks carry a badge, a crop and a shown flag.
+local function headerWidgets()
+    local W = widgets()
+    local minor = W and type(W.MODULES) == "table" and W.MODULES.WidgetsHeader
+    if type(minor) ~= "number" or minor < 3 or type(W.HeaderButtons) ~= "function" then return nil end
+    return W
+end
+
+local function headerStrip(g, body, paint)
+    local cell = g:Add(STRIP_W, STRIP_H, STRIP_CAPTION)
+    local W = headerWidgets()
+    if not W then return end
+    local bar = boxed(cell, STRIP_W, STRIP_H)
+    local title = label(bar, "Header marks", "GameFontNormal")
+    bar.title = title
+    paint("TitleBar", bar, { text = title })
+    local hb
+    local function toggle()
+        local hidden = hb.extras.hidden
+        hidden:SetShownState(not hidden:GetShownState())
+    end
+    hb = W.HeaderButtons(bar, { owner = addonName, companion = true, close = false, extras = {
+        { key = "toggle", icon = "eye", tip = "Show or hide the hidden mark", onClick = toggle },
+        { key = "badged", icon = "copy", badge = true, tip = "Badged in icon.tint" },
+        { key = "token", icon = "confirm", badge = "sem.good", tip = "Badged in sem.good" },
+        { key = "crop", icon = "chevron-up", texCoord = { 1, 0, 1, 0 }, tip = "Turned by its texCoord" },
+        { key = "hidden", icon = "info", shown = false, tip = "Built hidden: shown = false" },
+    } })
+    body.headerBar, body.headerStrip = bar, hb
+end
+
 local function paintToast(body)
     if body.toast then body.toastHeight = body.toast:Paint(TOAST_SPEC, TOAST_FRAC) end
 end
@@ -327,6 +370,7 @@ R.AddSection("widgets", L["Library widgets"], function(body, paint)
     cascade(g, body, paint)
     g:Break()
     toastRow(g, body)
+    headerStrip(g, body, paint)
     widgetsBody = body
     return g:Height()
 end)
