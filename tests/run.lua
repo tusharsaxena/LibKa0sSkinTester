@@ -254,5 +254,8 @@ Kit.run{
         { name = "test_skin_values", dir = "tests/_kit/" },
         { name = "test_skin_switch", dir = "tests/_kit/" },
         { name = "test_client_globals", dir = "tests/_kit/" },
+        -- The TOC comment-path gate (toc-file-§5), new in kit revision 68: every path a TOC comment
+        -- names must resolve on disk.
+        { name = "test_toc_paths", dir = "tests/_kit/" },
     },
 }

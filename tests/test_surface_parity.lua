@@ -160,6 +160,10 @@ test("parity: the Options helpers stub carries the whole live surface", function
         -- copy.
         "FONT_FLAGS", "FONT_FLAGS_SORT", "VISIBILITY_VALUES", "VISIBILITY_SORT",
         "MASTER_GROUP", "CLASS_COLOR_NOTE",
+        -- The icon chooser row and its shared lease (Options 39, OptionsIconChooser, LibKa0s v1.123.0).
+        -- This addon has no icon chooser call site, so the stub carries none of the five.
+        "IconChooser", "IconChooserLease", "IconChooserStandDown", "IconChooserStandUp",
+        "IconChooserIsStoodDown",
     })
 end)
 
