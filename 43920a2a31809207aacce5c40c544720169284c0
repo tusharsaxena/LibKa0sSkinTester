@@ -1,0 +1,1 @@
+SD124-ST pass: docs-only (ARCHITECTURE, testing.md); OnLooksChanged subscriber list, ST-HB specimen, kit rev 68 / v1.124.0, test_toc_paths+test_client_globals verified against code; all comment citations resolve; no lua/toc/vendored/frozen edits; CRLF as declared; gate 968 passed/0 failed/1 skipped (969) Retail and Forever, luacheck 0/0 in 85 files
