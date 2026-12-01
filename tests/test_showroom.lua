@@ -317,6 +317,61 @@ test("AD-92-ST: unreadable geometry attaches the sample above the button, never 
     assertEqual(p[4], 0); assertEqual(p[5], Tip.TIP_GAP, "TIP_GAP above the button")
 end)
 
+test("RV124A-ST: the sample tooltip is placed through one PlaceOr call, a body element's, against the showroom",
+    function()
+    -- red under: the host chain (PlaceBeside, else PlaceAttached, else its own attach-above) kept
+    -- in place of LibKa0s-Tooltip-1.0 minor 2's PlaceOr, which runs that same chain in one call.
+    local NS, mock = opened()
+    local Tip = mock.LibStub("LibKa0s-Tooltip-1.0")
+    local calls, real = {}, Tip.PlaceOr
+    assertTrue(type(real) == "function", "the vendored Tooltip carries PlaceOr (minor 2)")
+    rawset(Tip, "PlaceOr", function(tip, el, kind, group, o)
+        calls[#calls + 1] = { tip = tip, el = el, kind = kind, group = group, opts = o }
+        return real(tip, el, kind, group, o)
+    end)
+    local ok, err = pcall(hoverSample, NS)
+    rawset(Tip, "PlaceOr", real)
+    assertTrue(ok, tostring(err))
+    assertEqual(#calls, 1, "one PlaceOr per hover")
+    local c = calls[1]
+    assertEqual(c.tip, NS.Showroom.sampleTooltip, "the sample's own frame")
+    assertEqual(c.el, NS.Showroom.Section("overlays").tipButton, "placed by the hovered button")
+    assertEqual(c.kind, "body", "a body element: beside the group, else attached")
+    assertEqual(c.group, window(mock), "the window group is the showroom")
+    assertTrue(type(c.opts) == "table" and c.opts.comparisons == false, "no comparison anchor type")
+end)
+
+test("RV124A-ST: Tip.Replace re-runs the whole place-or-attach chain for the sample tooltip", function()
+    -- PlaceOr remembers itself as one call, so a re-place after the tooltip changes size runs
+    -- PlaceBeside again (and the fallback after it), never a lone PlaceAttached.
+    local NS, mock = opened()
+    local Tip = mock.LibStub("LibKa0s-Tooltip-1.0")
+    local beside, real = 0, Tip.PlaceBeside
+    rawset(Tip, "PlaceBeside", function(...) beside = beside + 1; return real(...) end)
+    local ok, err = pcall(function()
+        hoverSample(NS)
+        Tip.Replace(NS.Showroom.sampleTooltip)
+    end)
+    rawset(Tip, "PlaceBeside", real)
+    assertTrue(ok, tostring(err))
+    assertEqual(beside, 2, "the hover, then Replace, each ran PlaceBeside")
+end)
+
+test("RV124A-ST: a Tooltip with no PlaceOr still attaches the sample above the button, 2 px off", function()
+    -- The degraded path: no library minor 2 to ask, so the host's own attach-above, never a corner.
+    local NS, mock = opened()
+    local Tip = mock.LibStub("LibKa0s-Tooltip-1.0")
+    local real = Tip.PlaceOr
+    rawset(Tip, "PlaceOr", nil)
+    local ok, tip, points, btn = pcall(hoverSample, NS)
+    rawset(Tip, "PlaceOr", real)
+    assertTrue(ok, tostring(tip))
+    assertEqual(#points, 1, "one point")
+    local p = points[1]
+    assertEqual(p[1], "BOTTOM"); assertEqual(p[2], btn); assertEqual(p[3], "TOP")
+    assertEqual(p[4], 0); assertEqual(p[5], 2, "the standard's 2 px gap above the button")
+end)
+
 test("AD-92-ST: no tooltip of this addon follows the cursor or sits on a corner offset", function()
     -- The addon's own code: core/, modules/ and settings/ (libs/ and the kit are the library's).
     local files = {}

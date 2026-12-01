@@ -13,7 +13,7 @@
 --
 -- The binding API is the kit's tests/_kit/mock_bindings.lua, which tests/wow_mock.lua installs on
 -- every mock. Every case builds its own instance, so a case that presses a key through
--- Kit.keybindThroughTab names that instance's mock first (T.useBindingMock, tests/run.lua).
+-- Kit.keybindThroughTab hands it that instance's mock as the fifth argument (kit revision 68).
 
 local T = _G.SKINTESTER_TEST
 local test, assertEqual, assertTrue, assertFalse, assertNil =
@@ -81,7 +81,6 @@ local function keybindRows()
     H.KeybindRows = real
     if not ok then error(err, 0) end
     assertTrue(type(rows) == "table", "the Keybindings tab drew no rows")
-    T.useBindingMock(mock)
     return NS, mock, rows
 end
 
@@ -160,7 +159,7 @@ test("keybinds: a key bound through the tab is the client's key (GetBindingKey),
 function()
     local _, mock, rows = keybindRows()
     assertNil(mock.GetBindingKey(COMMAND), "starts unbound")
-    local status = T.keybindThroughTab(rows[1], 1, "K", { ctrl = true })
+    local status = T.keybindThroughTab(rows[1], 1, "K", { ctrl = true }, mock)
     assertEqual(mock.GetBindingKey(COMMAND), "CTRL-K", "the tab wrote the client's store")
     assertEqual(status, mock.KEY_BOUND, "the outcome line, in the client's words")
     assertEqual(mock.__savedBindingSets[#mock.__savedBindingSets], mock.GetCurrentBindingSet(),
@@ -185,8 +184,8 @@ function()
     -- The owner's follow-up to 015: the tab binds slot 1 only; a second key comes from Options ->
     -- Keybindings and is counted on the button, never dropped from view.
     local _, mock, rows = keybindRows()
-    T.keybindThroughTab(rows[1], 1, "F5")
-    local status = T.keybindThroughTab(rows[1], 2, "F6")
+    T.keybindThroughTab(rows[1], 1, "F5", nil, mock)
+    local status = T.keybindThroughTab(rows[1], 2, "F6", nil, mock)
     assertEqual(status, mock.KEY_BOUND, "the second key is the client's KEY_BOUND line")
     local a, b = mock.GetBindingKey(COMMAND)
     assertEqual(a, "F5", "slot 1 is the key the button bound")
@@ -215,4 +214,24 @@ test("keybinds: in combat the tab refuses, and no binding is written or saved", 
     local listener = lib.__keybindListener
     assertFalse(listener ~= nil and listener:IsShown(), "a capture started in combat")
     assertEqual(statusText(rows[1]), lib.KEYBIND_STRINGS.COMBAT, "the outcome line says why")
+end)
+
+test("RV124A-ST: the suites hand Kit.keybindThroughTab their mock, never the kit's private field", function()
+    -- red under: a host write to the kit's private exposed-mock field (kit revision 42's
+    -- workaround), which a later kit could rename and so silently break the presses above. Kit
+    -- revision 68 takes the mock as keybindThroughTab's fifth argument instead.
+    local root = T.root or "."
+    local p = io.popen('ls "' .. root .. '/tests"')
+    local seen = 0
+    for name in p:lines() do
+        if name:match("%.lua$") then
+            local fh = assert(io.open(root .. "/tests/" .. name, "rb"))
+            local src = fh:read("*a"); fh:close()
+            seen = seen + 1
+            assertTrue(src:find("__exposed" .. "Mock", 1, true) == nil,
+                "tests/" .. name .. " writes the kit's private mock field")
+        end
+    end
+    p:close()
+    assertTrue(seen > 5, "the host suites were listed")
 end)

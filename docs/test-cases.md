@@ -267,7 +267,7 @@ Total.
 - skin default: a fresh profile stores and wears the client's default skin
 - skin default: Reset puts the profile back on the client's default skin
 
-### test_showroom.lua (44)
+### test_showroom.lua (47)
 
 - showroom: the window is painted through the wrapper
 - showroom: Paint answers the primitive's answer and records the name once
@@ -285,6 +285,9 @@ Total.
 - AD-92-ST: the sample tooltip opens right of the showroom, top level with the button, 2 px off
 - AD-92-ST: with no room on the right the sample tooltip opens left of the showroom
 - AD-92-ST: unreadable geometry attaches the sample above the button, never a corner or the cursor
+- RV124A-ST: the sample tooltip is placed through one PlaceOr call, a body element's, against the showroom
+- RV124A-ST: Tip.Replace re-runs the whole place-or-attach chain for the sample tooltip
+- RV124A-ST: a Tooltip with no PlaceOr still attaches the sample above the button, 2 px off
 - AD-92-ST: no tooltip of this addon follows the cursor or sits on a corner offset
 - a5: the ApplyBarFill sample draws the skin's texture and accent, and follows a change
 - a5: the fade's label and the icon border follow the skin
@@ -646,7 +649,7 @@ Total.
 
 - launcher descriptor passes openSkinPicker, which runs the skin verb
 
-### test_keybinds.lua (8)
+### test_keybinds.lua (9)
 
 - keybinds: Bindings.xml files every binding in the addon's own category, labeled, brand-titled
 - keybinds: NS.BINDINGS is the one table, Show window first, each with a localized tooltip
@@ -656,6 +659,7 @@ Total.
 - keybinds: a key set on the client's page shows in the tab after UPDATE_BINDINGS
 - keybinds: a second key, set on the client's page, reads '<key> +1' on the one key button
 - keybinds: in combat the tab refuses, and no binding is written or saved
+- RV124A-ST: the suites hand Kit.keybindThroughTab their mock, never the kit's private field
 
 ### test_lifecycle.lua (18)
 
@@ -1105,6 +1109,11 @@ Total.
 - client globals: every allowlist row has a reason and a finding to excuse
 - client globals: the check is falsifiable, a planted bare call is flagged for both clients
 
+### test_toc_paths.lua (2)
+
+- toc paths: every core/modules/settings path a TOC comment names exists
+- toc paths: the check is falsifiable, a planted stale path fails and a live one passes
+
 ## Totals
 
 | Suite | Cases |
@@ -1120,7 +1129,7 @@ Total.
 | test_slash.lua | 20 |
 | test_selector.lua | 13 |
 | test_skin_default.lua | 2 |
-| test_showroom.lua | 44 |
+| test_showroom.lua | 47 |
 | test_showroom_coverage.lua | 6 |
 | test_showroom_dropdowns.lua | 8 |
 | test_showroom_values.lua | 16 |
@@ -1141,7 +1150,7 @@ Total.
 | test_diagnostics.lua | 10 |
 | test_launcher.lua | 36 |
 | test_launcher_skin_entry.lua | 1 |
-| test_keybinds.lua | 8 |
+| test_keybinds.lua | 9 |
 | test_lifecycle.lua | 18 |
 | test_debuglog.lua | 37 |
 | test_library_lines.lua | 8 |
@@ -1159,5 +1168,6 @@ Total.
 | test_skin_values.lua | 3 |
 | test_skin_switch.lua | 243 |
 | test_client_globals.lua | 3 |
+| test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **946** |
+| **Total** | **952** |

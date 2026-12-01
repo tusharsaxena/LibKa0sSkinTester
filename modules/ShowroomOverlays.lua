@@ -48,18 +48,18 @@ end
 
 -- "Hover me" sits in the showroom's content, so its tooltip is a body element's (standalone-windows'
 -- *Tooltip placement*, AD-92-ST, LibKa0s#92): beside the showroom, right then left, its top level with
--- the button's, through LibKa0s-Tooltip-1.0. Shown first, so the placer reads its size. The frame is no
--- GameTooltip, so it is not owned and takes no comparison anchor type. With geometry the placers
--- cannot read (or no library) it attaches above the button, TIP_GAP off: never the cursor or a corner.
-local TIP_GAP = 2
-
+-- the button's, through LibKa0s-Tooltip-1.0's PlaceOr (minor 2), which falls back to PlaceAttached and
+-- then to the attach-above, and remembers the whole chain for Replace. Shown first, so the placer
+-- reads its size. The frame is no GameTooltip, so it is not owned and takes no comparison anchor type.
+-- With no PlaceOr to ask it attaches above the button, 2 px off: never the cursor or a corner.
 local function placeTip(tip, btn)
     local Tip = LibStub and LibStub("LibKa0s-Tooltip-1.0", true)
-    local placed = Tip and Tip.PlaceBeside(tip, btn, R.Frame(), { comparisons = false })
-    if not placed and Tip then placed = Tip.PlaceAttached(tip, btn) end
-    if placed then return end
+    if Tip and type(Tip.PlaceOr) == "function" then
+        Tip.PlaceOr(tip, btn, "body", R.Frame(), { comparisons = false })
+        return
+    end
     tip:ClearAllPoints()
-    tip:SetPoint("BOTTOM", btn, "TOP", 0, Tip and Tip.TIP_GAP or TIP_GAP)
+    tip:SetPoint("BOTTOM", btn, "TOP", 0, 2)
 end
 
 local function hoverTooltip(cell, paint)

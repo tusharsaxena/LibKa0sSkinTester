@@ -101,13 +101,16 @@ to show the library's default strip, which has the gear on by default since the 
 standalone-windows' *Tooltip placement* binds every tooltip this addon places itself. There is one:
 the Overlays section's sample tooltip (`modules/ShowroomOverlays.lua`, `placeTip`), a frame of this
 addon's shown on hover of "Hover me". The button is a control in the showroom's content, so it is a
-**body** element: the frame is shown, then placed by `LibKa0s-Tooltip-1.0`'s `PlaceBeside` against the
-showroom window (`R.Frame()`, a group of one: nothing docks to it), right of the window and else left,
-its top level with the button's top, `TIP_GAP` off, `comparisons = false` (it is no item tooltip). When
-the placers cannot read the geometry it takes `PlaceAttached`, then a plain `BOTTOM` on the button's
-`TOP` + `TIP_GAP`. It used to sit on the button's top-right corner, 4 px off, the corner offset the rule
+**body** element: the frame is shown, then placed by one `LibKa0s-Tooltip-1.0` `PlaceOr(tip, btn,
+"body", R.Frame(), { comparisons = false })` call (Tooltip minor 2, RV124A-ST): `PlaceBeside` against
+the showroom window (`R.Frame()`, a group of one: nothing docks to it), right of the window and else
+left, its top level with the button's top, the library's 2 px `TIP_GAP` off, with no comparison anchor
+type (it is no item tooltip). When the placers cannot read the geometry the library takes
+`PlaceAttached`, then a plain `BOTTOM` on the button's `TOP` + `TIP_GAP`, and remembers the whole
+chain for `Replace`. Only with no `PlaceOr` to ask (no library) does the host write that attach-above
+itself, 2 px off. It used to sit on the button's top-right corner, 4 px off, the corner offset the rule
 rules out. No code of this addon anchors a tooltip at the cursor or follows it (pinned by the AD-92-ST
-cases in `tests/test_showroom.lua`).
+and RV124A-ST cases in `tests/test_showroom.lua`).
 
 Placed by the library, through its own placers, and so not this addon's to move: the showroom's
 title marks (`W.HeaderButtons`, chrome, above the mark), the Library widgets specimens (the
