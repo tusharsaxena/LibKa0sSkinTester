@@ -24,8 +24,13 @@ through the bounded runner. No authored `.lua` file may pass 1500 lines (layout-
 suite list and the kit's wiring; `tests/loader.lua` builds one isolated addon per case from the TOC
 plus every file of `libs/LibKa0s/LibKa0s.xml` in XML order; `tests/wow_mock.lua` extends the kit's
 base mock. The kit's own suites (`test_eol`, `test_prose`, `test_layout_cap`,
-`test_diagnostics_contract`, `test_lizard_sighted`, `test_skin_values`, `test_skin_switch`) are
-declared by their directory.
+`test_diagnostics_contract`, `test_lizard_sighted`, `test_skin_values`, `test_skin_switch`,
+`test_client_globals`, `test_toc_paths`) are declared by their directory.
+
+The vendored kit is revision 68 (`Kit.VERSION` in `tests/_kit/framework.lua`), from LibKa0s v1.124.0.
+Revision 68 added `test_toc_paths` (toc-file-§5): every `core/`, `modules/` and `settings/` path a TOC
+comment names must exist on disk. `test_client_globals` checks the tracked source against both
+clients' API sets, so a call of a global one client lacks fails.
 
 ### The skin gates (skinning-§1, kit revision 59)
 
