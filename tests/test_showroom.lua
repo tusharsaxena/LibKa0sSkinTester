@@ -422,49 +422,50 @@ test("a5: the fade's label and the icon border follow the skin", function()
     assertEqual(edge(), 1, "Obsidian's edge")
 end)
 
-test("a5: every IconBorder sample asks for the skin's own edge", function()
-    local NS = painted()
-    local real, asked = NS.Skin.IconBorder, {}
+--- The IconBorder calls the host's samples make: the toast row's (ST-FEED, Feed.PreviewRow) is the
+--- library's own HUD icon edge, drawn by FeedRow, not a host sample, so it is left out.
+local function hostIconBorders(NS)
+    local real, calls = NS.Skin.IconBorder, {}
     NS.Skin.IconBorder = function(frame, opts)
-        asked[#asked + 1] = opts
+        calls[#calls + 1] = { frame = frame, opts = opts }
         return real(frame, opts)
     end
     NS.Showroom.Show()
     NS.Skin.IconBorder = real
+    local toast = NS.Showroom.Section("widgets").toast
+    local row = toast and toast:Frame()
+    local out = {}
+    for _, c in ipairs(calls) do
+        if row == nil or rawget(c.frame, "__parent") ~= row then out[#out + 1] = c end
+    end
+    return out
+end
+
+test("a5: every IconBorder sample asks for the skin's own edge", function()
+    local NS = painted()
+    local asked = hostIconBorders(NS)
     -- R4-ST3: Addon surfaces' duplicate beside the caution callout is gone (round 4, image 22).
     assertEqual(#asked, 2, "Controls' square and Overlays'")
-    for _, opts in ipairs(asked) do assertTrue(opts.fromSkin == true, "fromSkin") end
+    for _, c in ipairs(asked) do assertTrue(c.opts.fromSkin == true, "fromSkin") end
 end)
 
 test("R4-L4: every IconBorder sample sits in a window, so none asks for the HUD's icon.border edge", function()
     -- red under: a sample passing opts.hud = true (LibKa0s R4-L4), which would draw the HUD's black
     -- icon.border under Ka0s Default in place of the window's icon.outline (SHOW-47).
     local NS = painted()
-    local real, asked = NS.Skin.IconBorder, {}
-    NS.Skin.IconBorder = function(frame, opts)
-        asked[#asked + 1] = opts
-        return real(frame, opts)
-    end
-    NS.Showroom.Show()
-    NS.Skin.IconBorder = real
+    local asked = hostIconBorders(NS)
     assertEqual(#asked, 2, "Controls' square and Overlays'")
-    for i, opts in ipairs(asked) do assertTrue(opts.hud == nil, "sample " .. i .. " keeps the window outline") end
+    for i, c in ipairs(asked) do assertTrue(c.opts.hud == nil, "sample " .. i .. " keeps the window outline") end
 end)
 
 test("R3-L3: every IconBorder sample names its icon, so the library's 0.07 zoom reaches it", function()
     -- red under: an icon texture only a local held, which S.IconBorder does not search for (LibKa0s
     -- R3-L3 zooms the Texture handed in, opts.icon, else frame.icon / frame.Icon).
     local NS = painted()
-    local real, frames = NS.Skin.IconBorder, {}
-    NS.Skin.IconBorder = function(frame, opts)
-        frames[#frames + 1] = frame
-        return real(frame, opts)
-    end
-    NS.Showroom.Show()
-    NS.Skin.IconBorder = real
-    assertEqual(#frames, 2, "Controls' square and Overlays'")
-    for i, f in ipairs(frames) do
-        local icon = rawget(f, "icon")
+    local asked = hostIconBorders(NS)
+    assertEqual(#asked, 2, "Controls' square and Overlays'")
+    for i, c in ipairs(asked) do
+        local icon = rawget(c.frame, "icon")
         assertTrue(type(icon) == "table" and type(icon.SetTexCoord) == "function", "sample " .. i .. " names its icon")
     end
 end)

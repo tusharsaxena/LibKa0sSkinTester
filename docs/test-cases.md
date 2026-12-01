@@ -413,7 +413,7 @@ Total.
 - overlays: the hot row shows rest, hot, heading and the row washes, in every skin
 - hud: each skin's line draws in the worn skin's HudTextColor, its face its own skin's (SD-SK-ST.2)
 
-### test_showroom_widgets.lua (21)
+### test_showroom_widgets.lua (27)
 
 - widgets: the section is built with every sample
 - widgets: the drag handle specimen wears the library's default marks, ? and settings, no X
@@ -436,6 +436,12 @@ Total.
 - widgets: the cascade draws the arrow, the tick column and a child level beside its row, the parent kept
 - widgets: the cascade's picks change only the sample's own state
 - widgets: the cascade closes when the showroom hides and when the skin changes
+- widgets: the section's captioned cells, each one a declared skin surface
+- widgets: the toast row is a library preview row on its own cell, every part drawn
+- widgets: the toast row repaints on a skin change
+- widgets: the toast row is released when the showroom hides and taken again when it shows
+- widgets: without libs/LibKa0s/FeedPreview.lua the toast cell stays empty and nothing raises
+- widgets: without libs/LibKa0s/Feed.lua the toast cell stays empty and nothing raises
 
 ### test_menu_selected.lua (4)
 
@@ -857,7 +863,7 @@ Total.
 - skin values: no typed value outside the kit's categories and the host's rows
 - skin values: the check is falsifiable, a planted value of each shape is reported
 
-### test_skin_switch.lua (243)
+### test_skin_switch.lua (245)
 
 - skin switch: the check is falsifiable, a surface that redraws a literal is reported
 - skin switch: the check is falsifiable, a bar whose texture never moves is reported
@@ -1008,6 +1014,8 @@ Total.
 - skin switch: widgets: DragHandle (hover: gtip.title, gtip.value, gtip.footer) changes with the Scope ignored
 - skin switch: widgets: Drawer, opts.chevron + opts.hover changes
 - skin switch: widgets: Drawer, opts.chevron + opts.hover changes with the Scope ignored
+- skin switch: widgets: Feed.PreviewRow (a toast row: HudFont, HudTextColor, BarTexture, GlowColor) changes
+- skin switch: widgets: Feed.PreviewRow (a toast row: HudFont, HudTextColor, BarTexture, GlowColor) changes with the Scope ignored
 - skin switch: widgets: HoverArt (list.hoverArt) changes
 - skin switch: widgets: HoverArt (list.hoverArt) changes with the Scope ignored
 - skin switch: widgets: LineChart (tick labels: text.disabled, the body face; the first series filled) changes
@@ -1137,7 +1145,7 @@ Total.
 | test_showroom_owner.lua | 11 |
 | test_showroom_fonts.lua | 14 |
 | test_showroom_hud.lua | 12 |
-| test_showroom_widgets.lua | 21 |
+| test_showroom_widgets.lua | 27 |
 | test_menu_selected.lua | 4 |
 | test_sample_names.lua | 2 |
 | test_skin_media.lua | 9 |
@@ -1166,8 +1174,8 @@ Total.
 | test_diagnostics_contract.lua | 8 |
 | test_lizard_sighted.lua | 8 |
 | test_skin_values.lua | 3 |
-| test_skin_switch.lua | 243 |
+| test_skin_switch.lua | 245 |
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **952** |
+| **Total** | **960** |

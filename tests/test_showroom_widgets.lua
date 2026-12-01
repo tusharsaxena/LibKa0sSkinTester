@@ -503,3 +503,97 @@ test("widgets: the cascade closes when the showroom hides and when the skin chan
     NS.Selector.Pick("glass")
     assertFalse(sec.cascadeMenu:IsShown(), "closed by a skin change")
 end)
+
+-- ST-FEED (Ka0sAddonsCommonTasks docs/2026-12-01-REVENDOR_LIBKA0S_V1_124): the section's captioned
+-- cells, the toast row's among them, each a surface tests/skin_surfaces.lua declares on its own.
+local WIDGET_CELLS = {
+    "Autocomplete (type \"o\")",
+    "ContextMenu cascade (arrow, ticks)",
+    "CopyWindow (its grip)",
+    "DragHandle (hover: gtip.title, gtip.value, gtip.footer)",
+    "Drawer, opts.chevron + opts.hover",
+    "Feed.PreviewRow (a toast row: HudFont, HudTextColor, BarTexture, GlowColor)",
+    "HoverArt (list.hoverArt)",
+    "LineChart (tick labels: text.disabled, the body face; the first series filled)",
+    "MakeResizable, opts.owner (icon.grip)",
+    "NavItem, opts.hover",
+    "The debug console (its labels)",
+    "The skin picker (its layout)",
+}
+
+local function captionsOf(sec)
+    local out = {}
+    for caption in pairs(sec.cells) do out[#out + 1] = caption end
+    table.sort(out)
+    return out
+end
+
+test("widgets: the section's captioned cells, each one a declared skin surface", function()
+    local _, _, sec = opened()
+    assertEqual(table.concat(captionsOf(sec), " | "), table.concat(WIDGET_CELLS, " | "))
+end)
+
+-- ST-FEED: a toast row as a feed draws it (Feed.PreviewRow, FeedPreview minor 1, LibKa0s v1.124.0),
+-- owned by this addon, so the owner can judge toasts under every skin without Loot History.
+local TOAST = "Feed.PreviewRow (a toast row: HudFont, HudTextColor, BarTexture, GlowColor)"
+
+test("widgets: the toast row is a library preview row on its own cell, every part drawn", function()
+    -- red under: no toast sample, or one drawn by the host instead of Feed.PreviewRow.
+    local _, _, sec = opened()
+    local cell, row = sec.cells[TOAST], sec.toast
+    assertTrue(cell ~= nil, "the cell is captioned")
+    assertTrue(row ~= nil and type(row.Paint) == "function", "a preview row handle")
+    local frame = row:Frame()
+    assertTrue(frame ~= nil and frame:IsShown(), "its frame is up")
+    assertEqual(rawget(frame, "__parent"), cell, "parented to the cell, so it scrolls with the section")
+    assertTrue((sec.toastHeight or 0) > 0, "Paint answered the row's height")
+    local rects = row:Regions()
+    assertTrue(rects ~= nil, "painted, so it has rects")
+    for _, part in ipairs({ "icon", "badge", "prefix", "title", "count", "sub", "bar" }) do
+        assertTrue(rects[part].filled, part .. " is drawn")
+    end
+    assertTrue(rects.lines[1].left.filled and rects.lines[1].right.filled, "a secondary line, both parts")
+end)
+
+test("widgets: the toast row repaints on a skin change", function()
+    -- red under: a row painted once at build, which keeps the first skin's fonts and colors.
+    local NS, _, sec = opened()
+    local row, calls = sec.toast, 0
+    local paint = row.Paint
+    row.Paint = function(...) calls = calls + 1; return paint(...) end
+    NS.Selector.Pick("glass")
+    assertTrue(calls >= 1, "repainted under the new skin")
+end)
+
+test("widgets: the toast row is released when the showroom hides and taken again when it shows", function()
+    -- red under: a row kept painted while nothing shows it.
+    local NS, _, sec = opened()
+    local cell, first = sec.cells[TOAST], sec.toast
+    local frame = first:Frame()
+    cell.__fire("OnHide")
+    assertTrue(sec.toast == nil, "the sample lets go of its row")
+    assertTrue(first:Frame() == nil, "the library released it")
+    assertFalse(frame:IsShown(), "and hid it")
+    NS.Selector.Pick("glass")   -- no row to repaint while hidden
+    cell.__fire("OnShow")
+    assertTrue(sec.toast ~= nil and sec.toast ~= first, "a fresh handle")
+    assertEqual(sec.toast:Frame(), frame, "over the row the library kept for this cell")
+    assertTrue(frame:IsShown() and sec.toast:Regions() ~= nil, "painted again")
+    cell.__fire("OnShow")
+    assertEqual(sec.toast:Frame(), frame, "a second show takes no second row")
+end)
+
+for _, skip in ipairs({ "libs/LibKa0s/FeedPreview.lua", "libs/LibKa0s/Feed.lua" }) do
+    test("widgets: without " .. skip .. " the toast cell stays empty and nothing raises", function()
+        -- red under: a sample that calls Feed.PreviewRow without checking it exists (a copy before v1.124.0).
+        local NS = T.enableAddon{ skip = { skip }, mock = function(m) installPaint(m) end }
+        NS.Showroom.Show()
+        local sec = NS.Showroom.Section("widgets")
+        assertTrue(sec.cells[TOAST] ~= nil, "the cell is still laid out")
+        assertTrue(sec.toast == nil, "no row")
+        NS.Selector.Pick("glass")
+        sec.cells[TOAST].__fire("OnHide")
+        sec.cells[TOAST].__fire("OnShow")
+        assertTrue(sec.toast == nil, "still none")
+    end)
+end

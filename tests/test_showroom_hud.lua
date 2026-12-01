@@ -164,6 +164,10 @@ end
 test("hud: a skin change redraws each string's font object, the shadow behind the cache included", function()
     local NS, mock = opened()
     fakeLSM(mock)
+    -- The widgets section's toast row (ST-FEED) draws HUD looks of its own; it is released, as when
+    -- the showroom hides, so only this section's looks are counted.
+    local toast = "Feed.PreviewRow (a toast row: HudFont, HudTextColor, BarTexture, GlowColor)"
+    NS.Showroom.Section("widgets").cells[toast].__fire("OnHide")
     local s, Skin = NS.Hud.surface, lib(mock)
     local strings = { s.text, s.label, s.shadow }
     local made = fakeFontObjects(mock, strings)

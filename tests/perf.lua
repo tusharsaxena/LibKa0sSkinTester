@@ -240,9 +240,20 @@ NS.Showroom.Hide()
 -- pin is the measured count; the byte ceiling is the measured figure plus about 20 bytes, to the
 -- nearest 10, as before.
 --
+-- Re-pinned 2026-12-01 (ST-FEED) at 1619 calls and 273565.5 bytes, stable over five runs. The FU-ST-PERF
+-- pin went stale at the LibKa0s v1.124.0 re-vendor (RV124-ST, d45681a, and RV124A-ST, 7232baf), whose
+-- gates did not run this file: with ST-FEED's toast cell left empty (its feature check forced off in a
+-- scratch copy) the repaint measures 1473 calls and 253837.1 bytes, +14 and +1592 over the pin, the
+-- library's own repaint walk. ST-FEED's toast row (Feed.PreviewRow, Library widgets) adds the rest,
+-- +146 calls and +19728 bytes: OnLooksChanged repaints the whole row through FeedRow's Paint, Place and
+-- Bar (every part's text, font object, color and anchor, the fill, edge, icon edge, bar and glow), and
+-- each Paint takes a fresh snapshot of its descriptor (FeedModel's Snapshot), which a feed would take
+-- only on Refresh. A skin change is one click, so the figure is accepted. Pinned as before: the API
+-- count measured, the bytes measured plus about 20, to the nearest 10.
+--
 -- Raise a ceiling only by re-measuring and saying why; a rise IS the finding. A LibKa0s re-vendor or a
 -- new sample moves the repaint's figures, so that is the moment to re-measure and re-pin them.
-local REPAINT_MAX_BYTES, REPAINT_MAX_API = 252260, 1459
+local REPAINT_MAX_BYTES, REPAINT_MAX_API = 273590, 1619
 assert_(repaint.apiPerIter <= REPAINT_MAX_API,
     ("skinRepaint made %.1f API calls, over its pinned %d"):format(repaint.apiPerIter, REPAINT_MAX_API))
 local CEILINGS = {

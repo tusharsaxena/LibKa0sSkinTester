@@ -22,6 +22,12 @@ local addonName, NS = ...
 --                        submenu inside a submenu, so the arrow, the tick column (`confirm` in
 --                        icon.hot) and the stacked levels show. Picks change only the sample's own
 --                        state; W.CloseMenu closes it when the showroom hides or the skin changes
+--   a toast row          Feed.PreviewRow (FeedPreview 1, LibKa0s v1.124.0, ST-FEED): one row exactly
+--                        as a feed draws it, owned by this addon: the fill through S.Shell, the text
+--                        through S.HudFont in HudTextColor and HudLabelColor, the bar in BarTexture
+--                        and BarFillColor at a still 60%, the glow in GlowColor. Repainted on every
+--                        looks change while shown; released when the showroom hides, taken again
+--                        when it shows. A library without Feed.PreviewRow leaves the cell empty
 --
 -- Built only through the sample's own frames; the tooltip is the client's GameTooltip, as the drag
 -- handle draws it in every host.
@@ -36,6 +42,11 @@ local DAY = 86400
 local GRIP_W, GRIP_H = 160, 60
 
 local function widgets() return LibStub and LibStub("LibKa0s-Widgets-1.0", true) end
+--- The Feed major, only where it carries PreviewRow (v1.124.0 and later).
+local function feed()
+    local F = LibStub and LibStub("LibKa0s-Feed-1.0", true)
+    return F and type(F.PreviewRow) == "function" and F or nil
+end
 local function core() return LibStub and LibStub("LibKa0s-Core-1.0", true) end
 local function Skin() return LibStub and LibStub("LibKa0s-Skin-1.0", true) end
 
@@ -263,6 +274,44 @@ local function cascade(g, body, paint)
     body.cascadeButton, body.cascadeState, body.cascadeRows = btn, state, rows
 end
 
+-- The toast sample's row: every part a feed row draws, filled, so each shows under the skin. The
+-- library copies the spec on every Paint and never writes this table.
+local TOAST_W, TOAST_H = 320, 62
+local TOAST_FRAC = 0.6
+local TOAST_LAYOUT = { width = TOAST_W }
+local TOAST_SPEC = {
+    icon = "Interface\\Icons\\INV_Misc_QuestionMark", badge = "639",
+    prefix = "Loot", title = "A sample toast", count = "x3",
+    lines = { { left = "A secondary line", right = "right part" } },
+    sub = "The sub line", highlight = true,
+}
+local widgetsBody   -- the section's body, for the looks-change repaint
+
+local function paintToast(body)
+    if body.toast then body.toastHeight = body.toast:Paint(TOAST_SPEC, TOAST_FRAC) end
+end
+
+local function takeToast(body)
+    local F = feed()
+    if body.toast or not F then return end
+    body.toast = F.PreviewRow(body.toastCell, { owner = addonName, layout = TOAST_LAYOUT })
+    paintToast(body)
+end
+
+local function releaseToast(body)
+    if body.toast then body.toast:Release() end
+    body.toast = nil
+end
+
+local function toastRow(g, body)
+    body.toastCell = g:Add(TOAST_W, TOAST_H,
+        "Feed.PreviewRow (a toast row: HudFont, HudTextColor, BarTexture, GlowColor)")
+    if not feed() then return end
+    takeToast(body)
+    body.toastCell:HookScript("OnShow", function() takeToast(body) end)
+    body.toastCell:HookScript("OnHide", function() releaseToast(body) end)
+end
+
 R.AddSection("widgets", L["Library widgets"], function(body, paint)
     local g = R.Grid(body)
     dragHandle(g, body)
@@ -276,14 +325,20 @@ R.AddSection("widgets", L["Library widgets"], function(body, paint)
     g:Break()
     launchers(g, body, paint)
     cascade(g, body, paint)
+    g:Break()
+    toastRow(g, body)
+    widgetsBody = body
     return g:Height()
 end)
 
 -- An open menu wears the skin it opened in, so a switch closes the sample's cascade: the next open
 -- draws the new one. Only while the showroom is up, which is when the sample's menu can be open.
+-- The toast row registers with no feed, so nothing repaints it but this: it holds a row only while
+-- shown.
 if NS.Skin and NS.Skin.OnLooksChanged then
     NS.Skin.OnLooksChanged(function()
         local W = widgets()
         if R.IsShown() and W and W.CloseMenu then W.CloseMenu() end
+        if widgetsBody then paintToast(widgetsBody) end
     end)
 end
