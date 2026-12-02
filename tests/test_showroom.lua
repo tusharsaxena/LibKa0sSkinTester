@@ -317,6 +317,61 @@ test("AD-92-ST: unreadable geometry attaches the sample above the button, never 
     assertEqual(p[4], 0); assertEqual(p[5], Tip.TIP_GAP, "TIP_GAP above the button")
 end)
 
+test("RV124A-ST: the sample tooltip is placed through one PlaceOr call, a body element's, against the showroom",
+    function()
+    -- red under: the host chain (PlaceBeside, else PlaceAttached, else its own attach-above) kept
+    -- in place of LibKa0s-Tooltip-1.0 minor 2's PlaceOr, which runs that same chain in one call.
+    local NS, mock = opened()
+    local Tip = mock.LibStub("LibKa0s-Tooltip-1.0")
+    local calls, real = {}, Tip.PlaceOr
+    assertTrue(type(real) == "function", "the vendored Tooltip carries PlaceOr (minor 2)")
+    rawset(Tip, "PlaceOr", function(tip, el, kind, group, o)
+        calls[#calls + 1] = { tip = tip, el = el, kind = kind, group = group, opts = o }
+        return real(tip, el, kind, group, o)
+    end)
+    local ok, err = pcall(hoverSample, NS)
+    rawset(Tip, "PlaceOr", real)
+    assertTrue(ok, tostring(err))
+    assertEqual(#calls, 1, "one PlaceOr per hover")
+    local c = calls[1]
+    assertEqual(c.tip, NS.Showroom.sampleTooltip, "the sample's own frame")
+    assertEqual(c.el, NS.Showroom.Section("overlays").tipButton, "placed by the hovered button")
+    assertEqual(c.kind, "body", "a body element: beside the group, else attached")
+    assertEqual(c.group, window(mock), "the window group is the showroom")
+    assertTrue(type(c.opts) == "table" and c.opts.comparisons == false, "no comparison anchor type")
+end)
+
+test("RV124A-ST: Tip.Replace re-runs the whole place-or-attach chain for the sample tooltip", function()
+    -- PlaceOr remembers itself as one call, so a re-place after the tooltip changes size runs
+    -- PlaceBeside again (and the fallback after it), never a lone PlaceAttached.
+    local NS, mock = opened()
+    local Tip = mock.LibStub("LibKa0s-Tooltip-1.0")
+    local beside, real = 0, Tip.PlaceBeside
+    rawset(Tip, "PlaceBeside", function(...) beside = beside + 1; return real(...) end)
+    local ok, err = pcall(function()
+        hoverSample(NS)
+        Tip.Replace(NS.Showroom.sampleTooltip)
+    end)
+    rawset(Tip, "PlaceBeside", real)
+    assertTrue(ok, tostring(err))
+    assertEqual(beside, 2, "the hover, then Replace, each ran PlaceBeside")
+end)
+
+test("RV124A-ST: a Tooltip with no PlaceOr still attaches the sample above the button, 2 px off", function()
+    -- The degraded path: no library minor 2 to ask, so the host's own attach-above, never a corner.
+    local NS, mock = opened()
+    local Tip = mock.LibStub("LibKa0s-Tooltip-1.0")
+    local real = Tip.PlaceOr
+    rawset(Tip, "PlaceOr", nil)
+    local ok, tip, points, btn = pcall(hoverSample, NS)
+    rawset(Tip, "PlaceOr", real)
+    assertTrue(ok, tostring(tip))
+    assertEqual(#points, 1, "one point")
+    local p = points[1]
+    assertEqual(p[1], "BOTTOM"); assertEqual(p[2], btn); assertEqual(p[3], "TOP")
+    assertEqual(p[4], 0); assertEqual(p[5], 2, "the standard's 2 px gap above the button")
+end)
+
 test("AD-92-ST: no tooltip of this addon follows the cursor or sits on a corner offset", function()
     -- The addon's own code: core/, modules/ and settings/ (libs/ and the kit are the library's).
     local files = {}
@@ -367,49 +422,50 @@ test("a5: the fade's label and the icon border follow the skin", function()
     assertEqual(edge(), 1, "Obsidian's edge")
 end)
 
-test("a5: every IconBorder sample asks for the skin's own edge", function()
-    local NS = painted()
-    local real, asked = NS.Skin.IconBorder, {}
+--- The IconBorder calls the host's samples make: the toast row's (ST-FEED, Feed.PreviewRow) is the
+--- library's own HUD icon edge, drawn by FeedRow, not a host sample, so it is left out.
+local function hostIconBorders(NS)
+    local real, calls = NS.Skin.IconBorder, {}
     NS.Skin.IconBorder = function(frame, opts)
-        asked[#asked + 1] = opts
+        calls[#calls + 1] = { frame = frame, opts = opts }
         return real(frame, opts)
     end
     NS.Showroom.Show()
     NS.Skin.IconBorder = real
+    local toast = NS.Showroom.Section("widgets").toast
+    local row = toast and toast:Frame()
+    local out = {}
+    for _, c in ipairs(calls) do
+        if row == nil or rawget(c.frame, "__parent") ~= row then out[#out + 1] = c end
+    end
+    return out
+end
+
+test("a5: every IconBorder sample asks for the skin's own edge", function()
+    local NS = painted()
+    local asked = hostIconBorders(NS)
     -- R4-ST3: Addon surfaces' duplicate beside the caution callout is gone (round 4, image 22).
     assertEqual(#asked, 2, "Controls' square and Overlays'")
-    for _, opts in ipairs(asked) do assertTrue(opts.fromSkin == true, "fromSkin") end
+    for _, c in ipairs(asked) do assertTrue(c.opts.fromSkin == true, "fromSkin") end
 end)
 
 test("R4-L4: every IconBorder sample sits in a window, so none asks for the HUD's icon.border edge", function()
     -- red under: a sample passing opts.hud = true (LibKa0s R4-L4), which would draw the HUD's black
     -- icon.border under Ka0s Default in place of the window's icon.outline (SHOW-47).
     local NS = painted()
-    local real, asked = NS.Skin.IconBorder, {}
-    NS.Skin.IconBorder = function(frame, opts)
-        asked[#asked + 1] = opts
-        return real(frame, opts)
-    end
-    NS.Showroom.Show()
-    NS.Skin.IconBorder = real
+    local asked = hostIconBorders(NS)
     assertEqual(#asked, 2, "Controls' square and Overlays'")
-    for i, opts in ipairs(asked) do assertTrue(opts.hud == nil, "sample " .. i .. " keeps the window outline") end
+    for i, c in ipairs(asked) do assertTrue(c.opts.hud == nil, "sample " .. i .. " keeps the window outline") end
 end)
 
 test("R3-L3: every IconBorder sample names its icon, so the library's 0.07 zoom reaches it", function()
     -- red under: an icon texture only a local held, which S.IconBorder does not search for (LibKa0s
     -- R3-L3 zooms the Texture handed in, opts.icon, else frame.icon / frame.Icon).
     local NS = painted()
-    local real, frames = NS.Skin.IconBorder, {}
-    NS.Skin.IconBorder = function(frame, opts)
-        frames[#frames + 1] = frame
-        return real(frame, opts)
-    end
-    NS.Showroom.Show()
-    NS.Skin.IconBorder = real
-    assertEqual(#frames, 2, "Controls' square and Overlays'")
-    for i, f in ipairs(frames) do
-        local icon = rawget(f, "icon")
+    local asked = hostIconBorders(NS)
+    assertEqual(#asked, 2, "Controls' square and Overlays'")
+    for i, c in ipairs(asked) do
+        local icon = rawget(c.frame, "icon")
         assertTrue(type(icon) == "table" and type(icon.SetTexCoord) == "function", "sample " .. i .. " names its icon")
     end
 end)
@@ -745,6 +801,17 @@ test("AD-86-ST: the showroom's marks are W.HeaderButtons', settings beside the c
     assertEqual(hb.offsets.close, -W.HEADER.PAD, "the close 6 px from the corner")
     assertEqual(hb.offsets.settings, -(W.HEADER.PAD + W.HEADER.SIZE + W.HEADER.GAP), "settings 6 px inward of it")
     assertTrue(hb.optOut == nil, "no opt-out")
+end)
+
+test("ST-HB: the showroom's own title strip stays as it was, no extras and no badge", function()
+    -- Characterization (ST-HB, LibKa0s v1.124.0 re-vendor, WidgetsHeader 3): the owner's ruling leaves
+    -- the showroom's title bar alone; the badge sample lives in Library widgets instead.
+    local _, mock = opened()
+    local hb = window(mock).headerButtons
+    assertTrue(next(hb.extras) == nil, "no extras on the title strip")
+    assertEqual(table.concat(hb.order, ","), "settings,close", "still settings, close")
+    assertTrue(hb.settings:GetBadge() == nil, "the settings mark is not badged")
+    assertTrue(hb.settings.badge == nil, "and draws no badge square")
 end)
 
 test("AD-86-ST: the settings mark sits on S.Band's middle with the close, in every skin", function()

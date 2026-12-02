@@ -267,7 +267,7 @@ Total.
 - skin default: a fresh profile stores and wears the client's default skin
 - skin default: Reset puts the profile back on the client's default skin
 
-### test_showroom.lua (44)
+### test_showroom.lua (48)
 
 - showroom: the window is painted through the wrapper
 - showroom: Paint answers the primitive's answer and records the name once
@@ -285,6 +285,9 @@ Total.
 - AD-92-ST: the sample tooltip opens right of the showroom, top level with the button, 2 px off
 - AD-92-ST: with no room on the right the sample tooltip opens left of the showroom
 - AD-92-ST: unreadable geometry attaches the sample above the button, never a corner or the cursor
+- RV124A-ST: the sample tooltip is placed through one PlaceOr call, a body element's, against the showroom
+- RV124A-ST: Tip.Replace re-runs the whole place-or-attach chain for the sample tooltip
+- RV124A-ST: a Tooltip with no PlaceOr still attaches the sample above the button, 2 px off
 - AD-92-ST: no tooltip of this addon follows the cursor or sits on a corner offset
 - a5: the ApplyBarFill sample draws the skin's texture and accent, and follows a change
 - a5: the fade's label and the icon border follow the skin
@@ -308,6 +311,7 @@ Total.
 - AD-89-ST: with no library widgets the footer is a bare frame of the same height and line
 - AD-89-ST: the facade's Footer band is on show as a specimen in the Window chrome section
 - AD-86-ST: the showroom's marks are W.HeaderButtons', settings beside the close
+- ST-HB: the showroom's own title strip stays as it was, no extras and no badge
 - AD-86-ST: the settings mark sits on S.Band's middle with the close, in every skin
 - AD-86-ST: the settings mark opens this addon's settings, and the showroom stays shown
 - AD-86-ST: the settings mark says Open settings, rests in icon.tint and lights text.link, in every skin
@@ -410,7 +414,7 @@ Total.
 - overlays: the hot row shows rest, hot, heading and the row washes, in every skin
 - hud: each skin's line draws in the worn skin's HudTextColor, its face its own skin's (SD-SK-ST.2)
 
-### test_showroom_widgets.lua (21)
+### test_showroom_widgets.lua (32)
 
 - widgets: the section is built with every sample
 - widgets: the drag handle specimen wears the library's default marks, ? and settings, no X
@@ -433,6 +437,17 @@ Total.
 - widgets: the cascade draws the arrow, the tick column and a child level beside its row, the parent kept
 - widgets: the cascade's picks change only the sample's own state
 - widgets: the cascade closes when the showroom hides and when the skin changes
+- widgets: the section's captioned cells, each one a declared skin surface
+- widgets: the toast row is a library preview row on its own cell, every part drawn
+- widgets: the toast row repaints on a skin change
+- widgets: the toast row is released when the showroom hides and taken again when it shows
+- widgets: without libs/LibKa0s/FeedPreview.lua the toast cell stays empty and nothing raises
+- widgets: without libs/LibKa0s/Feed.lua the toast cell stays empty and nothing raises
+- widgets: the header strip is the library's, with a badged, a token-badged, a cropped and a hidden mark
+- widgets: the header strip's badges follow the skin, the art on them in win.bg
+- widgets: the eye mark shows and hides the hidden mark, and the strip re-lays
+- widgets: under WidgetsHeader 2 the header strip cell stays empty
+- widgets: without the library's WidgetsHeader the header strip cell stays empty and nothing raises
 
 ### test_menu_selected.lua (4)
 
@@ -646,7 +661,7 @@ Total.
 
 - launcher descriptor passes openSkinPicker, which runs the skin verb
 
-### test_keybinds.lua (8)
+### test_keybinds.lua (9)
 
 - keybinds: Bindings.xml files every binding in the addon's own category, labeled, brand-titled
 - keybinds: NS.BINDINGS is the one table, Show window first, each with a localized tooltip
@@ -656,6 +671,7 @@ Total.
 - keybinds: a key set on the client's page shows in the tab after UPDATE_BINDINGS
 - keybinds: a second key, set on the client's page, reads '<key> +1' on the one key button
 - keybinds: in combat the tab refuses, and no binding is written or saved
+- RV124A-ST: the suites hand Kit.keybindThroughTab their mock, never the kit's private field
 
 ### test_lifecycle.lua (18)
 
@@ -853,7 +869,7 @@ Total.
 - skin values: no typed value outside the kit's categories and the host's rows
 - skin values: the check is falsifiable, a planted value of each shape is reported
 
-### test_skin_switch.lua (243)
+### test_skin_switch.lua (247)
 
 - skin switch: the check is falsifiable, a surface that redraws a literal is reported
 - skin switch: the check is falsifiable, a bar whose texture never moves is reported
@@ -1004,6 +1020,10 @@ Total.
 - skin switch: widgets: DragHandle (hover: gtip.title, gtip.value, gtip.footer) changes with the Scope ignored
 - skin switch: widgets: Drawer, opts.chevron + opts.hover changes
 - skin switch: widgets: Drawer, opts.chevron + opts.hover changes with the Scope ignored
+- skin switch: widgets: Feed.PreviewRow (a toast row: HudFont, HudTextColor, BarTexture, GlowColor) changes
+- skin switch: widgets: Feed.PreviewRow (a toast row: HudFont, HudTextColor, BarTexture, GlowColor) changes with the Scope ignored
+- skin switch: widgets: HeaderButtons (badges: icon.tint, sem.good; a turned crop; a hidden mark) changes
+- skin switch: widgets: HeaderButtons (badges: icon.tint, sem.good; a turned crop; a hidden mark) changes with the Scope ignored
 - skin switch: widgets: HoverArt (list.hoverArt) changes
 - skin switch: widgets: HoverArt (list.hoverArt) changes with the Scope ignored
 - skin switch: widgets: LineChart (tick labels: text.disabled, the body face; the first series filled) changes
@@ -1105,6 +1125,11 @@ Total.
 - client globals: every allowlist row has a reason and a finding to excuse
 - client globals: the check is falsifiable, a planted bare call is flagged for both clients
 
+### test_toc_paths.lua (2)
+
+- toc paths: every core/modules/settings path a TOC comment names exists
+- toc paths: the check is falsifiable, a planted stale path fails and a live one passes
+
 ## Totals
 
 | Suite | Cases |
@@ -1120,7 +1145,7 @@ Total.
 | test_slash.lua | 20 |
 | test_selector.lua | 13 |
 | test_skin_default.lua | 2 |
-| test_showroom.lua | 44 |
+| test_showroom.lua | 48 |
 | test_showroom_coverage.lua | 6 |
 | test_showroom_dropdowns.lua | 8 |
 | test_showroom_values.lua | 16 |
@@ -1128,7 +1153,7 @@ Total.
 | test_showroom_owner.lua | 11 |
 | test_showroom_fonts.lua | 14 |
 | test_showroom_hud.lua | 12 |
-| test_showroom_widgets.lua | 21 |
+| test_showroom_widgets.lua | 32 |
 | test_menu_selected.lua | 4 |
 | test_sample_names.lua | 2 |
 | test_skin_media.lua | 9 |
@@ -1141,7 +1166,7 @@ Total.
 | test_diagnostics.lua | 10 |
 | test_launcher.lua | 36 |
 | test_launcher_skin_entry.lua | 1 |
-| test_keybinds.lua | 8 |
+| test_keybinds.lua | 9 |
 | test_lifecycle.lua | 18 |
 | test_debuglog.lua | 37 |
 | test_library_lines.lua | 8 |
@@ -1157,7 +1182,8 @@ Total.
 | test_diagnostics_contract.lua | 8 |
 | test_lizard_sighted.lua | 8 |
 | test_skin_values.lua | 3 |
-| test_skin_switch.lua | 243 |
+| test_skin_switch.lua | 247 |
 | test_client_globals.lua | 3 |
+| test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **946** |
+| **Total** | **968** |

@@ -49,8 +49,9 @@ Every path, default and the migration seam: [`schema.md`](./schema.md).
 
 None. Nothing crosses a module boundary as a message: the sections register with the showroom by
 direct call (`NS.Showroom.AddSection`), below the `architecture-§4` threshold. A skin change reaches
-the showroom, the selector and the Values, Textures, Faces and widths, HUD faces and Addon surfaces
-sections through the skin engine's own `OnLooksChanged` notification, not a bus message.
+the showroom (which moves the selector's selection), and the Controls, Overlays, Addon surfaces,
+Library widgets, Values, Textures, Faces and widths and HUD faces sections, through the skin engine's
+own `OnLooksChanged` notification, not a bus message.
 
 ## Slash Commands
 
@@ -86,7 +87,8 @@ popup and the sample tooltip in the Overlays section are specimens, not this add
 no title marks. The Addon surfaces section's `SettingsFrameTemplate` miniature
 (`modules/ShowroomOwner.lua`, `stockWindow`) is a specimen too: it has a title and the template's own
 `ClosePanelButton` (its click cleared), shown to be skinned, and is deliberately not given a
-`W.HeaderButtons` strip.
+`W.HeaderButtons` strip. The Library widgets header-mark sample (`modules/ShowroomWidgets.lua`, `headerStrip`; ST-HB)
+is a specimen as well: a companion strip on a title-bar box in its cell, no settings mark or close, showing WidgetsHeader 3's badge, crop and `shown` flag.
 
 The Library widgets section's `W.DragHandle` is a specimen of the widget, not a strip of this addon's
 (it moves its own cell and has no display behind it). It passes neither `settings` nor `onClose`, so it
@@ -101,17 +103,20 @@ to show the library's default strip, which has the gear on by default since the 
 standalone-windows' *Tooltip placement* binds every tooltip this addon places itself. There is one:
 the Overlays section's sample tooltip (`modules/ShowroomOverlays.lua`, `placeTip`), a frame of this
 addon's shown on hover of "Hover me". The button is a control in the showroom's content, so it is a
-**body** element: the frame is shown, then placed by `LibKa0s-Tooltip-1.0`'s `PlaceBeside` against the
-showroom window (`R.Frame()`, a group of one: nothing docks to it), right of the window and else left,
-its top level with the button's top, `TIP_GAP` off, `comparisons = false` (it is no item tooltip). When
-the placers cannot read the geometry it takes `PlaceAttached`, then a plain `BOTTOM` on the button's
-`TOP` + `TIP_GAP`. It used to sit on the button's top-right corner, 4 px off, the corner offset the rule
+**body** element: the frame is shown, then placed by one `LibKa0s-Tooltip-1.0` `PlaceOr(tip, btn,
+"body", R.Frame(), { comparisons = false })` call (Tooltip minor 2, RV124A-ST): `PlaceBeside` against
+the showroom window (`R.Frame()`, a group of one: nothing docks to it), right of the window and else
+left, its top level with the button's top, the library's 2 px `TIP_GAP` off, with no comparison anchor
+type (it is no item tooltip). When the placers cannot read the geometry the library takes
+`PlaceAttached`, then a plain `BOTTOM` on the button's `TOP` + `TIP_GAP`, and remembers the whole
+chain for `Replace`. Only with no `PlaceOr` to ask (no library) does the host write that attach-above
+itself, 2 px off. It used to sit on the button's top-right corner, 4 px off, the corner offset the rule
 rules out. No code of this addon anchors a tooltip at the cursor or follows it (pinned by the AD-92-ST
-cases in `tests/test_showroom.lua`).
+and RV124A-ST cases in `tests/test_showroom.lua`).
 
 Placed by the library, through its own placers, and so not this addon's to move: the showroom's
-title marks (`W.HeaderButtons`, chrome, above the mark), the Library widgets specimens (the
-`W.DragHandle` strip, the `W.ContextMenu` cascade's entries, the line chart's hover), the skin picker's
+title marks (`W.HeaderButtons`, chrome, above the mark), the Library widgets specimens (the `W.DragHandle` strip,
+the header-mark sample's marks, the `W.ContextMenu` cascade's entries, the line chart's hover), the skin picker's
 toolbar and the minimap button's tooltip (`PlaceLauncher`).
 
 Left where they are, outside the rule's reach (*What it does not bind*):

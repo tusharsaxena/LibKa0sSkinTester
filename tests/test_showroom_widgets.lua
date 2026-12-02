@@ -503,3 +503,184 @@ test("widgets: the cascade closes when the showroom hides and when the skin chan
     NS.Selector.Pick("glass")
     assertFalse(sec.cascadeMenu:IsShown(), "closed by a skin change")
 end)
+
+-- ST-FEED (Ka0sAddonsCommonTasks docs/2026-12-01-REVENDOR_LIBKA0S_V1_124): the section's captioned
+-- cells, the toast row's among them, each a surface tests/skin_surfaces.lua declares on its own.
+local WIDGET_CELLS = {
+    "Autocomplete (type \"o\")",
+    "ContextMenu cascade (arrow, ticks)",
+    "CopyWindow (its grip)",
+    "DragHandle (hover: gtip.title, gtip.value, gtip.footer)",
+    "Drawer, opts.chevron + opts.hover",
+    "Feed.PreviewRow (a toast row: HudFont, HudTextColor, BarTexture, GlowColor)",
+    "HeaderButtons (badges: icon.tint, sem.good; a turned crop; a hidden mark)",
+    "HoverArt (list.hoverArt)",
+    "LineChart (tick labels: text.disabled, the body face; the first series filled)",
+    "MakeResizable, opts.owner (icon.grip)",
+    "NavItem, opts.hover",
+    "The debug console (its labels)",
+    "The skin picker (its layout)",
+}
+
+local function captionsOf(sec)
+    local out = {}
+    for caption in pairs(sec.cells) do out[#out + 1] = caption end
+    table.sort(out)
+    return out
+end
+
+test("widgets: the section's captioned cells, each one a declared skin surface", function()
+    local _, _, sec = opened()
+    assertEqual(table.concat(captionsOf(sec), " | "), table.concat(WIDGET_CELLS, " | "))
+end)
+
+-- ST-FEED: a toast row as a feed draws it (Feed.PreviewRow, FeedPreview minor 1, LibKa0s v1.124.0),
+-- owned by this addon, so the owner can judge toasts under every skin without Loot History.
+local TOAST = "Feed.PreviewRow (a toast row: HudFont, HudTextColor, BarTexture, GlowColor)"
+
+test("widgets: the toast row is a library preview row on its own cell, every part drawn", function()
+    -- red under: no toast sample, or one drawn by the host instead of Feed.PreviewRow.
+    local _, _, sec = opened()
+    local cell, row = sec.cells[TOAST], sec.toast
+    assertTrue(cell ~= nil, "the cell is captioned")
+    assertTrue(row ~= nil and type(row.Paint) == "function", "a preview row handle")
+    local frame = row:Frame()
+    assertTrue(frame ~= nil and frame:IsShown(), "its frame is up")
+    assertEqual(rawget(frame, "__parent"), cell, "parented to the cell, so it scrolls with the section")
+    assertTrue((sec.toastHeight or 0) > 0, "Paint answered the row's height")
+    local rects = row:Regions()
+    assertTrue(rects ~= nil, "painted, so it has rects")
+    for _, part in ipairs({ "icon", "badge", "prefix", "title", "count", "sub", "bar" }) do
+        assertTrue(rects[part].filled, part .. " is drawn")
+    end
+    assertTrue(rects.lines[1].left.filled and rects.lines[1].right.filled, "a secondary line, both parts")
+end)
+
+test("widgets: the toast row repaints on a skin change", function()
+    -- red under: a row painted once at build, which keeps the first skin's fonts and colors.
+    local NS, _, sec = opened()
+    local row, calls = sec.toast, 0
+    local paint = row.Paint
+    row.Paint = function(...) calls = calls + 1; return paint(...) end
+    NS.Selector.Pick("glass")
+    assertTrue(calls >= 1, "repainted under the new skin")
+end)
+
+test("widgets: the toast row is released when the showroom hides and taken again when it shows", function()
+    -- red under: a row kept painted while nothing shows it.
+    local NS, _, sec = opened()
+    local cell, first = sec.cells[TOAST], sec.toast
+    local frame = first:Frame()
+    cell.__fire("OnHide")
+    assertTrue(sec.toast == nil, "the sample lets go of its row")
+    assertTrue(first:Frame() == nil, "the library released it")
+    assertFalse(frame:IsShown(), "and hid it")
+    NS.Selector.Pick("glass")   -- no row to repaint while hidden
+    cell.__fire("OnShow")
+    assertTrue(sec.toast ~= nil and sec.toast ~= first, "a fresh handle")
+    assertEqual(sec.toast:Frame(), frame, "over the row the library kept for this cell")
+    assertTrue(frame:IsShown() and sec.toast:Regions() ~= nil, "painted again")
+    cell.__fire("OnShow")
+    assertEqual(sec.toast:Frame(), frame, "a second show takes no second row")
+end)
+
+for _, skip in ipairs({ "libs/LibKa0s/FeedPreview.lua", "libs/LibKa0s/Feed.lua" }) do
+    test("widgets: without " .. skip .. " the toast cell stays empty and nothing raises", function()
+        -- red under: a sample that calls Feed.PreviewRow without checking it exists (a copy before v1.124.0).
+        local NS = T.enableAddon{ skip = { skip }, mock = function(m) installPaint(m) end }
+        NS.Showroom.Show()
+        local sec = NS.Showroom.Section("widgets")
+        assertTrue(sec.cells[TOAST] ~= nil, "the cell is still laid out")
+        assertTrue(sec.toast == nil, "no row")
+        NS.Selector.Pick("glass")
+        sec.cells[TOAST].__fire("OnHide")
+        sec.cells[TOAST].__fire("OnShow")
+        assertTrue(sec.toast == nil, "still none")
+    end)
+end
+
+-- ST-HB (Ka0sAddonsCommonTasks docs/2026-12-01-REVENDOR_LIBKA0S_V1_124; the owner's ruling "a badged
+-- HeaderButtons strip"): a sample W.HeaderButtons strip on a title bar of its own, built through
+-- WidgetsHeader 3's extras fields, so the badge, the crop and the shown flag are judged in every skin.
+local STRIP = "HeaderButtons (badges: icon.tint, sem.good; a turned crop; a hidden mark)"
+
+local function stripOf(sec) return sec.headerStrip end
+
+test("widgets: the header strip is the library's, with a badged, a token-badged, a cropped and a hidden mark", function()
+    -- red under: no header-mark sample in Library widgets.
+    local _, mock, sec = opened()
+    local hb = stripOf(sec)
+    assertTrue(sec.cells[STRIP] ~= nil, "the cell is captioned")
+    assertTrue(hb ~= nil, "built by W.HeaderButtons")
+    assertEqual(rawget(sec.headerBar, "headerButtons"), hb, "recorded on the sample's bar")
+    assertEqual(table.concat(hb.order, ","), "toggle,badged,token,crop,hidden", "left to right")
+    assertTrue(hb.close == nil and hb.settings == nil, "a companion strip: no close, no settings mark")
+    local x = hb.extras
+    assertTrue(x.toggle:GetBadge() == nil, "the eye mark is not badged")
+    assertEqual(x.badged:GetBadge(), "icon.tint", "badge = true: the mark's own icon.tint")
+    assertEqual(x.token:GetBadge(), "sem.good", "a token badge")
+    assertTrue(x.badged.badge:IsShown() and x.token.badge:IsShown(), "both draw their square")
+    assertEqual(x.crop:GetArt(), "chevron-up", "the cropped mark's art")
+    assertEqual(table.concat({ x.crop.icon:GetTexCoord() }, ","), "1,1,1,0,0,1,0,0",
+        "turned 180 degrees by a reversed crop")
+    assertFalse(x.hidden:GetShownState(), "the hidden mark's flag")
+    assertFalse(x.hidden:IsShown(), "hidden")
+    local W = mock.LibStub("LibKa0s-Widgets-1.0")
+    local H = W.HEADER
+    assertTrue(hb.offsets.hidden == nil, "a hidden mark takes no slot")
+    assertEqual(hb.offsets.crop, -H.PAD, "the crop takes the corner")
+    assertEqual(hb.offsets.toggle, -(H.PAD + 3 * (H.SIZE + H.GAP)), "four shown marks")
+end)
+
+test("widgets: the header strip's badges follow the skin, the art on them in win.bg", function()
+    -- red under: WidgetsHeader 2, whose skin repaint put every mark back to icon.tint, unbadged.
+    local NS, mock, sec = opened()
+    local Skin, x = lib(mock), stripOf(sec).extras
+    local function token(name) return { Skin:Color(OWNER, name) } end
+    local function color(region) local r = mock.__paint(region); return r.color or r.vertex end
+    for _, key in ipairs({ "ka0s", "obsidian", "azeroth" }) do
+        NS.Selector.Pick(key)
+        assertTrue(sameColor(color(x.badged.badge), token("icon.tint")), key .. ": the badge square in icon.tint")
+        assertTrue(sameColor(color(x.token.badge), token("sem.good")), key .. ": the token badge in sem.good")
+        assertTrue(sameColor(color(x.badged.icon), token("win.bg")), key .. ": the badged art in win.bg")
+        assertTrue(sameColor(color(x.toggle.icon), token("icon.tint")), key .. ": the plain mark in icon.tint")
+    end
+end)
+
+test("widgets: the eye mark shows and hides the hidden mark, and the strip re-lays", function()
+    -- red under: a sample with no way to show its hidden mark, so the re-lay is never seen.
+    local _, mock, sec = opened()
+    local hb = stripOf(sec)
+    local H = mock.LibStub("LibKa0s-Widgets-1.0").HEADER
+    hb.extras.toggle.__fire("OnClick", "LeftButton")
+    assertTrue(hb.extras.hidden:GetShownState() and hb.extras.hidden:IsShown(), "shown")
+    assertEqual(hb.offsets.hidden, -H.PAD, "it takes the corner")
+    assertEqual(hb.offsets.crop, -(H.PAD + H.SIZE + H.GAP), "the crop moves inward")
+    hb.extras.toggle.__fire("OnClick", "LeftButton")
+    assertFalse(hb.extras.hidden:IsShown(), "hidden again")
+    assertTrue(hb.offsets.hidden == nil, "and out of the slots")
+    assertEqual(hb.offsets.crop, -H.PAD, "the crop back at the corner")
+end)
+
+test("widgets: under WidgetsHeader 2 the header strip cell stays empty", function()
+    -- red under: a sample that builds on a minor-2 copy, which draws every extra shown and unbadged.
+    -- enableSeen: a fresh profile's first-run picker would build the showroom at login.
+    local NS, _, mock = T.enableSeen{ mock = function(m) installPaint(m) end }
+    local W = mock.LibStub("LibKa0s-Widgets-1.0")
+    local saved = W.MODULES.WidgetsHeader
+    W.MODULES.WidgetsHeader = 2
+    local ok, err = pcall(NS.Showroom.Show)
+    W.MODULES.WidgetsHeader = saved
+    assertTrue(ok, tostring(err))
+    local sec = NS.Showroom.Section("widgets")
+    assertTrue(sec.cells[STRIP] ~= nil, "the cell is still laid out")
+    assertTrue(sec.headerStrip == nil, "no strip")
+end)
+
+test("widgets: without the library's WidgetsHeader the header strip cell stays empty and nothing raises", function()
+    local NS = T.enableAddon{ skip = { "libs/LibKa0s/WidgetsHeader.lua" }, mock = function(m) installPaint(m) end }
+    NS.Showroom.Show()
+    local sec = NS.Showroom.Section("widgets")
+    assertTrue(sec.cells[STRIP] ~= nil, "the cell is still laid out")
+    assertTrue(sec.headerStrip == nil, "no strip")
+end)

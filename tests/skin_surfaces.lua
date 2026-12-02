@@ -54,6 +54,8 @@ local EXPECT = {
     ["overlays: ApplyBarFill"] = "texture",
     ["overlays: Confirm popup (Shell, Header + Button)"] = "texture",
     ["addon: Shell on SettingsFrameTemplate"] = "texture",
+    -- The toast row (ST-FEED, Feed.PreviewRow): its countdown bar is a plain Texture in S.BarTexture.
+    ["widgets: Feed.PreviewRow (a toast row: HudFont, HudTextColor, BarTexture, GlowColor)"] = "texture",
 }
 
 -- One HUD line per skin, each in that skin's own face, size and outline whatever is worn (owner R-4,
