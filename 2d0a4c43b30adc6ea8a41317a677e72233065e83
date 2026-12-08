@@ -1,0 +1,1 @@
+M5 review r1: pass; luacheck 0/0 (86 files); tests/run.lua retail 988 passed/0 failed/1 skipped; forever 988/0/1; tests/perf.lua exit 0 under both profiles; test-cases.md == --list; badge 988/988
