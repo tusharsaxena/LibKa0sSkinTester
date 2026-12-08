@@ -267,7 +267,7 @@ Total.
 - skin default: a fresh profile stores and wears the client's default skin
 - skin default: Reset puts the profile back on the client's default skin
 
-### test_showroom.lua (48)
+### test_showroom.lua (49)
 
 - showroom: the window is painted through the wrapper
 - showroom: Paint answers the primitive's answer and records the name once
@@ -275,6 +275,7 @@ Total.
 - showroom: a caption is muted text
 - showroom: opened after a skin change, it wears the new skin
 - showroom: a skin change repaints the open window
+- showroom: a skin change while hidden redraws nothing, and the next open draws the new skin
 - showroom: a skin card's label keeps to one line under any skin's type size
 - showroom scrollbar: hidden while the sections fit, shown once they overflow
 - showroom scrollbar: the wheel moves the sections and the knob together
@@ -1153,7 +1154,7 @@ Total.
 | test_slash.lua | 20 |
 | test_selector.lua | 13 |
 | test_skin_default.lua | 2 |
-| test_showroom.lua | 48 |
+| test_showroom.lua | 49 |
 | test_showroom_coverage.lua | 6 |
 | test_showroom_dropdowns.lua | 8 |
 | test_showroom_values.lua | 16 |
@@ -1195,4 +1196,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **973** |
+| **Total** | **974** |

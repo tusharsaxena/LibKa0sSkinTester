@@ -12,7 +12,10 @@
 - `modules/Showroom.lua`'s `OnLooksChanged` handler, the showroom's only one, runs inside the
   `repaint` bracket: it moves the selector's selection to the applied skin, so all three routes keep
   it right, refreshes the footer, then runs every section's redraw, each registered through
-  `NS.Showroom.OnRedraw` rather than as a listener of its own.
+  `NS.Showroom.OnRedraw` rather than as a listener of its own. It redraws only a shown window on a
+  standing-up addon (slash-commands-§7, the one-way exception: the library offers no unregister);
+  a change that lands while the window is hidden or the addon stood down marks the redraw pending,
+  and `NS.Showroom.Show` runs it before the window is drawn.
 - A stored skin key no registered skin carries applies Ka0s Default (`NS.ApplySkinChoice`): the
   library keeps any non-empty string.
 - A Scope tick (Ignore settings panel, Ignore fonts) runs the same way: the tab calls

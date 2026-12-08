@@ -147,8 +147,14 @@ test("disabled 6: combat edges and a skin change write nothing, say nothing, sho
     -- The addon watches no event, so no fire can reach a handler of its own (the deviation row).
     -- What CAN still reach it while disabled is the skin engine's OnLooksChanged, through a skin
     -- change another addon's "Copy to every Ka0s addon" makes; that must open nothing.
-    -- red under: an OnLooksChanged handler that builds or shows the showroom.
+    -- The one-way listener gates on the disabled state (slash-commands-§7, the one-way exception):
+    -- a showroom built earlier and stood down since runs no section redraw on that change.
+    -- red under: an OnLooksChanged handler that builds or shows the showroom, or one that runs the
+    -- section redraws without its stood-down / hidden gate (modules/Showroom.lua).
     local NS, mock = up()
+    NS.Showroom.Show()
+    local redrawn = 0
+    NS.Showroom.OnRedraw(function() redrawn = redrawn + 1 end)
     switchOff(NS)
     mock.__resetSvWrites()
     local marked = #mock.prints
@@ -159,6 +165,7 @@ test("disabled 6: combat edges and a skin change write nothing, say nothing, sho
     assertEqual(#mock.__svWrites(), 0, "zero SavedVariables writes")
     assertEqual(#mock.prints - marked, 0, "zero printed lines")
     assertFalse(showroomVisible(mock), "zero frames shown")
+    assertEqual(redrawn, 0, "zero section redraws")
 end)
 
 -- ── 7. The slash surface (not the stand-down) ────────────────────────────────────────────────

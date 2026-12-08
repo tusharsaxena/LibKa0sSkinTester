@@ -47,6 +47,8 @@ R.used = R.used or {}
 local sections = {}      -- { key, title, build }, in registration order
 
 local frame              -- built on first Show
+local redrawPending = false   -- a skin change landed while the window was hidden or stood down
+local redrawShowroom         -- defined beside the listener, below; R.Show runs a pending one
 local escListed = false  -- UISpecialFrames is written once, at the first show, not at load
 
 --- The facade every sample paints through, read at call time so a profile switch is followed.
@@ -384,6 +386,7 @@ function R.Show()
     local refusal = NS.StandDownRefusal()
     if refusal then return NS.Print(refusal) end
     local f = frame or build()
+    if redrawPending then redrawShowroom() end
     if not escListed and type(UISpecialFrames) == "table" then
         escListed = true
         table.insert(UISpecialFrames, WINDOW_NAME)
@@ -429,17 +432,33 @@ function R.OnRedraw(fn)
     redraws[#redraws + 1] = fn
 end
 
--- A skin change repaints every frame recorded for this owner (the library's Repaint); the bracket
--- measures the whole skin change as the player sees it, from the library's notification: the
--- selector, the footer and every section's redraw. ONE listener, so one Note per change.
+-- The showroom's redraw of what the skin's values feed: the selector, the footer and every section.
+-- The bracket measures the whole skin change as the player sees it: ONE pass, so one Note.
+redrawShowroom = function()
+    local t0 = Perf.on and debugprofilestop()
+    redrawPending = false
+    NS.Selector.Refresh(frame.selector)
+    refreshFooter()
+    for i = 1, #redraws do redraws[i]() end
+    if t0 then Perf.Note("repaint", debugprofilestop() - t0) end
+end
+
+-- A skin change repaints every frame recorded for this owner (the library's Repaint), then fires
+-- this. THE ONE-WAY EXCEPTION (slash-commands-§7): the library offers no unregister, so the listener
+-- stays registered through a stand-down and gates its own body instead. It redraws only a built,
+-- shown window on a standing-up addon; otherwise it marks the redraw pending and R.Show runs it
+-- before the window is drawn. Nothing built means nothing to redraw: the first build paints the
+-- skin worn. (A stand-down hides the window, so the shown test alone would cover it; the disabled
+-- state is named as well so the gate says what it gates on.)
 if NS.Skin and NS.Skin.OnLooksChanged then
     NS.Skin.OnLooksChanged(function()
-        local t0 = Perf.on and debugprofilestop()
-        if frame then NS.Selector.Refresh(frame.selector) end
-        refreshFooter()
-        for i = 1, #redraws do redraws[i]() end
+        if not frame then return end
+        if NS.IsStoodDown() or not frame:IsShown() then
+            redrawPending = true
+            return
+        end
+        redrawShowroom()
         NS.Debug("Showroom", "skin changed")
-        if t0 then Perf.Note("repaint", debugprofilestop() - t0) end
     end)
 end
 

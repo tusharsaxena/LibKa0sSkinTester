@@ -95,6 +95,29 @@ test("showroom: a skin change repaints the open window", function()
         "the footer names the skin worn")
 end)
 
+test("showroom: a skin change while hidden redraws nothing, and the next open draws the new skin",
+function()
+    -- The one listener redraws only a shown window; a hidden one is marked dirty and the pending
+    -- redraw runs as the window opens, before it is drawn (slash-commands-§7 one-way exception).
+    -- red under: R.Show not running the pending redraw (the footer would still name the old skin),
+    -- or the listener redrawing a hidden window (the spy would count the hidden change).
+    local NS, _, mock = painted()
+    NS.Showroom.Show()
+    local redrawn = 0
+    NS.Showroom.OnRedraw(function() redrawn = redrawn + 1 end)
+    NS.Showroom.Hide()
+    NS.Selector.Pick("contrast")
+    assertEqual(redrawn, 0, "a hidden showroom runs no section redraw")
+    NS.Showroom.Show()
+    assertEqual(redrawn, 1, "the open runs the pending redraw once")
+    assertTrue(window(mock).footer.left:GetText():find("High Contrast", 1, true) ~= nil,
+        "the footer names the skin worn")
+    assertToken(mock, mock.__paint(window(mock)).backdropColor, "win.bg", "the shell under contrast")
+    NS.Showroom.Hide()
+    NS.Showroom.Show()
+    assertEqual(redrawn, 1, "a clean reopen redraws nothing")
+end)
+
 test("showroom: a skin card's label keeps to one line under any skin's type size", function()
     -- The owner's round-5 showroom notes: High Contrast's larger type wrapped two cards' names onto a
     -- second line, over the swatches. The label never wraps, and a name wider than the card is
