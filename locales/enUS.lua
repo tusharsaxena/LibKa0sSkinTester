@@ -49,6 +49,8 @@ L["Diagnostic report written to the debug console: %d lines. Use Copy to share i
 -- The showroom window and its key binding
 L["Skin showroom"]                      = "Skin showroom"
 L["Wearing %s"]                          = "Wearing %s"
+L["This section could not be built. /st debug on, then /reload, says why."] =
+    "This section could not be built. /st debug on, then /reload, says why."
 L["Window chrome"]                      = "Window chrome"
 L["Controls"]                           = "Controls"
 L["Lists"]                              = "Lists"

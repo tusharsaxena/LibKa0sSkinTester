@@ -30,6 +30,29 @@ local function assertToken(mock, got, name, what)
             tostring(got[3]), name, r, g, b))
 end
 
+test("showroom: a section build that raises leaves a captioned gap, and the rest of the window builds",
+function()
+    -- A half-built window cached for the session is worse than a missing sample: every section after
+    -- the raising one would be gone until a /reload. Each build is pcall'd and the failure said once.
+    -- red under: buildSections calling sec.build unprotected (Show would raise, and the cached
+    -- frame would hold no section after the raising one).
+    local NS, _, mock = T.enableSeen()
+    NS.State.debug = true
+    NS.Showroom.AddSection("boom", "Boom", function() error("planted") end)
+    NS.Showroom.AddSection("after", "After", function() return 10 end)
+    local before = #NS.DebugLog.buffer
+    NS.Showroom.Show()
+    assertTrue(window(mock):IsShown(), "the window shows")
+    assertTrue(NS.Showroom.Section("boom") ~= nil, "the raising section keeps its holder")
+    assertTrue(NS.Showroom.Section("after") ~= nil, "a later section is built")
+    local said = 0
+    for i = before + 1, #NS.DebugLog.buffer do
+        local l = NS.DebugLog.buffer[i]
+        if l:find("[Showroom]", 1, true) and l:find("section boom", 1, true) then said = said + 1 end
+    end
+    assertEqual(said, 1, "one [Showroom] debug line names the section")
+end)
+
 test("showroom: the window is painted through the wrapper", function()
     local NS = T.enableAddon()
     NS.Showroom.Show()

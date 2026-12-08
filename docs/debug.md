@@ -11,7 +11,9 @@ The LibKa0s debug console (LibKa0s-DebugLog-1.0), wired in `core/DebugLogSetup.l
 | The flag | `NS.State.debug`, session-only: off at every login, never in SavedVariables |
 | `[Init]` line | Name, version, schema, profile, `enabled` and the skin, written when logging is turned on |
 
-Tags this addon writes: `Showroom` (built, shown, hidden, position reset, skin changed), `Selector`
+Tags this addon writes: `Showroom` (built, shown, hidden, position reset, skin changed, and once per
+distinct error a section's build that raised: `section <key>: <error>`, the section's holder captioned
+in its place and the rest of the window built), `Selector`
 (each card pick, with whether it changed the skin), `Set` (every
 write through the seam, and profile resets and copies), `Profile` (a switch), `Migrate`. The library
 writes `Cmd`, `Cfg`, `Launcher` and `Lifecycle` lines itself; the addon repeats none of them.

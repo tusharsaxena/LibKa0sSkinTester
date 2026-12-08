@@ -244,7 +244,19 @@ local function buildSections(content, width)
         title:SetText(sec.title)
         R.Paint("Text", title, "heading")
         holder.title = title
-        local h = tonumber(sec.build(holder, paint)) or 0
+        -- Protected: a section that raises must not leave a half-built window cached for the
+        -- session. Its holder keeps a caption saying so, the error is said once, and the sections
+        -- after it build as usual.
+        local ok, built = pcall(sec.build, holder, paint)
+        local h
+        if ok then
+            h = tonumber(built) or 0
+        else
+            NS.DebugErrorOnce("Showroom", "section " .. tostring(sec.key), built)
+            local note = R.Caption(holder, L["This section could not be built. /st debug on, then /reload, says why."])
+            note:SetPoint("TOPLEFT", holder, "TOPLEFT", 0, 0)
+            h = SECTION_TITLE_H
+        end
         holder:SetHeight(h)
         content.sections[sec.key] = holder
         y = y + SECTION_TITLE_H + h + SECTION_GAP
@@ -328,7 +340,6 @@ local function build()
     f.scroll, f.content = scroll, content
     buildScrollBar(f, body)
 
-    frame = f
     -- noTopBar: the TitleBar paints title.bg itself, so the Shell's band under it would paint it a
     -- second time (a translucent band reading twice as strong). The collection's convention (R4-ST4).
     R.Paint("Shell", f, { noTopBar = true })
@@ -340,6 +351,9 @@ local function build()
     R.Paint("Header", f, { title = bar.title, right = right, bars = { bar } })
     if close then R.Paint("CloseButton", close) end
     R.Paint("ScrollBar", f.scrollBar, { track = f.track, thumb = f.thumb })
+    -- Cached only once the chrome is up: a raise above leaves `frame` nil, so the next open builds
+    -- afresh instead of showing a broken window for the session. The sections below are protected.
+    frame = f
     buildSections(content, SECTIONS_W)
     refreshFooter()
     R.ApplyWindowSettings()
