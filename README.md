@@ -33,11 +33,11 @@ Everything else is in Settings, AddOns, Ka0s Skin Tester, and `/st help` lists t
 
 ## FAQ
 
-**Can I compare two skins side by side?** No. You see one skin at a time; switching is instant.
-
-**Does it change my other addons?** Only if you press "Copy to every Ka0s addon" on the Skin tab or "Apply to all Ka0s addons" in the skin picker. Both copy the skin, the font, the texture, the font outline and the Ignore boxes. Picking a skin here changes this addon alone.
-
-**Why is EllesmereUI on the Skin tab?** With EllesmereUI installed, an addon can let it do the painting. Coming back from EllesmereUI needs a `/reload`, because EllesmereUI's painting cannot be undone in place.
+| Question | Answer |
+|---|---|
+| Can I compare two skins side by side? | No. You see one skin at a time; switching is instant. |
+| Does it change my other addons? | Only if you press "Copy to every Ka0s addon" on the Skin tab or "Apply to all Ka0s addons" in the skin picker. Both copy the skin, the font, the texture, the font outline and the Ignore boxes. Picking a skin here changes this addon alone. |
+| Why is EllesmereUI on the Skin tab? | With EllesmereUI installed, an addon can let it do the painting. Coming back from EllesmereUI needs a `/reload`, because EllesmereUI's painting cannot be undone in place. |
 
 ## Troubleshooting
 
