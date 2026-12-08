@@ -227,21 +227,36 @@ function Tester:SlashEnabled(on) runEnabled(on and true or false) end
 
 function Tester:OnSlashCommand(input) Sl:OnSlash(input) end
 
+--- `/st`'s handler, kept: OnInitialize registers THIS function under SlashCmdList.ACECONSOLE_ST, so
+--- NS.CheckSlashCollision can tell it from another AceConsole addon's handler under the same key.
+function NS.SlashHandler(input) Tester:OnSlashCommand(input) end
+
 -- ── the /st collision ────────────────────────────────────────────────────────────────────────
--- AceConsole registers `/st` as SLASH_ACECONSOLE_ST1. Any other SLASH_<NAME><n> global spelling
--- `/st`, with a live SlashCmdList[<NAME>], is another addon's: this addon lets go of `/st` so the
--- other keeps it, and says so in one line. Run once, from OnEnable (PLAYER_LOGIN).
+-- AceConsole registers `/st` as SLASH_ACECONSOLE_ST1, keyed by the command alone, so ANOTHER
+-- AceConsole addon registering `st` writes the very same key: before this addon (OnInitialize found
+-- the key taken and left it) or after (the key holds a handler that is not NS.SlashHandler). Either
+-- way the key is theirs, and this addon never unregisters it. Any other SLASH_<NAME><n> global
+-- spelling `/st`, with a live SlashCmdList[<NAME>], is a non-Ace addon's: this addon lets go of its
+-- own `/st` so the other keeps it. Both say so in one line. Run once, from OnEnable (PLAYER_LOGIN).
 local OWN_ST = "ACECONSOLE_ST"
+local function sayTaken()
+    NS.Print(L["Another addon already uses /st, so this one answers only to /skintester."])
+end
 
 function NS.CheckSlashCollision()
     local list = _G.SlashCmdList
     if type(list) ~= "table" then return false end
+    local ace = list[OWN_ST]
+    if NS.__stTakenAtInit or (ace ~= nil and ace ~= NS.SlashHandler) then
+        sayTaken()
+        return true
+    end
     for key, value in pairs(_G) do
         if type(key) == "string" and type(value) == "string" and value:lower() == "/st" then
             local name = key:match("^SLASH_(.-)%d+$")
             if name and name ~= OWN_ST and list[name] ~= nil then
                 Tester:UnregisterChatCommand("st")
-                NS.Print(L["Another addon already uses /st, so this one answers only to /skintester."])
+                sayTaken()
                 return true
             end
         end

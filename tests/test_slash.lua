@@ -234,6 +234,56 @@ test("slash: a foreign /st is reported once and left alone", function()
     assertTrue(mock.frames["LibKa0sSkinTesterShowroom"]:IsShown(), "/skintester still opens the window")
 end)
 
+-- Another AceConsole addon registering `st` writes the very key this addon's own registration
+-- writes (SlashCmdList.ACECONSOLE_ST, SLASH_ACECONSOLE_ST1), so it is told apart by the handler:
+-- this addon registers a kept function, NS.SlashHandler, and anything else under the key is theirs.
+
+local function aceSt(mock)
+    local calls = 0
+    local other = {}
+    local function handler() calls = calls + 1 end
+    mock.__libs["AceConsole-3.0"].RegisterChatCommand(other, "st", handler)
+    return handler, function() return calls end
+end
+
+local function assertAceKept(NS, mock, handler, calls, mark)
+    assertEqual(#mock.prints - mark, 1, "one line")
+    assertTrue(mock.prints[#mock.prints]:find("/skintester", 1, true) ~= nil, "naming /skintester")
+    assertTrue(mock.SlashCmdList.ACECONSOLE_ST == handler, "the other addon's handler keeps the key")
+    assertEqual(mock.SLASH_ACECONSOLE_ST1, "/st", "and its /st global")
+    mock.SlashCmdList.ACECONSOLE_ST("")
+    assertEqual(calls(), 1, "/st still reaches the other addon")
+    local console = mock.__libs["AceConsole-3.0"]
+    mock.SlashCmdList[console.commands["skintester"]]("show")
+    assertTrue(mock.frames["LibKa0sSkinTesterShowroom"]:IsShown(), "/skintester still opens the window")
+    local _ = NS
+end
+
+test("slash: an AceConsole addon that took /st before this one keeps it, and it is reported once",
+function()
+    -- red under: OnInitialize registering `st` over a key already taken (the other addon's /st
+    -- would answer with this addon), or a check that skips ACECONSOLE_ST (silent).
+    local NS, _, mock = T.newAddon()
+    local handler, calls = aceSt(mock)
+    NS.addon:OnInitialize()
+    NS.addon.db.profile.skin.pickerSeen = true
+    local mark = #mock.prints
+    NS.addon:OnEnable()
+    assertAceKept(NS, mock, handler, calls, mark)
+end)
+
+test("slash: an AceConsole addon that took /st after this one keeps it, and it is reported once",
+function()
+    -- red under: a check that skips ACECONSOLE_ST (silent), or one that UnregisterChatCommand("st")s
+    -- a key that is now the other addon's (its /st would go dead).
+    local NS, _, mock = T.bootAddon()
+    local handler, calls = aceSt(mock)
+    NS.addon.db.profile.skin.pickerSeen = true
+    local mark = #mock.prints
+    NS.addon:OnEnable()
+    assertAceKept(NS, mock, handler, calls, mark)
+end)
+
 test("slash: with no foreign /st, nothing is said and both commands stay", function()
     local NS, _, mock = T.bootAddon()
     local mark = #mock.prints

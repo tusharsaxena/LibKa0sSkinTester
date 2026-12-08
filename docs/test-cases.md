@@ -223,7 +223,7 @@ Total.
 - settings: every color row is followed by its class-color companion, and none is disabled
 - settings: the stored settings are exactly the pinned ones
 
-### test_slash.lua (20)
+### test_slash.lua (22)
 
 - slash: COMMANDS order is the help order, seventeen positional triples
 - slash: every description has an enUS entry
@@ -244,6 +244,8 @@ Total.
 - slash: degraded, a help row is plain `cmd  desc`, never FormatRow's em-dash row
 - slash: /skintester opens the window
 - slash: a foreign /st is reported once and left alone
+- slash: an AceConsole addon that took /st before this one keeps it, and it is reported once
+- slash: an AceConsole addon that took /st after this one keeps it, and it is reported once
 - slash: with no foreign /st, nothing is said and both commands stay
 
 ### test_selector.lua (13)
@@ -1151,7 +1153,7 @@ Total.
 | test_util.lua | 26 |
 | test_database.lua | 12 |
 | test_settings.lua | 54 |
-| test_slash.lua | 20 |
+| test_slash.lua | 22 |
 | test_selector.lua | 13 |
 | test_skin_default.lua | 2 |
 | test_showroom.lua | 49 |
@@ -1196,4 +1198,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **974** |
+| **Total** | **976** |

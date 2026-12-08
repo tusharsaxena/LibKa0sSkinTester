@@ -28,8 +28,18 @@ feature verbs. The dispatcher's own refusals land in the debug console as `[Cmd]
 
 ## When another addon holds `/st`
 
-`/st` is two letters, and another addon may already use it. At login (OnEnable, once every addon has
-registered) `NS.CheckSlashCollision` looks for any `SLASH_<NAME><n>` global spelling `/st` with a live
-`SlashCmdList[<NAME>]` that is not AceConsole's `ACECONSOLE_ST`. On a hit, this addon unregisters its
-`/st`, so the other addon keeps it, and prints one line: "Another addon already uses /st, so this one
-answers only to /skintester." The help text still shows `/st`.
+`/st` is two letters, and another addon may already use it. Two kinds of holder are told apart:
+
+- **Another AceConsole addon.** AceConsole keys a command by its name alone, so an Ace addon
+  registering `st` writes the very key this addon writes, `SlashCmdList.ACECONSOLE_ST`. This addon
+  registers `/st` with a kept function, `NS.SlashHandler`, so the key's handler says whose it is.
+  If OnInitialize finds the key already taken, an addon that loaded first holds it and this addon
+  registers no `/st` at all; if at login the key holds any handler but `NS.SlashHandler`, an addon
+  that loaded later took it over. Either way the key is theirs and is never unregistered.
+- **Any other addon.** At login (OnEnable, once every addon has registered) `NS.CheckSlashCollision`
+  looks for any `SLASH_<NAME><n>` global spelling `/st` with a live `SlashCmdList[<NAME>]` that is
+  not `ACECONSOLE_ST`. On a hit, this addon unregisters its own `/st`, so the other addon keeps it.
+
+Both print one line: "Another addon already uses /st, so this one answers only to /skintester." The
+help text and the panel's landing rows still show `/st`; renaming them after a yield needs a display
+hook the LibKa0s Slash library does not have yet.
