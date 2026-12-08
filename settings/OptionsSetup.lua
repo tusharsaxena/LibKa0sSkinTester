@@ -100,9 +100,9 @@ if not lib then
     H.__tabArtHeight       = function() return 0 end
     H.__resetTabArtHeight  = function() end
     -- The five schema COMPOSERS (options-ui-§15, options-ui-§16, options-ui-§17). Four of them have no call site here --
-    -- the schema is bool, number and one enum, so there is no font, border, bar or standalone
-    -- color block to compose -- and they are stubbed for the shape reason the chrome members
-    -- above are. MasterControls is different: settings/Panel.lua calls it at FILE LOAD, which is
+    -- the schema is bool, number and string rows (the skin enums among them), so there is no font,
+    -- border, bar or standalone color block to compose -- and they are stubbed for the shape reason
+    -- the chrome members above are. MasterControls is different: settings/Panel.lua calls it at FILE LOAD, which is
     -- the one load-time call this seam has, so its stub has to ANSWER rather than return nil. Two
     -- values, because the caller takes two: no rows, and an afterGroup hook that draws nothing.
     -- The Master controls tab is what is lost on this path; the profile's own defaults are not,
@@ -215,7 +215,8 @@ if not lib then
 end
 
 -- The instance IS the namespace member (options-ui-§1). settings/Schema.lua ran first and hung its
--- data seams — Get / Set / FindSchema / RestoreDefaults / RefreshAll / ValidateSchema — on
+-- data seams — Get / Set / FindSchema / ApplyDefault / RestoreAllDefaults / RefreshAll /
+-- ValidateSchema — on
 -- Settings.Helpers, so those move ONTO the instance here and the instance is what gets published.
 -- The other direction (copying the library's members into the host's table) would look equivalent
 -- and is not: RenderRows resolves O.RenderField from the instance at call time, so a suite that
