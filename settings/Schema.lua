@@ -426,7 +426,7 @@ end
 -- OnAccept), so callers that want a silent reset (none today) could still bypass the popup.
 --
 -- IT IS A PROFILE RESET, and the same act as AceDBOptions' own Reset Profile (options-ui-§12). It
--- is named for, and DELIBERATELY OVERRIDES, LibKa0s-Options-1.0's RestoreAllDefaults (issue #10,
+-- is named for, and DELIBERATELY OVERRIDES, LibKa0s-Options-1.0's RestoreAllDefaults (WhatGroup#10,
 -- LIBKA0S-08).
 --
 -- The two halves this function used to be -- wipe the profile, then thread every current row's
