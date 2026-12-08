@@ -164,6 +164,7 @@ generated directories are named once each and never enumerated per run: `docs/au
 | `perf-analysis/README.md` | Present | The performance harness is wired (`core/PerfSetup.lua`) |
 | `midnight-quirks.md` | Present | Clients includes Retail (`Retail · Forever`): carries the vendored client-quirks catalog (client-quirks-§1), then the addon's own section, which is empty |
 | `forever-quirks.md` | Present | Clients `Retail · Forever`: carries the vendored forever-quirks catalog (forever-quirks-§1), then the addon's own section, which is empty |
+| `forever-probes.md` | Not applicable | No unanswered WoW Forever probe: `forever-quirks.md`'s own section is empty, and the sheet is owed only while a Forever probe is open (documentation-§3, Tier 2) |
 | `compat-layer.md` | Not applicable | No compat family: the addon makes no deprecated or version-variant client call outside LibKa0s's majors (compat's applicability condition), so there is no `core/Compat.lua` |
 | `message-bus.md` | Not applicable | No messages defined (see `## Message Bus`) |
 | `known-limitations.md` | Not applicable | `## Known Limitations` is well under the spill threshold |
