@@ -234,6 +234,29 @@ test("slash: a foreign /st is reported once and left alone", function()
     assertTrue(mock.frames["LibKa0sSkinTesterShowroom"]:IsShown(), "/skintester still opens the window")
 end)
 
+test("slash: a foreign /st as a later alias of its command is still found (LKST-22)", function()
+    -- the scan walks SlashCmdList's keys and probes SLASH_<NAME>1, 2, ... until one is nil.
+    local NS, _, mock = T.bootAddon()
+    mock.SlashCmdList.OTHER = function() end
+    mock.SLASH_OTHER1 = "/other"
+    mock.SLASH_OTHER2 = "/ST"
+    NS.addon.db.profile.skin.pickerSeen = true
+    local mark = #mock.prints
+    NS.addon:OnEnable()
+    assertEqual(#mock.prints - mark, 1, "one line")
+    assertTrue(mock.__libs["AceConsole-3.0"].commands["st"] == nil, "this addon let go of /st")
+end)
+
+test("slash: a /st global with no live SlashCmdList key is no collision", function()
+    local NS, _, mock = T.bootAddon()
+    mock.SLASH_GONE1 = "/st"
+    NS.addon.db.profile.skin.pickerSeen = true
+    local mark = #mock.prints
+    NS.addon:OnEnable()
+    assertEqual(#mock.prints - mark, 0, "nothing said")
+    assertTrue(mock.__libs["AceConsole-3.0"].commands["st"] ~= nil, "this addon keeps /st")
+end)
+
 -- Another AceConsole addon registering `st` writes the very key this addon's own registration
 -- writes (SlashCmdList.ACECONSOLE_ST, SLASH_ACECONSOLE_ST1), so it is told apart by the handler:
 -- this addon registers a kept function, NS.SlashHandler, and anything else under the key is theirs.

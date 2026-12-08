@@ -237,7 +237,8 @@ function NS.SlashHandler(input) Tester:OnSlashCommand(input) end
 -- the key taken and left it) or after (the key holds a handler that is not NS.SlashHandler). Either
 -- way the key is theirs, and this addon never unregisters it. Any other SLASH_<NAME><n> global
 -- spelling `/st`, with a live SlashCmdList[<NAME>], is a non-Ace addon's: this addon lets go of its
--- own `/st` so the other keeps it. Both say so in one line. Run once, from OnEnable (PLAYER_LOGIN).
+-- own `/st` so the other keeps it. Both say so in one line. Run once, from OnEnable (PLAYER_LOGIN);
+-- the scan walks SlashCmdList's keys and probes each one's SLASH_<NAME><n> run, never all of _G.
 local OWN_ST = "ACECONSOLE_ST"
 local function sayTaken()
     NS.Print(L["Another addon already uses /st, so this one answers only to /skintester."])
@@ -251,13 +252,18 @@ function NS.CheckSlashCollision()
         sayTaken()
         return true
     end
-    for key, value in pairs(_G) do
-        if type(key) == "string" and type(value) == "string" and value:lower() == "/st" then
-            local name = key:match("^SLASH_(.-)%d+$")
-            if name and name ~= OWN_ST and list[name] ~= nil then
-                Tester:UnregisterChatCommand("st")
-                sayTaken()
-                return true
+    for name in pairs(list) do
+        if type(name) == "string" and name ~= OWN_ST then
+            local i = 1
+            local alias = _G["SLASH_" .. name .. i]
+            while alias ~= nil do
+                if type(alias) == "string" and alias:lower() == "/st" then
+                    Tester:UnregisterChatCommand("st")
+                    sayTaken()
+                    return true
+                end
+                i = i + 1
+                alias = _G["SLASH_" .. name .. i]
             end
         end
     end

@@ -38,7 +38,9 @@ feature verbs. The dispatcher's own refusals land in the debug console as `[Cmd]
   that loaded later took it over. Either way the key is theirs and is never unregistered.
 - **Any other addon.** At login (OnEnable, once every addon has registered) `NS.CheckSlashCollision`
   looks for any `SLASH_<NAME><n>` global spelling `/st` with a live `SlashCmdList[<NAME>]` that is
-  not `ACECONSOLE_ST`. On a hit, this addon unregisters its own `/st`, so the other addon keeps it.
+  not `ACECONSOLE_ST`. It walks `SlashCmdList`'s keys and probes each one's `SLASH_<NAME>1`, `2`, ...
+  until one is nil, rather than scanning all of `_G`. On a hit, this addon unregisters its own
+  `/st`, so the other addon keeps it.
 
 Both print one line: "Another addon already uses /st, so this one answers only to /skintester." The
 help text and the panel's landing rows still show `/st`; renaming them after a yield needs a display
