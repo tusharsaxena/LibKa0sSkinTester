@@ -14,10 +14,15 @@ capture still reads *Enabled* everywhere and the feature verbs refuse with the c
 | Key | Within | What it times | Where |
 |---|---|---|---|
 | `build` | — | The showroom's first build: the window and every section | `modules/Showroom.lua` `build()` |
-| `repaint` | — | One skin change as the showroom sees it, from the library's `OnLooksChanged` | `modules/Showroom.lua` |
+| `repaint` | — | One skin change as the showroom sees it, from the library's `OnLooksChanged`: the selector, the footer and every section's redraw (`R.OnRedraw`) | `modules/Showroom.lua` |
 
 The library's own repaint (`Skin:Repaint`) runs before `OnLooksChanged` fires and is the library's
 to measure.
+
+`tests/test_perf_buckets.lua` pins that each bucket is reached by its bracket (performance-§3): it
+starts a capture through `/st perf start` and `/st perf measure a`, then reads the library's bucket
+table after the first open (`build`, once) and after each skin change with the window shown
+(`repaint`, once per change, with a section redraw inside it), and with capture off reads neither.
 
 ## The bracket idiom
 

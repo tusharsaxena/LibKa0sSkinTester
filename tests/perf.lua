@@ -256,6 +256,10 @@ NS.Showroom.Hide()
 -- WidgetsHeader 3) repainted on the switch: its bar's TitleBar paint and its four shown marks' replay,
 -- the two badged ones repainting their square and their art in win.bg. Pinned as before.
 --
+-- Re-measured 2026-12-08 (LKST-2) at 1624 calls and 274949.3 bytes, the ST-HB figures exactly: the
+-- eight section redraws moved from listeners of their own into R.OnRedraw, run by the one bracketed
+-- listener in modules/Showroom.lua. The same work in the same order, so the pin stands unchanged.
+--
 -- Raise a ceiling only by re-measuring and saying why; a rise IS the finding. A LibKa0s re-vendor or a
 -- new sample moves the repaint's figures, so that is the moment to re-measure and re-pin them.
 local REPAINT_MAX_BYTES, REPAINT_MAX_API = 274970, 1624

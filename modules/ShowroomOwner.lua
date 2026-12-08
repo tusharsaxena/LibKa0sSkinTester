@@ -150,8 +150,6 @@ R.AddSection("addon", L["Addon surfaces"], function(body, paint)
     return g:Height()
 end)
 
-if NS.Skin and NS.Skin.OnLooksChanged then
-    NS.Skin.OnLooksChanged(function()
-        if tree then R.Paint("PaintAce", tree) end
-    end)
-end
+R.OnRedraw(function()
+    if tree then R.Paint("PaintAce", tree) end
+end)

@@ -21,6 +21,8 @@ local addonName, NS = ...
 --   R.Grid(body)                   a wrapping row layout of captioned cells, for a section's build;
 --                                  g:Break() starts a new row
 --   R.SampleButton(parent, w, h, text, template)   a Button with its label in .text
+--   R.OnRedraw(fn)                 a section's redraw of the values it reads from the skin, run inside
+--                                  the one `repaint` bracket on every skin change
 
 NS.Showroom = NS.Showroom or {}
 local R = NS.Showroom
@@ -417,13 +419,25 @@ function R.Snapshot()
     return { built = frame ~= nil, shown = R.IsShown(), sections = #sections, primitives = used }
 end
 
+-- The sections' redraws: the values a section reads from the skin rather than paint the library
+-- records. Each section hands its redraw here instead of listening on OnLooksChanged by itself, so
+-- the one listener below runs them all inside the `repaint` bracket (performance-§3).
+local redraws = {}
+
+--- Registers a section's redraw, run on every skin change after the selector and the footer.
+function R.OnRedraw(fn)
+    redraws[#redraws + 1] = fn
+end
+
 -- A skin change repaints every frame recorded for this owner (the library's Repaint); the bracket
--- measures the whole skin change as the player sees it, from the library's notification.
+-- measures the whole skin change as the player sees it, from the library's notification: the
+-- selector, the footer and every section's redraw. ONE listener, so one Note per change.
 if NS.Skin and NS.Skin.OnLooksChanged then
     NS.Skin.OnLooksChanged(function()
         local t0 = Perf.on and debugprofilestop()
         if frame then NS.Selector.Refresh(frame.selector) end
         refreshFooter()
+        for i = 1, #redraws do redraws[i]() end
         NS.Debug("Showroom", "skin changed")
         if t0 then Perf.Note("repaint", debugprofilestop() - t0) end
     end)

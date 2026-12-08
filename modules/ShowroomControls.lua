@@ -258,8 +258,6 @@ R.AddSection("controls", L["Controls"], function(body, paint)
     return g:Height()
 end)
 
-if NS.Skin and NS.Skin.OnLooksChanged then
-    NS.Skin.OnLooksChanged(function()
-        for _, w in ipairs(aceSamples) do R.Paint("PaintAce", w) end
-    end)
-end
+R.OnRedraw(function()
+    for _, w in ipairs(aceSamples) do R.Paint("PaintAce", w) end
+end)

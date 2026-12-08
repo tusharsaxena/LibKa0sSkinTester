@@ -49,9 +49,10 @@ Every path, default and the migration seam: [`schema.md`](./schema.md).
 
 None. Nothing crosses a module boundary as a message: the sections register with the showroom by
 direct call (`NS.Showroom.AddSection`), below the `architecture-§4` threshold. A skin change reaches
-the showroom (which moves the selector's selection), and the Controls, Overlays, Addon surfaces,
-Library widgets, Values, Textures, Faces and widths and HUD faces sections, through the skin engine's
-own `OnLooksChanged` notification, not a bus message.
+the showroom (which moves the selector's selection) through the skin engine's own `OnLooksChanged`
+notification, not a bus message, and the showroom's one listener runs the Controls, Overlays, Addon
+surfaces, Library widgets, Values, Textures, Faces and widths and HUD faces sections' redraws, each
+registered by direct call (`NS.Showroom.OnRedraw`).
 
 ## Slash Commands
 

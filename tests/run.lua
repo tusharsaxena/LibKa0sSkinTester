@@ -202,6 +202,7 @@ Kit.run{
         "test_showroom_fonts",
         "test_showroom_hud",
         "test_showroom_widgets",
+        "test_perf_buckets",
         "test_menu_selected",
         "test_sample_names",
         "test_skin_media",

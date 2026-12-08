@@ -379,10 +379,8 @@ end)
 -- draws the new one. Only while the showroom is up, which is when the sample's menu can be open.
 -- The toast row registers with no feed, so nothing repaints it but this: it holds a row only while
 -- shown.
-if NS.Skin and NS.Skin.OnLooksChanged then
-    NS.Skin.OnLooksChanged(function()
-        local W = widgets()
-        if R.IsShown() and W and W.CloseMenu then W.CloseMenu() end
-        if widgetsBody then paintToast(widgetsBody) end
-    end)
-end
+R.OnRedraw(function()
+    local W = widgets()
+    if R.IsShown() and W and W.CloseMenu then W.CloseMenu() end
+    if widgetsBody then paintToast(widgetsBody) end
+end)

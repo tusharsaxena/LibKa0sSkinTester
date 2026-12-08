@@ -449,6 +449,13 @@ Total.
 - widgets: under WidgetsHeader 2 the header strip cell stays empty
 - widgets: without the library's WidgetsHeader the header strip cell stays empty and nothing raises
 
+### test_perf_buckets.lua (4)
+
+- perf buckets: with a capture recording, the first Show notes `build` once
+- perf buckets: with the window shown, each skin change notes `repaint` once, sections inside
+- perf buckets: no showroom section listens on OnLooksChanged around the bracket
+- perf buckets: with capture off, neither bucket is noted
+
 ### test_menu_selected.lua (4)
 
 - menu selected: the Controls dropdown's selected row stands off its plain row under every skin
@@ -1155,6 +1162,7 @@ Total.
 | test_showroom_fonts.lua | 14 |
 | test_showroom_hud.lua | 12 |
 | test_showroom_widgets.lua | 32 |
+| test_perf_buckets.lua | 4 |
 | test_menu_selected.lua | 4 |
 | test_sample_names.lua | 2 |
 | test_skin_media.lua | 9 |
@@ -1187,4 +1195,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **969** |
+| **Total** | **973** |

@@ -9,8 +9,10 @@
   repaints every frame recorded for this owner, then fires `OnLooksChanged`.
 - The tab writes both halves through `NS.WriteSkinChoice`, which goes through the write seam. Each
   row's `onChange` applies only its own half, so that write is a no-op (core/SkinSetup.lua).
-- `modules/Showroom.lua`'s `OnLooksChanged` handler runs inside the `repaint` bracket and moves the
-  selector's selection to the applied skin, so all three routes keep it right.
+- `modules/Showroom.lua`'s `OnLooksChanged` handler, the showroom's only one, runs inside the
+  `repaint` bracket: it moves the selector's selection to the applied skin, so all three routes keep
+  it right, refreshes the footer, then runs every section's redraw, each registered through
+  `NS.Showroom.OnRedraw` rather than as a listener of its own.
 - A stored skin key no registered skin carries applies Ka0s Default (`NS.ApplySkinChoice`): the
   library keeps any non-empty string.
 - A Scope tick (Ignore settings panel, Ignore fonts) runs the same way: the tab calls
