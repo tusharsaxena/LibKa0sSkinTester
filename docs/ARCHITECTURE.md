@@ -24,6 +24,10 @@ Addon surfaces, Library widgets, Values, Textures, Faces and widths, HUD faces),
 [`module-map.md`](./module-map.md). The load order itself is
 the TOC, where each load-bearing position carries the reason.
 
+Strata and levels come from one table, `NS.Constants.LAYERS` in `core/Constants.lua`
+(frame-layering-§5): every `SetFrameStrata` and `SetFrameLevel` in the addon reads it, and the
+addon's tier stack is written out beside it there rather than copied here.
+
 ### Per-client features
 
 The addon serves Retail and WoW Forever (clients-§1; the roster's Clients value is `Retail · Forever`).
