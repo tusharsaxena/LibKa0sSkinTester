@@ -785,15 +785,18 @@ Total.
 
 - every evidence id the register cites is assigned by its bundle in docs/audits/ or docs/reviews/
 
-### test_disabled.lua (19)
+### test_disabled.lua (22)
 
 - disabled 1: enabled, the addon holds NO registration, and that is pinned
+- disabled 1: the baseline snapshots T_on and F_on, and F_on holds both of the addon's windows
 - disabled 3: the registration set stays empty, by count and by name
 - disabled 3: the write seam is the route — the checkbox and the verb reach the same latch
 - disabled 4: no timer, ticker or OnUpdate survives, and none is armed afterwards
 - disabled 5: the showroom is hidden, and every route back to the screen refuses
+- disabled 5: every frame in F_on is hidden after the stand-down, the skin picker included
 - disabled 6: combat edges and a skin change write nothing, say nothing, show nothing
 - disabled 7: every reserved verb answers normally, and the bare /st opens the panel
+- disabled 7: every verb in COMMANDS gives its normal answer or exactly one refusal line
 - disabled 7: the feature verb answers exactly one refusal line by hold, and writes nothing
 - disabled 8: left-click opens the panel; right-click's menu grays Show window
 - disabled 8: the Show window key press refuses by hold: the disabled line, then the perf line
@@ -1187,7 +1190,7 @@ Total.
 | test_lintconfig.lua | 6 |
 | test_doc_structure.lua | 9 |
 | test_register.lua | 1 |
-| test_disabled.lua | 19 |
+| test_disabled.lua | 22 |
 | test_vendor_sync.lua | 3 |
 | test_eol.lua | 2 |
 | test_prose.lua | 15 |
@@ -1199,4 +1202,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **977** |
+| **Total** | **980** |

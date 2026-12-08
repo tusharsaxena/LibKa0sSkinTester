@@ -48,6 +48,37 @@ end
 
 local function joined(list) return table.concat(list, ", ") end
 
+--- F: every frame ON SCREEN, read through the mock. A frame counts when it and every ancestor are
+--- shown, it hangs off UIParent, it is not fully transparent and it is larger than 1x1. The size
+--- floor leaves out the library's own measuring frames (LibKa0s-Options' 1x1 font preload host,
+--- parked off the left edge, and its nav/tab text probes), which are shown by design, never seen,
+--- and the library's to keep; a Font object is no frame at all. Creation order, so two snapshots
+--- compare line for line.
+local function onScreen(mock)
+    local out = {}
+    for _, f in ipairs(mock.frames) do
+        local visible, p = true, f
+        while p do
+            if not p.__shown then visible = false; break end
+            p = p.__parent
+        end
+        if visible and f.__kind ~= "Font" and f.__parent == mock.UIParent
+            and (f.__alpha or 1) > 0 and (f.__w or 0) > 1 and (f.__h or 0) > 1 then
+            out[#out + 1] = f
+        end
+    end
+    return out
+end
+
+local function frameNames(list)
+    local out = {}
+    for i, f in ipairs(list) do out[i] = f.__name or ("<unnamed #" .. i .. ">") end
+    return joined(out)
+end
+
+--- T: the live timer set (timers, tickers, OnUpdate scripts), read through the mock.
+local function timerCount(mock) return #mock.__timers() end
+
 --- On screen: the showroom, shown and not faded to nothing.
 local function showroomVisible(mock)
     local f = mock.frames[WINDOW]
@@ -90,6 +121,22 @@ test("disabled 1: enabled, the addon holds NO registration, and that is pinned",
     assertTrue(showroomVisible(mock), "and it is doing something: the showroom is open")
 end)
 
+test("disabled 1: the baseline snapshots T_on and F_on, and F_on holds both of the addon's windows",
+function()
+    -- red under: a survey that reads a handler's return instead of the mock (F_on comes back empty),
+    -- or a login that no longer opens the first-run skin picker beside the showroom.
+    local NS, mock = up()
+    NS.Showroom.Show()
+    local T_on = timerCount(mock)
+    local F_on = onScreen(mock)
+    assertEqual(T_on, 0, "T_on: the running showroom arms no timer, ticker or OnUpdate")
+    assertTrue(#F_on > 0, "F_on is non-empty: the addon is doing something on screen")
+    local names = frameNames(F_on)
+    assertTrue(names:find(WINDOW, 1, true) ~= nil, "F_on holds the showroom: " .. names)
+    assertTrue(names:find("LibKa0sSkinPicker", 1, true) ~= nil,
+        "and the first-run skin picker: " .. names)
+end)
+
 -- ── 2 + 3. Disable through the seam ──────────────────────────────────────────────────────────
 
 test("disabled 3: the registration set stays empty, by count and by name", function()
@@ -115,7 +162,9 @@ test("disabled 4: no timer, ticker or OnUpdate survives, and none is armed after
     -- red under: a showroom refresh ticker that StandDown does not cancel.
     local NS, mock = up()
     NS.Showroom.Show()
+    local T_on = timerCount(mock)
     switchOff(NS)
+    assertTrue(timerCount(mock) <= T_on, "no timer was added by the stand-down")
     assertEqual(#mock.__timers(), 0, "nothing is still going to wake up")
     mock.__fire("PLAYER_REGEN_DISABLED")
     mock.__fire("PLAYER_REGEN_ENABLED")
@@ -139,6 +188,21 @@ test("disabled 5: the showroom is hidden, and every route back to the screen ref
     assertFalse(showroomVisible(mock), "nor did the launcher's toggle seam")
     NS.addon:OnSlashCommand("show")
     assertFalse(showroomVisible(mock), "nor did /st show")
+end)
+
+test("disabled 5: every frame in F_on is hidden after the stand-down, the skin picker included",
+function()
+    -- red under: drop `NS.StandDownSkinPicker()` from NS.StandDown (core/LibKa0sSkinTester.lua);
+    -- the showroom still closes, and the first-run picker stays on screen.
+    local NS, mock = up()
+    NS.Showroom.Show()
+    local F_on = onScreen(mock)
+    assertTrue(#F_on >= 2, "baseline: the showroom and the picker are up: " .. frameNames(F_on))
+    switchOff(NS)
+    for _, f in ipairs(F_on) do
+        assertFalse(f.__shown, (f.__name or "an F_on frame") .. " is hidden")
+    end
+    assertEqual(frameNames(onScreen(mock)), "", "and nothing of the addon's is left on screen")
 end)
 
 -- ── 6. Fire anyway: no write, no line, no frame ──────────────────────────────────────────────
@@ -191,6 +255,41 @@ test("disabled 7: every reserved verb answers normally, and the bare /st opens t
     assertTrue(#mock.openedTo > opened, "the bare /st opens the settings panel")
     NS.addon:OnSlashCommand("config")
     assertTrue(#mock.openedTo > opened + 1, "and so does `config`")
+end)
+
+--- The feature verbs: the COMMANDS entries outside the dispatcher's live set (the library's
+--- LIVE_VERBS plus `profile`, settings/Slash.lua). Every other verb answers normally while disabled.
+local FEATURE_VERBS = { show = true, widths = true, skin = true }
+
+test("disabled 7: every verb in COMMANDS gives its normal answer or exactly one refusal line",
+function()
+    -- red under: a feature verb that runs while disabled (widths measuring, skin opening the
+    -- picker), a live verb the dispatcher starts refusing, or a new verb added to COMMANDS without
+    -- a class here (it lands in the normal branch and must not answer with the refusal).
+    local NS, mock = up()
+    local refusalLine = NS.PREFIX .. " " .. NS.SlashCommands:DisabledLine()
+    local refused, seen = {}, {}
+    for _, entry in ipairs(NS.addon.COMMANDS) do
+        local verb = entry[1]
+        seen[verb] = true
+        switchOff(NS)
+        mock.__resetSvWrites()
+        local out = lines(NS, mock, verb)
+        local isRefusal = #out == 1 and out[1] == refusalLine
+        if FEATURE_VERBS[verb] then
+            assertTrue(isRefusal, "`" .. verb .. "` answers exactly one refusal line, got "
+                .. #out .. ": " .. tostring(out[1]))
+            assertEqual(#mock.__svWrites(), 0, "`" .. verb .. "`'s refusal writes nothing")
+            assertFalse(showroomVisible(mock), "`" .. verb .. "`'s refusal shows nothing")
+            refused[#refused + 1] = verb
+        else
+            assertFalse(isRefusal, "`" .. verb .. "` is live and answers normally, not with the refusal")
+        end
+    end
+    for verb in pairs(FEATURE_VERBS) do
+        assertTrue(seen[verb], "`" .. verb .. "` is still a COMMANDS entry (the table above is not stale)")
+    end
+    assertEqual(joined(refused), "show, widths, skin", "the refused verbs, in help order")
 end)
 
 test("disabled 7: the feature verb answers exactly one refusal line by hold, and writes nothing",
