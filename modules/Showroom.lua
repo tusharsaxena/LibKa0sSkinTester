@@ -59,8 +59,11 @@ local function profile()
     return db and db.profile
 end
 
+-- The drag ends with the client's user-placed flag cleared: db.global.windows is the one store of
+-- the window's place, so the client's layout cache never restores it on its own.
 local function onDragStop(self)
     self:StopMovingOrSizing()
+    if type(self.SetUserPlaced) == "function" then pcall(self.SetUserPlaced, self, false) end
     NS.Windows.Save(WINDOW_NAME, self)
 end
 
@@ -369,12 +372,14 @@ local function opacity()
 end
 
 --- Applies the Master controls' scale and opacity to a built window; a no-op before the first open.
+--- A saved place is re-anchored at the new scale, so the window keeps its screen point.
 --- At opacity 0 the window closes rather than sit invisible over 960x640 of the screen, taking every
 --- click there (R.Show refuses until the opacity is raised).
 function R.ApplyWindowSettings()
     if not frame then return end
     local p = profile() or {}
     frame:SetScale(tonumber(p.scale) or 1)
+    NS.Windows.Restore(WINDOW_NAME, frame)   -- the saved screen point, at the new scale
     frame:SetAlpha(opacity())
     if opacity() <= 0 then R.Hide() end
 end

@@ -969,3 +969,49 @@ function()
     NS.Showroom.Show()
     assertTrue(f:IsShown(), "and the next open shows it")
 end)
+
+-- LKST-20: the drag ends with the client's user-placed flag cleared (db.global.windows is the one
+-- store), and the saved offsets are UIParent units, so a Master scale change keeps the screen point.
+--- Gives the built window a recording anchor and scale (the base mock's frames keep neither).
+local function trackGeometry(f)
+    local points, scale = {}, 1
+    rawset(f, "ClearAllPoints", function() points = {} end)
+    rawset(f, "SetPoint", function(_, ...) points[#points + 1] = { ... } end)
+    rawset(f, "GetPoint", function(_, i) return unpack(points[i or 1] or {}) end)
+    rawset(f, "SetScale", function(_, v) scale = v end)
+    rawset(f, "GetScale", function() return scale end)
+end
+
+test("LKST-20: a showroom drag clears the client's user-placed flag", function()
+    -- red under: onDragStop calling StopMovingOrSizing and Save with no SetUserPlaced(false).
+    local NS, _, mock = T.enableSeen()
+    NS.Showroom.Show()
+    local f = window(mock)
+    f.titleBar:GetScript("OnDragStart")()
+    assertTrue(f:IsUserPlaced(), "StartMoving flags the frame")
+    f.titleBar:GetScript("OnDragStop")()
+    assertTrue(not f:IsUserPlaced(), "the drag stop clears it")
+end)
+
+test("LKST-20: a saved place keeps its screen point when the Master scale changes", function()
+    -- red under: saving and restoring the raw frame-scale offsets.
+    local NS, _, mock = T.enableSeen()
+    NS.Showroom.Show()
+    local f = window(mock)
+    trackGeometry(f)
+    NS.addon.db.profile.scale = 0.5
+    NS.Showroom.ApplyWindowSettings()
+    f.titleBar:GetScript("OnDragStart")()
+    f:ClearAllPoints()
+    f:SetPoint("TOPLEFT", mock.UIParent, "TOPLEFT", 200, -100)   -- (100, -50) on the screen at 0.5
+    f.titleBar:GetScript("OnDragStop")()
+    local saved = NS.addon.db.global.windows.LibKa0sSkinTesterShowroom
+    assertEqual(saved.x, 100, "saved in UIParent units")
+    assertEqual(saved.y, -50)
+    NS.addon.db.profile.scale = 2
+    NS.Showroom.ApplyWindowSettings()
+    local p, _, rp, x, y = f:GetPoint(1)
+    assertEqual(p .. rp, "TOPLEFTTOPLEFT")
+    assertEqual(x * f:GetScale(), 100, "the same screen x at the new scale")
+    assertEqual(y * f:GetScale(), -50, "and the same screen y")
+end)

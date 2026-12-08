@@ -17,7 +17,7 @@ its theme, and a retired number is never reused.
 | COMBAT-1..2 | Combat | The showroom and the panel in combat |
 | DIAG-1..6 | Diagnostics | The debug console, its copy window and the report, the library windows' headers, the copy window as a companion |
 | DEGRADED-1 | Degraded install | The library-absent load |
-| SHOW-1..68 | Showroom | The window, the swatch selector, the sections, position and scale, the textures, Ka0s Default's face and bar, the addon surfaces, the library widgets, the tooltip colors and art tints, the HUD faces, the faces and widths, FontFlags and HudFontSize, the icon samples, a stored pick of the deleted Friz, Ka0s Default's header, the icon outline colors, the window edge beside the HUD's, round 5's darker header, the header on its band, every window like Loot History's, the menu cascade, the hot state, the title marks, the sample tooltip's placement, the GetFont line's color and flags, the cascade's submenu arrows, the face and HUD lines' colors, the drag handle's right-click, the disabled primary button, High Contrast's HUD shadow, a selected menu row's color, the sample tooltip through PlaceOr, the toast feed row, the badged header marks, opacity 0 closing the window |
+| SHOW-1..69 | Showroom | The window, the swatch selector, the sections, position and scale, the textures, Ka0s Default's face and bar, the addon surfaces, the library widgets, the tooltip colors and art tints, the HUD faces, the faces and widths, FontFlags and HudFontSize, the icon samples, a stored pick of the deleted Friz, Ka0s Default's header, the icon outline colors, the window edge beside the HUD's, round 5's darker header, the header on its band, every window like Loot History's, the menu cascade, the hot state, the title marks, the sample tooltip's placement, the GetFont line's color and flags, the cascade's submenu arrows, the face and HUD lines' colors, the drag handle's right-click, the disabled primary button, High Contrast's HUD shadow, a selected menu row's color, the sample tooltip through PlaceOr, the toast feed row, the badged header marks, opacity 0 closing the window, the dropped place across a reload and a scale change |
 | PICKER-1..27 | First-run skin picker | When and where it shows, its title, preview, Apply, close, the gear, Apply to all, one window across addons, taking it down, combat, a preview meeting another write, the reload popup, the list closing on an outside press, the title on its band, the eye's window mode |
 | FOREVER-1..13 | WoW Forever | The checks re-run on a live WoW Forever client: the AddOns list, a clean load, the showroom and its sections, skins, the panel and its widgets, profiles across a full restart, the picker, the launcher and diagnostics, the default skin per client |
 | LOC-1 | Non-English client | Locale-dependent behavior |
@@ -328,6 +328,13 @@ is no absence check.
   the world or the frame under it takes the click. `/st show` → one chat line says the opacity is 0 and
   nothing opens. Raise Master opacity, `/st show` → the window opens at that opacity. Fail: a click
   swallowed where the invisible window sat, or the window opening at opacity 0. Result:
+- **SHOW-69. The dropped place survives a reload and a scale change (LKST-20).** `/st show`, drag the
+  showroom by its title bar to the top-left quarter of the screen and note where its corner sits. `/reload`,
+  `/st show` → it opens where you dropped it, not centered and not somewhere the game remembered on its own.
+  Drag General -> Master scale to its minimum, then its maximum → the window grows and shrinks but its
+  anchored corner stays on the same spot of the screen. General -> Reset position → it centers, and after a
+  `/reload` it opens centered. Fail: the window jumping when the scale moves, opening somewhere other than the
+  drop after a reload, or coming back to an old place after Reset position. Result:
 - **SHOW-6. Pick a skin.** Click Obsidian, then `/reload` and reopen. → The window repaints in Obsidian
   at the click, Obsidian's card reads selected, and after the reload it is still Obsidian. Fail: a
   card that repaints nothing, or a reload that comes back in Default. Result: pass (owner-marked 2026-10-30)
@@ -871,6 +878,8 @@ at the old unticked default takes the new one, since AceDB never stored the old 
 On 2026-11-10 the owner reported that every check owed from the same run passed: PANEL-6, PANEL-17 and PANEL-21, recorded on each `Result:` line as `passed (owner, 2026-11-10)`.
 
 LKST-16 of the 2026-12-08 collection sweep (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`, the owner's ruling: option (a), host-side) closes the showroom at Master opacity 0 and refuses to open it there, so it never sits invisible over the screen taking clicks. It adds SHOW-68, whose `Result:` line is empty until the owner runs it.
+
+LKST-20 of the same sweep clears the client's user-placed flag at the showroom's drag stop, so `db.global.windows` is the one store of its place, and saves the dropped offsets in UIParent units, re-anchoring them whenever the Master scale changes, so the window keeps its screen point. Whether the client's layout cache would otherwise restore a lazily created user-placed frame is in-game-only; SHOW-69 checks the result. It adds SHOW-69, whose `Result:` line is empty until the owner runs it.
 
 ST-FEED of the LibKa0s v1.124.0 re-vendor run (Ka0sAddonsCommonTasks `docs/2026-12-01-REVENDOR_LIBKA0S_V1_124/`, 2026-12-01; the owner's ruling "Skin Tester samples: Adopt a Feed preview row") adds a "Toast feed row" sample to Library widgets: `LibKa0s-Feed-1.0`'s `PreviewRow` (FeedPreview minor 1) draws one toast row owned by this addon, repainted on every looks change, released when the showroom hides and taken again when it shows, and left out where the library has no `PreviewRow`. It replaces no host code: no toast sample existed. It adds SHOW-66, whose `Result:` line is empty until the owner runs it; no other check changes.
 

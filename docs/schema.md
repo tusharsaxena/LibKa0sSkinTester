@@ -37,7 +37,7 @@ tab writes them only through `NS.WriteSkinChoice`.
 |---|---|---|
 | `global.schemaVersion` | `core/Database.lua` | Default `0`; the runner advances it |
 | `global.minimap` | LibDBIcon | Its own `hide`; the Minimap button row reads and writes it, and no reset reaches it |
-| `global.windows.LibKa0sSkinTesterShowroom` | `NS.Windows.Save` (drag stop), `NS.Windows.Forget` (Reset position) | The window's anchor; no row addresses it |
+| `global.windows.LibKa0sSkinTesterShowroom` | `NS.Windows.Save` (drag stop), `NS.Windows.Forget` (Reset position) | The window's anchor, its offsets in UIParent units (the frame's offsets times its scale), so a Master scale change keeps the screen point; no row addresses it |
 
 ## Migrations
 

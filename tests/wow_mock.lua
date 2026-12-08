@@ -332,7 +332,11 @@ local function build()
         api.GetScale        = function() return f.__scale end
         api.SetMovable      = function(_, v) f.__movable = v and true or false; return f end
         api.IsMovable       = function() return f.__movable end
-        api.StartMoving     = function() f.__moving = true; return f end
+        -- StartMoving flags the frame user-placed, as the client does; a drag stop that wants the
+        -- saved place to be the only store clears it (LKST-20).
+        api.StartMoving     = function() f.__moving = true; f.__userPlaced = true; return f end
+        api.SetUserPlaced   = function(_, v) f.__userPlaced = v and true or false; return f end
+        api.IsUserPlaced    = function() return f.__userPlaced == true end
         api.StopMovingOrSizing = function() f.__moving = false; return f end
         api.IsMoving        = function() return f.__moving end
 
