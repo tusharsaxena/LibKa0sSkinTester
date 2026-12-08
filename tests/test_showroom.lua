@@ -943,3 +943,29 @@ test("FB-ST-01: a disabled primary sample looks like the Disabled sample, in eve
         assertTrue(near(a[1], b[1]) and near(a[2], b[2]) and near(a[3], b[3]), what .. " matches Disabled")
     end
 end)
+
+test("LKST-16: at opacity 0 the showroom closes and refuses to open, so it is never invisible but mouse-live",
+function()
+    -- The Master Opacity row goes to 0 (OptionsComposeMaster's alpha min). A shown window at alpha 0
+    -- still takes every click over its 960x640 rect, so at alpha <= 0 it closes and Show refuses
+    -- with a line; raising the opacity lets it open again.
+    -- red under: R.ApplyWindowSettings only calling SetAlpha, and R.Show with no opacity check.
+    local NS, _, mock = T.enableSeen()
+    NS.Showroom.Show()
+    local f = window(mock)
+    assertTrue(f:IsShown(), "shown at the default opacity")
+    NS.addon.db.profile.alpha = 0
+    NS.Showroom.ApplyWindowSettings()
+    assertTrue(not f:IsShown(), "opacity 0 closes the open showroom")
+    local before = #mock.prints
+    NS.Showroom.Show()
+    assertTrue(not f:IsShown(), "Show refuses at opacity 0")
+    assertEqual(#mock.prints - before, 1, "and says why in one line")
+    NS.Showroom.Toggle()
+    assertTrue(not f:IsShown(), "so does the toggle")
+    NS.addon.db.profile.alpha = 0.5
+    NS.Showroom.ApplyWindowSettings()
+    assertTrue(not f:IsShown(), "raising the opacity reopens nothing by itself")
+    NS.Showroom.Show()
+    assertTrue(f:IsShown(), "and the next open shows it")
+end)

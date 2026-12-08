@@ -9,7 +9,7 @@ capture ring, outside AceDB, written only by the harness).
 |---|---|---|---|---|
 | `enabled` | bool | `true` | Master controls (composed) | The `disabled` hold on the latch |
 | `scale` | number | `1` | Master controls (composed) | The showroom's scale, 0.5 to 2 |
-| `alpha` | number | `1` | Master controls (composed) | The showroom's opacity |
+| `alpha` | number | `1` | Master controls (composed) | The showroom's opacity; at `0` the showroom closes and will not open (LKST-16) |
 | `skin.source` | string | `ka0s` | Skin | `ka0s` or `eui` |
 | `skin.skin` | string | `NS.DEFAULT_SKIN`: `forever` on WoW Forever, `ka0s` on Retail (LibKa0s v1.94.0, skinning-§2) | Skin | Any registered Ka0s skin key; an unregistered one applies the client's default |
 | `skin.font` | string | `""` | Skin (Font and texture) | A LibSharedMedia font key over the skin's own (`Skin:SetOverride`); `""` is the skin's own. No `values`: the keys are whatever media packs registered |

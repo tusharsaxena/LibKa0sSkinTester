@@ -61,7 +61,7 @@ local MASTER_ROWS, MASTER_TAIL = Helpers.MasterControls{
     },
     notes            = {
         scale = "Scales the skin showroom.",
-        alpha = "Opacity of the skin showroom.",
+        alpha = "Opacity of the skin showroom. At 0 the showroom closes and will not open.",
     },
     onResetPosition  = function() NS.Showroom.ResetPosition() end,
     onResetAll       = confirmResetAll,

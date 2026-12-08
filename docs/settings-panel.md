@@ -15,7 +15,7 @@ login; each page's body builds on its first show.
   the library's `BuildLandingPage`.
 - **General**, one tab strip:
   - **Master controls**, composed by the library: Enable Skin Tester; Master scale and Master
-    opacity (the showroom's); Debug console and Minimap button; Reset position and Reset all
+    opacity (the showroom's; at 0 it closes the showroom and keeps it shut); Debug console and Minimap button; Reset position and Reset all
     settings. No Lock frame, Test mode or General visibility, because the showroom is a window the
     player opens, not a positionable display. No Sim mode box either: the library draws it only
     for a host that passes `isSimMode` and `toggleSim` (OptionsCompose minor 19), and this addon

@@ -49,6 +49,9 @@
 
 - `/st show`, the launcher's Show window entry and the key binding all call `NS.Showroom.Toggle`.
 - While the addon is stood down, the toggle prints the refusal line and opens nothing.
+- At Master opacity 0 the toggle prints a line saying so and opens nothing, and moving the row to 0
+  closes an open window (`NS.Showroom.ApplyWindowSettings`): an invisible window would still take the
+  mouse over its whole rect (LKST-16).
 - On the first open the window is built (the `build` bracket), painted through the facade, and its
   saved position restored.
 

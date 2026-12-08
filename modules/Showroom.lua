@@ -362,12 +362,21 @@ local function build()
     return f
 end
 
+--- The Master Opacity value; at 0 or below the window would be invisible yet still take the mouse.
+local function opacity()
+    local p = profile() or {}
+    return tonumber(p.alpha) or 1
+end
+
 --- Applies the Master controls' scale and opacity to a built window; a no-op before the first open.
+--- At opacity 0 the window closes rather than sit invisible over 960x640 of the screen, taking every
+--- click there (R.Show refuses until the opacity is raised).
 function R.ApplyWindowSettings()
     if not frame then return end
     local p = profile() or {}
     frame:SetScale(tonumber(p.scale) or 1)
-    frame:SetAlpha(tonumber(p.alpha) or 1)
+    frame:SetAlpha(opacity())
+    if opacity() <= 0 then R.Hide() end
 end
 
 --- Reset position: forgets the saved anchor and centers the window.
@@ -395,10 +404,14 @@ function R.IsShown()
     return frame ~= nil and frame:IsShown() == true
 end
 
---- Opens the window, unless the addon is stood down, in which case the refusal line says why.
+--- Opens the window, unless the addon is stood down or the opacity is 0, in which case the refusal
+--- line says why.
 function R.Show()
     local refusal = NS.StandDownRefusal()
     if refusal then return NS.Print(refusal) end
+    if opacity() <= 0 then
+        return NS.Print(NS.L["The skin showroom's opacity is 0: raise Opacity on the General page to open it."])
+    end
     local f = frame or build()
     if redrawPending then redrawShowroom() end
     if not escListed and type(UISpecialFrames) == "table" then

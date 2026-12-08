@@ -269,7 +269,7 @@ Total.
 - skin default: a fresh profile stores and wears the client's default skin
 - skin default: Reset puts the profile back on the client's default skin
 
-### test_showroom.lua (50)
+### test_showroom.lua (51)
 
 - showroom: a section build that raises leaves a captioned gap, and the rest of the window builds
 - showroom: the window is painted through the wrapper
@@ -321,6 +321,7 @@ Total.
 - AD-86-ST: the settings mark says Open settings, rests in icon.tint and lights text.link, in every skin
 - AD-86-ST: with no library widgets the close alone, on the bar's right
 - FB-ST-01: a disabled primary sample looks like the Disabled sample, in every skin
+- LKST-16: at opacity 0 the showroom closes and refuses to open, so it is never invisible but mouse-live
 
 ### test_showroom_coverage.lua (6)
 
@@ -1162,7 +1163,7 @@ Total.
 | test_slash.lua | 22 |
 | test_selector.lua | 13 |
 | test_skin_default.lua | 2 |
-| test_showroom.lua | 50 |
+| test_showroom.lua | 51 |
 | test_showroom_coverage.lua | 6 |
 | test_showroom_dropdowns.lua | 8 |
 | test_showroom_values.lua | 16 |
@@ -1204,4 +1205,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **982** |
+| **Total** | **983** |
