@@ -55,13 +55,15 @@ local lib = LibStub and LibStub("LibKa0s-Slash-1.0", true)
 if not lib then
     -- Degrade, never error: `/st` is registered unconditionally, so something must answer it. The
     -- host verbs keep working; the schema CLI verbs NAME the missing library. Nothing of the
-    -- library's rendering is copied; the one library string carried is DISABLED_LINE_FORMAT,
-    -- pinned against the live major by tests/test_surface_parity.lua.
+    -- library's rendering is copied; the two library strings carried are DISABLED_LINE_FORMAT and
+    -- PERF_HELD_LINE (Slash 24, LibKa0s v1.129.0: the instance's PerfHeldLine), each pinned against
+    -- the live major by tests/test_libka0s.lua.
     local function unavailable() NS.Print(CLI_MISSING) end
     local function profileAbsent()
         NS.Print(L["%s is unavailable: the LibKa0s library did not load."]:format("/st profile"))
     end
     local DISABLED_LINE_FORMAT = "%s is disabled \226\128\148 enable it with |cFFFFFF00%s|r"
+    local PERF_HELD_LINE = "Not available during a performance capture."
     Sl = {
         OnSlash = function(_, msg)
             local raw = trim(msg)
@@ -91,6 +93,7 @@ if not lib then
         HelpHeader      = function() return "v" .. NS.Version() .. " slash commands" end,
         DisabledLine    = function() return DISABLED_LINE_FORMAT:format(NS.BRAND_NAME, "/st enable") end,
         __disabledLineFormat = DISABLED_LINE_FORMAT,
+        PerfHeldLine    = function() return PERF_HELD_LINE end,
         CliList         = unavailable,
         CliGet          = unavailable,
         CliSet          = unavailable,

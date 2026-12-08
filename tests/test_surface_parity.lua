@@ -164,6 +164,10 @@ test("parity: the Options helpers stub carries the whole live surface", function
         -- This addon has no icon chooser call site, so the stub carries none of the five.
         "IconChooser", "IconChooserLease", "IconChooserStandDown", "IconChooserStandUp",
         "IconChooserIsStoodDown",
+        -- The skin notice's combat retry (Options 40, OptionsSkinPickerQueue minor 2, LibKa0s
+        -- v1.129.0). This addon carries no hand-rolled NOTICE_RETRY and no SkinNoticeArm call site,
+        -- so the stub carries it no more than the icon chooser's five.
+        "SkinNoticeArm",
     })
 end)
 

@@ -275,10 +275,21 @@ NS.Showroom.Hide()
 -- module branches on the client. The Forever API ceiling is that count rounded up; its byte ceiling is
 -- Retail's. The LibKa0s re-vendor (LKST-21) moves both profiles' figures: re-measure both then.
 --
+-- Re-pinned 2026-12-08 (RV-LibKa0sSkinTester + LKST-21, the LibKa0s v1.129.0 re-vendor) at 1629 calls
+-- and 266213.0 bytes under Retail and 1654.5 calls and 266212.7 bytes under Forever, the same over
+-- repeated runs: +5 calls and +1408 bytes per switch on both profiles. All of it is the Library widgets
+-- toast row's repaint through the newer Feed (FeedModel 6 -> 8, FeedRow 5 -> 8, FeedRowFit 2 -> 3,
+-- FeedPreview 2 -> 3, across v1.125.0 to v1.129.0: the corner count, the icon's look, the bar's opacity
+-- in every color mode and the glow's thickness, inset and sleep): a scratch copy with only the
+-- v1.124.1 Feed files put back measures 1624 calls and 264805.0 bytes, LKST-4's figures exactly, while
+-- putting back the old WidgetsHeader alone changes nothing. A skin change is one click, so the figure is
+-- accepted. Pinned as before: the API count measured (Forever's rounded up), the bytes measured plus
+-- about 20, to the nearest 10.
+--
 -- Raise a ceiling only by re-measuring and saying why; a rise IS the finding. A LibKa0s re-vendor or a
 -- new sample moves the repaint's figures, so that is the moment to re-measure and re-pin them.
 local FOREVER = os.getenv("KA0S_KIT_CLIENT") == "forever"
-local REPAINT_MAX_BYTES, REPAINT_MAX_API = 264830, FOREVER and 1650 or 1624
+local REPAINT_MAX_BYTES, REPAINT_MAX_API = 266230, FOREVER and 1655 or 1629
 assert_(repaint.apiPerIter <= REPAINT_MAX_API,
     ("skinRepaint made %.1f API calls, over its pinned %d (%s profile)"):format(repaint.apiPerIter,
         REPAINT_MAX_API, FOREVER and "forever" or "retail"))
