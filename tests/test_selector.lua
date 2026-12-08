@@ -153,6 +153,17 @@ test("selector: an unknown saved skin falls back to the client's default skin", 
     assertTrue(NS.Showroom.Selector().cards[CLIENT_SKIN].selected, "and the default's card reads selected")
 end)
 
+test("selector: clicking the default card repairs an unknown stored skin key (LKST-23)", function()
+    -- red under: Pick writing only when the library reports a change, so the stale key stays stored.
+    local NS = bootWithSkin("nope")
+    NS.Showroom.Show()
+    local sel = NS.Showroom.Selector()
+    assertEqual(NS.addon.db.profile.skin.skin, "nope", "seeded with a key no skin carries")
+    local changed = click(sel.cards[CLIENT_SKIN])
+    assertFalse(changed, "the applied skin did not move")
+    assertEqual(NS.addon.db.profile.skin.skin, CLIENT_SKIN, "but the stored key is repaired")
+end)
+
 test("selector: clicking the current card does nothing", function()
     local _, mock, sel = opened()
     local Skin, repaints = lib(mock), 0

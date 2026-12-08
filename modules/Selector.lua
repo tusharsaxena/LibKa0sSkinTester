@@ -134,9 +134,16 @@ function M.Refresh(row)
     end
 end
 
+-- Write when the library moved or the stored half differs from the pick: a stored key no skin
+-- carries applies as the default, so clicking the default card is no change yet repairs the key.
+local function storedDiffers(source, skin)
+    local storedSource, storedSkin = NS.SkinChoice()
+    return storedSource ~= source or (skin ~= nil and storedSkin ~= skin)
+end
+
 function M.Pick(key)
     local changed = NS.ApplySkinChoice(SOURCE, key)
-    if changed then NS.WriteSkinChoice(SOURCE, key) end
+    if changed or storedDiffers(SOURCE, key) then NS.WriteSkinChoice(SOURCE, key) end
     NS.Debug("Selector", "pick %s changed=%s", tostring(key), tostring(changed))
     return changed
 end
@@ -144,7 +151,7 @@ end
 function M.PickSource(source)
     if source ~= "ka0s" and source ~= "eui" then return false end
     local changed = NS.ApplySkinChoice(source, nil)
-    if changed then NS.WriteSkinChoice(source, nil) end
+    if changed or storedDiffers(source, nil) then NS.WriteSkinChoice(source, nil) end
     NS.Debug("Selector", "source %s changed=%s", tostring(source), tostring(changed))
     return changed
 end

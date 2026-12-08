@@ -248,7 +248,7 @@ Total.
 - slash: an AceConsole addon that took /st after this one keeps it, and it is reported once
 - slash: with no foreign /st, nothing is said and both commands stay
 
-### test_selector.lua (13)
+### test_selector.lua (14)
 
 - selector: one card per Ka0s skin, in Skins() order
 - selector: clicking a card applies and saves the skin
@@ -260,6 +260,7 @@ Total.
 - selector: a stored Ignore settings panel off is kept (QFE-ST2)
 - selector: another addon's skin copy brings the skin, never the Scope (SF1-ST, keepScope)
 - selector: an unknown saved skin falls back to the client's default skin
+- selector: clicking the default card repairs an unknown stored skin key (LKST-23)
 - selector: clicking the current card does nothing
 - selector: no EllesmereUI card and no copy button
 - selector: a source dropdown offers Ka0s skins and EllesmereUI (SF-ST-1)
@@ -1161,7 +1162,7 @@ Total.
 | test_database.lua | 12 |
 | test_settings.lua | 54 |
 | test_slash.lua | 22 |
-| test_selector.lua | 13 |
+| test_selector.lua | 14 |
 | test_skin_default.lua | 2 |
 | test_showroom.lua | 51 |
 | test_showroom_coverage.lua | 6 |
@@ -1205,4 +1206,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **983** |
+| **Total** | **984** |

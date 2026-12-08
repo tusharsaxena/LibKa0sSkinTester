@@ -4,7 +4,8 @@
 
 - The player clicks a card in the showroom's swatch selector, ticks a skin on General -> Skin, applies one in the skin picker,
   or types `/st set skin.skin obsidian`. A card click is `NS.Selector.Pick`: it applies the Ka0s
-  skin first and saves it only when that was a change, the same order the tab uses.
+  skin first and saves it when that was a change or the stored key differs from the pick, so a
+  stored key no skin carries is repaired by clicking the default card; the same order the tab uses.
 - The tab calls `Skin:SetChoice("LibKa0sSkinTester", source, skin)`: the library resolves the skin,
   repaints every frame recorded for this owner, then fires `OnLooksChanged`.
 - The tab writes both halves through `NS.WriteSkinChoice`, which goes through the write seam. Each
