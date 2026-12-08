@@ -18,6 +18,8 @@ local addonName, NS = ...
 --   NS.Fonts.Measure() rows in the library's skin order: { key, label, body, title, hud }, each role
 --                      { face, size, width, ratio } (width nil where the face does not resolve,
 --                      ratio nil where Ka0s Default's width is unknown or zero)
+--   NS.Fonts.Rows()    Measure()'s rows, cached per font set: the section's redraw reads these
+--   NS.Fonts.Invalidate() drops the cache; `/st widths` calls it, so the report always measures
 --   NS.Fonts.Probe()   the hidden FontString the widths are measured on
 --   NS.Fonts.Lines()   the probe's report lines; NS.Fonts.PrintWidths() writes them as a report
 --   NS.Fonts.order / .lines [skin key] = { body, title, ratio } FontStrings; .outline the mode line
@@ -113,6 +115,29 @@ function F.Measure()
     return rows
 end
 
+-- THE ROWS ARE CACHED PER FONT SET (LKST-4). The widths do not depend on the worn skin: every skin's
+-- resolved table is constant (the library caches ResolveSkin per key), and what can move a width is a
+-- face LibSharedMedia newly registers. So a skin change, which redraws this section, reads the cache,
+-- and the cache is stamped with the LibSharedMedia instance and its font count, compared lazily on
+-- each read. No LibSharedMedia callback is registered: a lazy stamp has nothing to unregister at the
+-- stand-down (slash-commands-§7), and this addon registers no event, message or bucket at all.
+local cache, cacheStamp
+
+local function fontStamp()
+    local LSM = LibStub and LibStub("LibSharedMedia-3.0", true)
+    if not LSM then return "none" end
+    local list = type(LSM.List) == "function" and LSM:List("font")
+    return ("%s:%d"):format(tostring(LSM), type(list) == "table" and #list or -1)
+end
+
+function F.Invalidate() cache, cacheStamp = nil, nil end
+
+function F.Rows()
+    local stamp = fontStamp()
+    if cache == nil or stamp ~= cacheStamp then cache, cacheStamp = F.Measure(), stamp end
+    return cache
+end
+
 local function ratioText(m)
     if m.ratio then return ("%.3fx"):format(m.ratio) end
     return m.width and "n/a" or "unmeasured"
@@ -139,7 +164,8 @@ function F.Lines() return linesFor(F.Measure()) end
 --- pointer; without the skin engine there is nothing to measure, and that one line is an error,
 --- so it stays in chat and nothing is written. Returns the lines measured.
 function F.PrintWidths()
-    local rows = F.Measure()
+    F.Invalidate()
+    local rows = F.Rows()
     local out = linesFor(rows)
     if #rows == 0 then
         NS.Print(out[1])
@@ -224,7 +250,7 @@ local function redraw()
     local lib = Skin()
     if not lib then return end
     local byKey = {}
-    for _, row in ipairs(F.Measure()) do byKey[row.key] = row end
+    for _, row in ipairs(F.Rows()) do byKey[row.key] = row end
     for _, key in ipairs(F.order) do drawLine(key, lib:ResolveSkin(key), byKey[key]) end
 end
 
@@ -244,4 +270,4 @@ R.AddSection("fonts", L["Faces and widths"], function(body)
     return g:Height()
 end)
 
-if NS.Skin and NS.Skin.OnLooksChanged then NS.Skin.OnLooksChanged(redraw) end
+R.OnRedraw(redraw)

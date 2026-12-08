@@ -238,9 +238,7 @@ R.AddSection("overlays", L["Overlays"], function(body, paint)
     return g:Height()
 end)
 
-if NS.Skin and NS.Skin.OnLooksChanged then
-    NS.Skin.OnLooksChanged(function()
-        if drawMarkLine then drawMarkLine() end
-        if drawFillBar then drawFillBar() end
-    end)
-end
+R.OnRedraw(function()
+    if drawMarkLine then drawMarkLine() end
+    if drawFillBar then drawFillBar() end
+end)

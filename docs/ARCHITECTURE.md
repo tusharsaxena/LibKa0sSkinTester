@@ -24,6 +24,10 @@ Addon surfaces, Library widgets, Values, Textures, Faces and widths, HUD faces),
 [`module-map.md`](./module-map.md). The load order itself is
 the TOC, where each load-bearing position carries the reason.
 
+Strata and levels come from one table, `NS.Constants.LAYERS` in `core/Constants.lua`
+(frame-layering-§5): every `SetFrameStrata` and `SetFrameLevel` in the addon reads it, and the
+addon's tier stack is written out beside it there rather than copied here.
+
 ### Per-client features
 
 The addon serves Retail and WoW Forever (clients-§1; the roster's Clients value is `Retail · Forever`).
@@ -49,9 +53,10 @@ Every path, default and the migration seam: [`schema.md`](./schema.md).
 
 None. Nothing crosses a module boundary as a message: the sections register with the showroom by
 direct call (`NS.Showroom.AddSection`), below the `architecture-§4` threshold. A skin change reaches
-the showroom (which moves the selector's selection), and the Controls, Overlays, Addon surfaces,
-Library widgets, Values, Textures, Faces and widths and HUD faces sections, through the skin engine's
-own `OnLooksChanged` notification, not a bus message.
+the showroom (which moves the selector's selection) through the skin engine's own `OnLooksChanged`
+notification, not a bus message, and the showroom's one listener runs the Controls, Overlays, Addon
+surfaces, Library widgets, Values, Textures, Faces and widths and HUD faces sections' redraws, each
+registered by direct call (`NS.Showroom.OnRedraw`).
 
 ## Slash Commands
 
@@ -161,12 +166,13 @@ generated directories are named once each and never enumerated per run: `docs/au
 | `debug.md` | Present | The diagnostics report (`/st diagnostics`, debug-logging-§14); never Not applicable |
 | `profiles.md` | Present | The Profiles sub-page (`settings/Profiles.lua`) is a profile control in the options UI |
 | `perf-analysis/README.md` | Present | The performance harness is wired (`core/PerfSetup.lua`) |
-| `midnight-quirks.md` | Present | Always: carries the vendored client-quirks catalog (client-quirks-§1), then the addon's own section, which is empty |
+| `midnight-quirks.md` | Present | Clients includes Retail (`Retail · Forever`): carries the vendored client-quirks catalog (client-quirks-§1), then the addon's own section, which is empty |
 | `forever-quirks.md` | Present | Clients `Retail · Forever`: carries the vendored forever-quirks catalog (forever-quirks-§1), then the addon's own section, which is empty |
+| `forever-probes.md` | Not applicable | No unanswered WoW Forever probe: `forever-quirks.md`'s own section is empty, and the sheet is owed only while a Forever probe is open (documentation-§3, Tier 2) |
 | `compat-layer.md` | Not applicable | No compat family: the addon makes no deprecated or version-variant client call outside LibKa0s's majors (compat's applicability condition), so there is no `core/Compat.lua` |
 | `message-bus.md` | Not applicable | No messages defined (see `## Message Bus`) |
 | `known-limitations.md` | Not applicable | `## Known Limitations` is well under the spill threshold |
-| `taint.md` | Not applicable | `## Taint Notes` is well under the spill threshold |
+| `taint.md` | Not applicable | `## Taint Notes` runs 60 lines, at the spill threshold rather than under it; the spill (or a trim) is tracked by issue #1 |
 
 ### Verification and record
 
@@ -191,7 +197,7 @@ deviation not in this table is not ratified. **Re-check trigger** is the conditi
 | Rule | What differs | Why | Decided | Re-check trigger |
 |---|---|---|---|---|
 | `options-ui-§1` | **Route (b), not the SHOULD route (a), for `enabled` on a library-absent load.** Without LibKa0s the Master controls block is not composed (the hollow composer), so `enabled` has no schema row and the seam refuses the row-less path. No `writeThrough` list is passed, and `/st enable` and `/st disable` print `<verb> is unavailable: the LibKa0s library did not load.` instead (`settings/Slash.lua`), with no Lua error, no write and no acknowledgment. | The tester is born from the same settings runtime as Ka0s WhatGroup, which took this route under its owner's ruling (WhatGroup#22); a skin tester with no skin library has nothing to enable, so the switch it would gain shows nothing. | 2026-10-26 | A report of a library-absent install that needs the switch, or `options-ui-§1` raising (a) to a MUST |
-| `slash-commands-§7` | **Step 1 pins `R_on` empty, and step 6 (no handler runs on a fire) has nothing to fire.** The conformance suite asks for a non-empty registration set while enabled, torn down to empty by the stand-down. This addon registers no event, message or bucket, so `tests/test_disabled.lua` asserts `R_on` is empty enabled and disabled alike, and step 6 is not applicable. The library's own EllesmereUI watcher frame (`Skin.__euiEventFrame`) is excluded, because it is LibKa0s's registration, not this addon's. | The showroom is a window the player opens: it watches nothing. Inventing a registration to tear down would be test theater. The stand-down is still real: the window closes and every route back to the screen refuses. | 2026-10-26 | The first event, message or bucket this addon registers: step 1 turns red, and its teardown arrives with it |
+| `slash-commands-§7` | **Step 1 pins `R_on` empty, and step 6 (no handler runs on a fire) has nothing to fire.** The conformance suite asks for a non-empty registration set while enabled, torn down to empty by the stand-down. This addon registers no event, message or bucket, so `tests/test_disabled.lua` asserts `R_on` is empty enabled and disabled alike, and step 6 is not applicable. The library's own EllesmereUI watcher frame (`Skin.__euiEventFrame`) is excluded, because it is LibKa0s's registration, not this addon's. The showroom's one `OnLooksChanged` listener is not in `R_on` either: LibKa0s-Skin-1.0 offers no unregister, so it is the one-way exception and gates its own body, redrawing only a shown window on a standing-up addon and leaving the redraw pending otherwise; step 6 pins zero section redraws on a skin change while disabled. | The showroom is a window the player opens: it watches nothing. Inventing a registration to tear down would be test theater. The stand-down is still real: the window closes and every route back to the screen refuses. | 2026-10-26 | The first event, message or bucket this addon registers: step 1 turns red, and its teardown arrives with it |
 | `skinning-§3`, `skinning-§9` | **Ignore settings panel defaults to off** (`skin.ignorePanel = false`, `defaults/Profile.lua`). The standard has it on in every profile, so a settings panel stays stock until the player clears it. No migration writes it: a profile that stored `true` keeps it, and one that left the box at the old ticked default takes the new one, since AceDB never stored it. The Skin tab's "Copy to every Ka0s addon..." still carries this addon's Scope to the others as the library does, but another addon's copy or Apply to all never writes this addon's Scope: it registers with `keepScope = true` (LibKa0s Skin minor 17, `core/SkinSetup.lua`; SF1-ST). Every other Ka0s addon keeps the standard's default. | The tester is the skin showroom. Its "(Scope: panel)" samples (AceGUI Dropdown, Ka0sMedia_Font, Ka0sMedia_Statusbar, the TreeGroup) go through PaintAce, which paints nothing while the panel is ignored, so with the box on by default they showed stock and hid the very skin they exist to show (smoke round 1, item 1). Owner's answer 4 of smoke round 2 (2026-11-17, SR2-STP), reversing ruling R8 of 2026-11-10 (QFE-ST2), which had reversed R4-ST1 of 2026-11-03: "The Skin Tester exists to show skinning, so stock samples by default defeat its purpose." | 2026-11-17 | The standard letting a showroom or developer addon default the Scope off, or the showroom's AceGUI samples moving to a window paint, which ends the need |
 | `standalone-windows` (*Which marks a window owes, and where they go*, v2.115.0) | **The Skin showroom, this addon's primary window, carries no lock mark.** Its header carries the settings mark and the close (`W.HeaderButtons`, `modules/Showroom.lua`), and no `lock` / `unlock` extra. | A developer tool with no lock concept: the showroom is always draggable by its title bar (its dropped position is remembered through `NS.Windows`, and the settings panel's Reset position forgets it), and it has no *Locked* setting, `/st lock` verb or launcher *Locked* entry for a mark to toggle. Owner waiver of 2026-11-19 (Ka0sAddonsCommonTasks `docs/2026-11-19-ADOPTION_FEEDBACK/inputs/OWNER_FEEDBACK.md`, the HUD header rulings; AF-WVR-ST). | 2026-11-19 | The showroom gaining a locked setting (a *Locked* row, a `/st lock` verb or a launcher *Locked* entry), or its position persistence growing past the remembered drop into anything a lock would guard |
 

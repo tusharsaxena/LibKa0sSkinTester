@@ -905,6 +905,16 @@ function()
     assertEqual(Sl:DisabledLine(), T.newAddon().SlashCommands:DisabledLine())
 end)
 
+test("degraded: the Slash stub's PerfHeldLine answers the library's PERF_HELD_LINE bytes", function()
+    -- Slash 24 (LibKa0s v1.129.0) added the instance member PerfHeldLine. The stub carries the
+    -- sentence as a byte copy, so it is pinned against the live library's lib-level constant.
+    -- red under: a stub without the member, or whose sentence drifts from the library's.
+    local Sl = T.newAddon{ skip = NO_LIBKA0S }.SlashCommands
+    T.assertLibraryConstant(Sl:PerfHeldLine(), "LibKa0s-Slash-1.0", "PERF_HELD_LINE")
+    assertEqual(Sl:PerfHeldLine(), T.newAddon().SlashCommands:PerfHeldLine(),
+        "the stub answers what the library-backed dispatcher answers")
+end)
+
 test("libka0s: the Master controls hook is keyed off the library's constant, not a copy of it",
 function()
     -- options-ui-§8. `["Master controls"]` in settings/Panel.lua was a hand-typed copy of

@@ -9,7 +9,7 @@ capture ring, outside AceDB, written only by the harness).
 |---|---|---|---|---|
 | `enabled` | bool | `true` | Master controls (composed) | The `disabled` hold on the latch |
 | `scale` | number | `1` | Master controls (composed) | The showroom's scale, 0.5 to 2 |
-| `alpha` | number | `1` | Master controls (composed) | The showroom's opacity |
+| `alpha` | number | `1` | Master controls (composed) | The showroom's opacity; at `0` the showroom closes and will not open (LKST-16) |
 | `skin.source` | string | `ka0s` | Skin | `ka0s` or `eui` |
 | `skin.skin` | string | `NS.DEFAULT_SKIN`: `forever` on WoW Forever, `ka0s` on Retail (LibKa0s v1.94.0, skinning-§2) | Skin | Any registered Ka0s skin key; an unregistered one applies the client's default |
 | `skin.font` | string | `""` | Skin (Font and texture) | A LibSharedMedia font key over the skin's own (`Skin:SetOverride`); `""` is the skin's own. No `values`: the keys are whatever media packs registered |
@@ -37,7 +37,7 @@ tab writes them only through `NS.WriteSkinChoice`.
 |---|---|---|
 | `global.schemaVersion` | `core/Database.lua` | Default `0`; the runner advances it |
 | `global.minimap` | LibDBIcon | Its own `hide`; the Minimap button row reads and writes it, and no reset reaches it |
-| `global.windows.LibKa0sSkinTesterShowroom` | `NS.Windows.Save` (drag stop), `NS.Windows.Forget` (Reset position) | The window's anchor; no row addresses it |
+| `global.windows.LibKa0sSkinTesterShowroom` | `NS.Windows.Save` (drag stop), `NS.Windows.Forget` (Reset position) | The window's anchor, its offsets in UIParent units (the frame's offsets times its scale), so a Master scale change keeps the screen point; no row addresses it |
 
 ## Migrations
 

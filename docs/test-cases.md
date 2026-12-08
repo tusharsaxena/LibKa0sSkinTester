@@ -23,7 +23,7 @@ Total.
 - harness: the addon's AceTimer handles are the kit's, on the kit's queue
 - events: the [Init] summary carries no rejected clause when every name registered
 
-### test_libka0s.lua (56)
+### test_libka0s.lua (57)
 
 - libka0s: every vendored major registers under LibStub
 - libka0s: MODULES names every file of every major, at a positive integer minor
@@ -75,6 +75,7 @@ Total.
 - degraded: `/st debug on` still moves the flag and explains the missing window ONCE
 - libka0s: no seam re-spells the refusal line (slash-commands-§7)
 - degraded: the Slash stub's DisabledLine uses the library's DISABLED_LINE_FORMAT bytes
+- degraded: the Slash stub's PerfHeldLine answers the library's PERF_HELD_LINE bytes
 - libka0s: the Master controls hook is keyed off the library's constant, not a copy of it
 - libka0s: the L-trap matcher flags the table and the `or` spelling, not the `and` one
 - libka0s: no seam file hands a descriptor this addon's locale table (the L trap)
@@ -223,7 +224,7 @@ Total.
 - settings: every color row is followed by its class-color companion, and none is disabled
 - settings: the stored settings are exactly the pinned ones
 
-### test_slash.lua (20)
+### test_slash.lua (24)
 
 - slash: COMMANDS order is the help order, seventeen positional triples
 - slash: every description has an enUS entry
@@ -244,9 +245,13 @@ Total.
 - slash: degraded, a help row is plain `cmd  desc`, never FormatRow's em-dash row
 - slash: /skintester opens the window
 - slash: a foreign /st is reported once and left alone
+- slash: a foreign /st as a later alias of its command is still found (LKST-22)
+- slash: a /st global with no live SlashCmdList key is no collision
+- slash: an AceConsole addon that took /st before this one keeps it, and it is reported once
+- slash: an AceConsole addon that took /st after this one keeps it, and it is reported once
 - slash: with no foreign /st, nothing is said and both commands stay
 
-### test_selector.lua (13)
+### test_selector.lua (14)
 
 - selector: one card per Ka0s skin, in Skins() order
 - selector: clicking a card applies and saves the skin
@@ -258,6 +263,7 @@ Total.
 - selector: a stored Ignore settings panel off is kept (QFE-ST2)
 - selector: another addon's skin copy brings the skin, never the Scope (SF1-ST, keepScope)
 - selector: an unknown saved skin falls back to the client's default skin
+- selector: clicking the default card repairs an unknown stored skin key (LKST-23)
 - selector: clicking the current card does nothing
 - selector: no EllesmereUI card and no copy button
 - selector: a source dropdown offers Ka0s skins and EllesmereUI (SF-ST-1)
@@ -267,14 +273,16 @@ Total.
 - skin default: a fresh profile stores and wears the client's default skin
 - skin default: Reset puts the profile back on the client's default skin
 
-### test_showroom.lua (48)
+### test_showroom.lua (53)
 
+- showroom: a section build that raises leaves a captioned gap, and the rest of the window builds
 - showroom: the window is painted through the wrapper
 - showroom: Paint answers the primitive's answer and records the name once
 - showroom: sections lay out in registration order, each under its title
 - showroom: a caption is muted text
 - showroom: opened after a skin change, it wears the new skin
 - showroom: a skin change repaints the open window
+- showroom: a skin change while hidden redraws nothing, and the next open draws the new skin
 - showroom: a skin card's label keeps to one line under any skin's type size
 - showroom scrollbar: hidden while the sections fit, shown once they overflow
 - showroom scrollbar: the wheel moves the sections and the knob together
@@ -317,6 +325,9 @@ Total.
 - AD-86-ST: the settings mark says Open settings, rests in icon.tint and lights text.link, in every skin
 - AD-86-ST: with no library widgets the close alone, on the bar's right
 - FB-ST-01: a disabled primary sample looks like the Disabled sample, in every skin
+- LKST-16: at opacity 0 the showroom closes and refuses to open, so it is never invisible but mouse-live
+- LKST-20: a showroom drag clears the client's user-placed flag
+- LKST-20: a saved place keeps its screen point when the Master scale changes
 
 ### test_showroom_coverage.lua (6)
 
@@ -327,11 +338,13 @@ Total.
 - showroom: the slider sample is visible under Ka0s Default
 - showroom: the slider sample's parts start in the worn skin's slider tokens
 
-### test_showroom_dropdowns.lua (8)
+### test_showroom_dropdowns.lua (10)
 
 - controls: the library's dropdown row is drawn, sized, labeled and in its cell
 - controls: AceGUI's Dropdown is in its cell and follows the Scope's panel half, live
 - controls: the media pickers are the library's types, painted and handed back like the Dropdown
+- controls: the media pickers come from the library's public maker, lazy (LKST-17)
+- controls: no showroom module reaches the Options library's internal media members
 - controls: a media picker this client lacks is the plain Dropdown, and says so
 - controls: each media picker reads a real key, and no other media kind has a cell
 - controls: the Blizzard dropdown drops the template's art and wears the skin
@@ -382,7 +395,7 @@ Total.
 - addon surfaces: the settings-style window follows a skin switch and stays skinned back on Ka0s Default
 - R5-WIN: the settings-style window's title and close sit on S.Band in every skin
 
-### test_showroom_fonts.lua (14)
+### test_showroom_fonts.lua (16)
 
 - fonts: the section is built, one face line per skin, in the library's order
 - fonts: each line names its skin's body and title faces, the new faces among them
@@ -390,6 +403,8 @@ Total.
 - fonts: with Ignore fonts ticked the face lines draw window text's stock flags, as the mode line says
 - fonts: the outline line follows the Font outline and says Ignore fonts wins
 - fonts: Measure gives every skin a width per role and Ka0s Default a ratio of 1
+- fonts: the widths are measured once per font set, not on every skin change (LKST-4)
+- fonts: /st widths always measures afresh, whatever the cache holds (LKST-4)
 - fonts: /st widths writes its report to the debug console, with one chat pointer
 - fonts: /st widths without the skin engine answers in chat and writes no report
 - fonts: /st widths without LibKa0s-DebugLog streams the report to chat, with no pointer
@@ -448,6 +463,13 @@ Total.
 - widgets: the eye mark shows and hides the hidden mark, and the strip re-lays
 - widgets: under WidgetsHeader 2 the header strip cell stays empty
 - widgets: without the library's WidgetsHeader the header strip cell stays empty and nothing raises
+
+### test_perf_buckets.lua (4)
+
+- perf buckets: with a capture recording, the first Show notes `build` once
+- perf buckets: with the window shown, each skin change notes `repaint` once, sections inside
+- perf buckets: no showroom section listens on OnLooksChanged around the bracket
+- perf buckets: with capture off, neither bucket is noted
 
 ### test_menu_selected.lua (4)
 
@@ -774,18 +796,22 @@ Total.
 
 - every evidence id the register cites is assigned by its bundle in docs/audits/ or docs/reviews/
 
-### test_disabled.lua (18)
+### test_disabled.lua (22)
 
 - disabled 1: enabled, the addon holds NO registration, and that is pinned
+- disabled 1: the baseline snapshots T_on and F_on, and F_on holds both of the addon's windows
 - disabled 3: the registration set stays empty, by count and by name
 - disabled 3: the write seam is the route — the checkbox and the verb reach the same latch
 - disabled 4: no timer, ticker or OnUpdate survives, and none is armed afterwards
 - disabled 5: the showroom is hidden, and every route back to the screen refuses
+- disabled 5: every frame in F_on is hidden after the stand-down, the skin picker included
 - disabled 6: combat edges and a skin change write nothing, say nothing, show nothing
 - disabled 7: every reserved verb answers normally, and the bare /st opens the panel
+- disabled 7: every verb in COMMANDS gives its normal answer or exactly one refusal line
 - disabled 7: the feature verb answers exactly one refusal line by hold, and writes nothing
 - disabled 8: left-click opens the panel; right-click's menu grays Show window
 - disabled 8: the Show window key press refuses by hold: the disabled line, then the perf line
+- disabled 8: under the perf hold alone the launcher still reads Enabled, as the panel does
 - disabled 8: with LibKa0s absent the button still exists and a press refuses on the stub's line
 - disabled 9: re-enabling restores the (empty) registration set and reopens nothing
 - disabled 9: a setting changed WHILE DISABLED is what the rebuild reflects
@@ -1135,25 +1161,26 @@ Total.
 | Suite | Cases |
 |-------|------:|
 | test_harness.lua | 12 |
-| test_libka0s.lua | 56 |
+| test_libka0s.lua | 57 |
 | test_surface_parity.lua | 9 |
 | test_mediasetup.lua | 13 |
 | test_envsetup.lua | 9 |
 | test_util.lua | 26 |
 | test_database.lua | 12 |
 | test_settings.lua | 54 |
-| test_slash.lua | 20 |
-| test_selector.lua | 13 |
+| test_slash.lua | 24 |
+| test_selector.lua | 14 |
 | test_skin_default.lua | 2 |
-| test_showroom.lua | 48 |
+| test_showroom.lua | 53 |
 | test_showroom_coverage.lua | 6 |
-| test_showroom_dropdowns.lua | 8 |
+| test_showroom_dropdowns.lua | 10 |
 | test_showroom_values.lua | 16 |
 | test_showroom_textures.lua | 8 |
 | test_showroom_owner.lua | 11 |
-| test_showroom_fonts.lua | 14 |
+| test_showroom_fonts.lua | 16 |
 | test_showroom_hud.lua | 12 |
 | test_showroom_widgets.lua | 32 |
+| test_perf_buckets.lua | 4 |
 | test_menu_selected.lua | 4 |
 | test_sample_names.lua | 2 |
 | test_skin_media.lua | 9 |
@@ -1174,7 +1201,7 @@ Total.
 | test_lintconfig.lua | 6 |
 | test_doc_structure.lua | 9 |
 | test_register.lua | 1 |
-| test_disabled.lua | 18 |
+| test_disabled.lua | 22 |
 | test_vendor_sync.lua | 3 |
 | test_eol.lua | 2 |
 | test_prose.lua | 15 |
@@ -1186,4 +1213,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **968** |
+| **Total** | **991** |

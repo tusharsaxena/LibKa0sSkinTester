@@ -55,13 +55,15 @@ local lib = LibStub and LibStub("LibKa0s-Slash-1.0", true)
 if not lib then
     -- Degrade, never error: `/st` is registered unconditionally, so something must answer it. The
     -- host verbs keep working; the schema CLI verbs NAME the missing library. Nothing of the
-    -- library's rendering is copied; the one library string carried is DISABLED_LINE_FORMAT,
-    -- pinned against the live major by tests/test_surface_parity.lua.
+    -- library's rendering is copied; the two library strings carried are DISABLED_LINE_FORMAT and
+    -- PERF_HELD_LINE (Slash 24, LibKa0s v1.129.0: the instance's PerfHeldLine), each pinned against
+    -- the live major by tests/test_libka0s.lua.
     local function unavailable() NS.Print(CLI_MISSING) end
     local function profileAbsent()
         NS.Print(L["%s is unavailable: the LibKa0s library did not load."]:format("/st profile"))
     end
     local DISABLED_LINE_FORMAT = "%s is disabled \226\128\148 enable it with |cFFFFFF00%s|r"
+    local PERF_HELD_LINE = "Not available during a performance capture."
     Sl = {
         OnSlash = function(_, msg)
             local raw = trim(msg)
@@ -91,6 +93,7 @@ if not lib then
         HelpHeader      = function() return "v" .. NS.Version() .. " slash commands" end,
         DisabledLine    = function() return DISABLED_LINE_FORMAT:format(NS.BRAND_NAME, "/st enable") end,
         __disabledLineFormat = DISABLED_LINE_FORMAT,
+        PerfHeldLine    = function() return PERF_HELD_LINE end,
         CliList         = unavailable,
         CliGet          = unavailable,
         CliSet          = unavailable,
@@ -132,9 +135,7 @@ else
         -- The DISABLED hold only (slash-commands-§7, Which refusal, by hold): under the perf hold
         -- alone the dispatcher lets the feature verb through, and the verb's own refusal answers
         -- with the capture line rather than the disabled one.
-        isEnabled    = function()
-            return not (NS.Lifecycle and NS.Lifecycle:IsHeld(NS.HOLD_DISABLED))
-        end,
+        isEnabled    = function() return not NS.IsDisabled() end,
         brandName    = NS.BRAND_NAME,
         liveVerbs    = liveVerbs,
         profiles     = function() return Tester.db end,
@@ -229,22 +230,43 @@ function Tester:SlashEnabled(on) runEnabled(on and true or false) end
 
 function Tester:OnSlashCommand(input) Sl:OnSlash(input) end
 
+--- `/st`'s handler, kept: OnInitialize registers THIS function under SlashCmdList.ACECONSOLE_ST, so
+--- NS.CheckSlashCollision can tell it from another AceConsole addon's handler under the same key.
+function NS.SlashHandler(input) Tester:OnSlashCommand(input) end
+
 -- ── the /st collision ────────────────────────────────────────────────────────────────────────
--- AceConsole registers `/st` as SLASH_ACECONSOLE_ST1. Any other SLASH_<NAME><n> global spelling
--- `/st`, with a live SlashCmdList[<NAME>], is another addon's: this addon lets go of `/st` so the
--- other keeps it, and says so in one line. Run once, from OnEnable (PLAYER_LOGIN).
+-- AceConsole registers `/st` as SLASH_ACECONSOLE_ST1, keyed by the command alone, so ANOTHER
+-- AceConsole addon registering `st` writes the very same key: before this addon (OnInitialize found
+-- the key taken and left it) or after (the key holds a handler that is not NS.SlashHandler). Either
+-- way the key is theirs, and this addon never unregisters it. Any other SLASH_<NAME><n> global
+-- spelling `/st`, with a live SlashCmdList[<NAME>], is a non-Ace addon's: this addon lets go of its
+-- own `/st` so the other keeps it. Both say so in one line. Run once, from OnEnable (PLAYER_LOGIN);
+-- the scan walks SlashCmdList's keys and probes each one's SLASH_<NAME><n> run, never all of _G.
 local OWN_ST = "ACECONSOLE_ST"
+local function sayTaken()
+    NS.Print(L["Another addon already uses /st, so this one answers only to /skintester."])
+end
 
 function NS.CheckSlashCollision()
     local list = _G.SlashCmdList
     if type(list) ~= "table" then return false end
-    for key, value in pairs(_G) do
-        if type(key) == "string" and type(value) == "string" and value:lower() == "/st" then
-            local name = key:match("^SLASH_(.-)%d+$")
-            if name and name ~= OWN_ST and list[name] ~= nil then
-                Tester:UnregisterChatCommand("st")
-                NS.Print(L["Another addon already uses /st, so this one answers only to /skintester."])
-                return true
+    local ace = list[OWN_ST]
+    if NS.__stTakenAtInit or (ace ~= nil and ace ~= NS.SlashHandler) then
+        sayTaken()
+        return true
+    end
+    for name in pairs(list) do
+        if type(name) == "string" and name ~= OWN_ST then
+            local i = 1
+            local alias = _G["SLASH_" .. name .. i]
+            while alias ~= nil do
+                if type(alias) == "string" and alias:lower() == "/st" then
+                    Tester:UnregisterChatCommand("st")
+                    sayTaken()
+                    return true
+                end
+                i = i + 1
+                alias = _G["SLASH_" .. name .. i]
             end
         end
     end

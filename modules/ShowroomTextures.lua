@@ -138,4 +138,4 @@ R.AddSection("textures", L["Textures"], function(body)
     return g:Height()
 end)
 
-if NS.Skin and NS.Skin.OnLooksChanged then NS.Skin.OnLooksChanged(redraw) end
+R.OnRedraw(redraw)

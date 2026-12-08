@@ -3,7 +3,7 @@
 ![WoW](https://img.shields.io/badge/WoW-Midnight_12.1.5_and_Forever_1.60.1-purple)
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-968%2F968_passing-green)
+![Tests](https://img.shields.io/badge/Tests-991%2F991_passing-green)
 
 Supports Retail and WoW Forever. Skin Tester is a fitting room for the Ka0s skins. Pick a skin and one window shows you what that skin does to buttons, tabs, lists, scrollbars, tooltips and everything else it can paint, so you don't have to open five other addons to see how a scrollbar came out.
 
@@ -33,11 +33,11 @@ Everything else is in Settings, AddOns, Ka0s Skin Tester, and `/st help` lists t
 
 ## FAQ
 
-**Can I compare two skins side by side?** No. You see one skin at a time; switching is instant.
-
-**Does it change my other addons?** Only if you press "Copy to every Ka0s addon" on the Skin tab or "Apply to all Ka0s addons" in the skin picker. Both copy the skin, the font, the texture, the font outline and the Ignore boxes. Picking a skin here changes this addon alone.
-
-**Why is EllesmereUI on the Skin tab?** With EllesmereUI installed, an addon can let it do the painting. Coming back from EllesmereUI needs a `/reload`, because EllesmereUI's painting cannot be undone in place.
+| Question | Answer |
+|---|---|
+| Can I compare two skins side by side? | No. You see one skin at a time; switching is instant. |
+| Does it change my other addons? | Only if you press "Copy to every Ka0s addon" on the Skin tab or "Apply to all Ka0s addons" in the skin picker. Both copy the skin, the font, the texture, the font outline and the Ignore boxes. Picking a skin here changes this addon alone. |
+| Why is EllesmereUI on the Skin tab? | With EllesmereUI installed, an addon can let it do the painting. Coming back from EllesmereUI needs a `/reload`, because EllesmereUI's painting cannot be undone in place. |
 
 ## Troubleshooting
 

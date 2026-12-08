@@ -3,13 +3,19 @@
 Settings -> AddOns -> Ka0s Skin Tester, built by `LibKa0s-Options-1.0`. The category registers at
 login; each page's body builds on its first show.
 
+| Page | Covers |
+|---|---|
+| Ka0s Skin Tester (landing) | The logo, the TOC notes and the slash command list, drawn by the library's `BuildLandingPage` |
+| General | One tab strip: Master controls, Skin (the library's `Appearance` tab) and Keybindings |
+| Profiles | AceDBOptions' profile controls (`settings/Profiles.lua`), skinned through `NS.SkinPaintAceTree` |
+
 ## The tree
 
 - **Ka0s Skin Tester** (landing): the logo, the TOC notes and the slash command list, all drawn by
   the library's `BuildLandingPage`.
 - **General**, one tab strip:
   - **Master controls**, composed by the library: Enable Skin Tester; Master scale and Master
-    opacity (the showroom's); Debug console and Minimap button; Reset position and Reset all
+    opacity (the showroom's; at 0 it closes the showroom and keeps it shut); Debug console and Minimap button; Reset position and Reset all
     settings. No Lock frame, Test mode or General visibility, because the showroom is a window the
     player opens, not a positionable display. No Sim mode box either: the library draws it only
     for a host that passes `isSimMode` and `toggleSim` (OptionsCompose minor 19), and this addon

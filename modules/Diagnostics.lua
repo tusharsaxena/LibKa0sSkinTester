@@ -1,4 +1,4 @@
-local _, NS = ...
+local addonName, NS = ...
 -- modules/Diagnostics.lua — the addon's sections of `/st diagnostics` (debug-logging-§14).
 --
 -- The library writes everything around these: both markers, its half of the identity header, one
@@ -42,10 +42,10 @@ local function skin(out)
     out:add(TAG, "skin engine=%s", lib and lib.MINOR or "absent")
     if not lib then return end
     local storedSource, storedSkin = NS.SkinChoice()
-    local appliedSource, appliedSkin = lib:GetChoice("LibKa0sSkinTester")
+    local appliedSource, appliedSkin = lib:GetChoice(addonName)
     out:add(TAG, "stored=%s:%s applied=%s:%s", storedSource, storedSkin, appliedSource, appliedSkin)
-    out:add(TAG, "owner=%s pendingReload=%s", lib:IsOwner("LibKa0sSkinTester"),
-        lib:PendingReload("LibKa0sSkinTester"))
+    out:add(TAG, "owner=%s pendingReload=%s", lib:IsOwner(addonName),
+        lib:PendingReload(addonName))
     local keys = {}
     for _, def in ipairs(lib:Skins()) do keys[#keys + 1] = def.key end
     out:joined(TAG, "skins", keys)

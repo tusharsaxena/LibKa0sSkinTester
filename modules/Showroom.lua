@@ -21,6 +21,8 @@ local addonName, NS = ...
 --   R.Grid(body)                   a wrapping row layout of captioned cells, for a section's build;
 --                                  g:Break() starts a new row
 --   R.SampleButton(parent, w, h, text, template)   a Button with its label in .text
+--   R.OnRedraw(fn)                 a section's redraw of the values it reads from the skin, run inside
+--                                  the one `repaint` bracket on every skin change
 
 NS.Showroom = NS.Showroom or {}
 local R = NS.Showroom
@@ -45,6 +47,8 @@ R.used = R.used or {}
 local sections = {}      -- { key, title, build }, in registration order
 
 local frame              -- built on first Show
+local redrawPending = false   -- a skin change landed while the window was hidden or stood down
+local redrawShowroom         -- defined beside the listener, below; R.Show runs a pending one
 local escListed = false  -- UISpecialFrames is written once, at the first show, not at load
 
 --- The facade every sample paints through, read at call time so a profile switch is followed.
@@ -55,8 +59,11 @@ local function profile()
     return db and db.profile
 end
 
+-- The drag ends with the client's user-placed flag cleared: db.global.windows is the one store of
+-- the window's place, so the client's layout cache never restores it on its own.
 local function onDragStop(self)
     self:StopMovingOrSizing()
+    if type(self.SetUserPlaced) == "function" then pcall(self.SetUserPlaced, self, false) end
     NS.Windows.Save(WINDOW_NAME, self)
 end
 
@@ -240,7 +247,19 @@ local function buildSections(content, width)
         title:SetText(sec.title)
         R.Paint("Text", title, "heading")
         holder.title = title
-        local h = tonumber(sec.build(holder, paint)) or 0
+        -- Protected: a section that raises must not leave a half-built window cached for the
+        -- session. Its holder keeps a caption saying so, the error is said once, and the sections
+        -- after it build as usual.
+        local ok, built = pcall(sec.build, holder, paint)
+        local h
+        if ok then
+            h = tonumber(built) or 0
+        else
+            NS.DebugErrorOnce("Showroom", "section " .. tostring(sec.key), built)
+            local note = R.Caption(holder, L["This section could not be built. /st debug on, then /reload, says why."])
+            note:SetPoint("TOPLEFT", holder, "TOPLEFT", 0, 0)
+            h = SECTION_TITLE_H
+        end
         holder:SetHeight(h)
         content.sections[sec.key] = holder
         y = y + SECTION_TITLE_H + h + SECTION_GAP
@@ -324,7 +343,6 @@ local function build()
     f.scroll, f.content = scroll, content
     buildScrollBar(f, body)
 
-    frame = f
     -- noTopBar: the TitleBar paints title.bg itself, so the Shell's band under it would paint it a
     -- second time (a translucent band reading twice as strong). The collection's convention (R4-ST4).
     R.Paint("Shell", f, { noTopBar = true })
@@ -336,6 +354,9 @@ local function build()
     R.Paint("Header", f, { title = bar.title, right = right, bars = { bar } })
     if close then R.Paint("CloseButton", close) end
     R.Paint("ScrollBar", f.scrollBar, { track = f.track, thumb = f.thumb })
+    -- Cached only once the chrome is up: a raise above leaves `frame` nil, so the next open builds
+    -- afresh instead of showing a broken window for the session. The sections below are protected.
+    frame = f
     buildSections(content, SECTIONS_W)
     refreshFooter()
     R.ApplyWindowSettings()
@@ -344,12 +365,23 @@ local function build()
     return f
 end
 
+--- The Master Opacity value; at 0 or below the window would be invisible yet still take the mouse.
+local function opacity()
+    local p = profile() or {}
+    return tonumber(p.alpha) or 1
+end
+
 --- Applies the Master controls' scale and opacity to a built window; a no-op before the first open.
+--- A saved place is re-anchored at the new scale, so the window keeps its screen point.
+--- At opacity 0 the window closes rather than sit invisible over 960x640 of the screen, taking every
+--- click there (R.Show refuses until the opacity is raised).
 function R.ApplyWindowSettings()
     if not frame then return end
     local p = profile() or {}
     frame:SetScale(tonumber(p.scale) or 1)
-    frame:SetAlpha(tonumber(p.alpha) or 1)
+    NS.Windows.Restore(WINDOW_NAME, frame)   -- the saved screen point, at the new scale
+    frame:SetAlpha(opacity())
+    if opacity() <= 0 then R.Hide() end
 end
 
 --- Reset position: forgets the saved anchor and centers the window.
@@ -377,11 +409,16 @@ function R.IsShown()
     return frame ~= nil and frame:IsShown() == true
 end
 
---- Opens the window, unless the addon is stood down, in which case the refusal line says why.
+--- Opens the window, unless the addon is stood down or the opacity is 0, in which case the refusal
+--- line says why.
 function R.Show()
     local refusal = NS.StandDownRefusal()
     if refusal then return NS.Print(refusal) end
+    if opacity() <= 0 then
+        return NS.Print(NS.L["The skin showroom's opacity is 0: raise Opacity on the General page to open it."])
+    end
     local f = frame or build()
+    if redrawPending then redrawShowroom() end
     if not escListed and type(UISpecialFrames) == "table" then
         escListed = true
         table.insert(UISpecialFrames, WINDOW_NAME)
@@ -417,15 +454,43 @@ function R.Snapshot()
     return { built = frame ~= nil, shown = R.IsShown(), sections = #sections, primitives = used }
 end
 
--- A skin change repaints every frame recorded for this owner (the library's Repaint); the bracket
--- measures the whole skin change as the player sees it, from the library's notification.
+-- The sections' redraws: the values a section reads from the skin rather than paint the library
+-- records. Each section hands its redraw here instead of listening on OnLooksChanged by itself, so
+-- the one listener below runs them all inside the `repaint` bracket (performance-§3).
+local redraws = {}
+
+--- Registers a section's redraw, run on every skin change after the selector and the footer.
+function R.OnRedraw(fn)
+    redraws[#redraws + 1] = fn
+end
+
+-- The showroom's redraw of what the skin's values feed: the selector, the footer and every section.
+-- The bracket measures the whole skin change as the player sees it: ONE pass, so one Note.
+redrawShowroom = function()
+    local t0 = Perf.on and debugprofilestop()
+    redrawPending = false
+    NS.Selector.Refresh(frame.selector)
+    refreshFooter()
+    for i = 1, #redraws do redraws[i]() end
+    if t0 then Perf.Note("repaint", debugprofilestop() - t0) end
+end
+
+-- A skin change repaints every frame recorded for this owner (the library's Repaint), then fires
+-- this. THE ONE-WAY EXCEPTION (slash-commands-§7): the library offers no unregister, so the listener
+-- stays registered through a stand-down and gates its own body instead. It redraws only a built,
+-- shown window on a standing-up addon; otherwise it marks the redraw pending and R.Show runs it
+-- before the window is drawn. Nothing built means nothing to redraw: the first build paints the
+-- skin worn. (A stand-down hides the window, so the shown test alone would cover it; the disabled
+-- state is named as well so the gate says what it gates on.)
 if NS.Skin and NS.Skin.OnLooksChanged then
     NS.Skin.OnLooksChanged(function()
-        local t0 = Perf.on and debugprofilestop()
-        if frame then NS.Selector.Refresh(frame.selector) end
-        refreshFooter()
+        if not frame then return end
+        if NS.IsStoodDown() or not frame:IsShown() then
+            redrawPending = true
+            return
+        end
+        redrawShowroom()
         NS.Debug("Showroom", "skin changed")
-        if t0 then Perf.Note("repaint", debugprofilestop() - t0) end
     end)
 end
 

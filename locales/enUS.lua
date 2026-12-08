@@ -2,7 +2,11 @@ local _, NS = ...
 -- locales/enUS.lua — NS.L, the canonical English strings; the key IS the English source string.
 
 -- The metatable fallback answers the key itself, so a string with no entry still reads correctly
--- (localization-§2). Every label, tooltip and chat line the addon authors has an entry below.
+-- (localization-§2). Routed through NS.L: the slash help, the showroom's chrome, captions and sample
+-- labels, the debug console's strings, the Profiles page, the skin picker's eye and the refusals.
+-- Not routed yet: the schema rows' labels and tooltips (settings/Schema.lua), the Master controls'
+-- notes (settings/Panel.lua) and some chat lines (the slash dispatcher's unknown-command and version
+-- lines, the debug toggle's ON / OFF line); those still pass English literals.
 local L = setmetatable({}, {
     __index = function(_, k) return k end,
 })
@@ -49,6 +53,8 @@ L["Diagnostic report written to the debug console: %d lines. Use Copy to share i
 -- The showroom window and its key binding
 L["Skin showroom"]                      = "Skin showroom"
 L["Wearing %s"]                          = "Wearing %s"
+L["This section could not be built. /st debug on, then /reload, says why."] =
+    "This section could not be built. /st debug on, then /reload, says why."
 L["Window chrome"]                      = "Window chrome"
 L["Controls"]                           = "Controls"
 L["Lists"]                              = "Lists"
@@ -86,3 +92,5 @@ L["Shows or hides the skin showroom."]  = "Shows or hides the skin showroom."
 L["%s is unavailable: the LibKa0s library did not load."] =
     "%s is unavailable: the LibKa0s library did not load."
 L["Not available during a performance capture."] = "Not available during a performance capture."
+L["The skin showroom's opacity is 0: raise Opacity on the General page to open it."] =
+    "The skin showroom's opacity is 0: raise Opacity on the General page to open it."

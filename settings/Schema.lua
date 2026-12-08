@@ -12,7 +12,8 @@
 --   * /st set <path> <value>    (type-aware parse → the runtime's Set → onChange → RefreshAll)
 --   * AceDB defaults            (BuildDefaults walks Schema and threads `default`
 --                                values into the nested `profile` table)
---   * /st reset / Defaults btn  (Helpers.RestoreDefaults via LIBKA0SSKINTESTER_RESET_ALL popup)
+--   * /st reset <path>          (one row back to its default, through the slash library's CliReset)
+--   * /st resetall / Reset all  (Helpers.RestoreAllDefaults, behind the LIBKA0SSKINTESTER_RESET_ALL popup)
 --
 -- Adding a new option = one schema row.
 --
@@ -339,9 +340,11 @@ Settings.ConsumeResetCount = S.ConsumeResetCount
 -- alone stays here, in the library's line shape: `section` (`/st list`'s grouping key, which no
 -- other host reads) and `label`. The two counts are summed.
 
--- `string` arrived with the Master controls block: General visibility is a DROPDOWN, because a
--- boolean can only ever answer two of options-ui-§15's four states. It is the only enum row in
--- this addon and the library's flow engine and CLI parser both already read `values` / `sorting`.
+-- `string` is the enum type: the skin rows `skin.source`, `skin.skin` and `skin.outline` carry
+-- `values`, and `skin.font` and `skin.texture` are string rows whose choices come from the media
+-- pickers. The Master controls block's General visibility dropdown is omitted here (settings/Panel.lua's
+-- `omit`), so no Master row is an enum. The library's flow engine and CLI parser read `values` /
+-- `sorting` already.
 local VALID_TYPES = { bool = true, number = true, string = true, color = true }
 
 function Helpers.ValidateSchema()
@@ -423,7 +426,7 @@ end
 -- OnAccept), so callers that want a silent reset (none today) could still bypass the popup.
 --
 -- IT IS A PROFILE RESET, and the same act as AceDBOptions' own Reset Profile (options-ui-§12). It
--- is named for, and DELIBERATELY OVERRIDES, LibKa0s-Options-1.0's RestoreAllDefaults (issue #10,
+-- is named for, and DELIBERATELY OVERRIDES, LibKa0s-Options-1.0's RestoreAllDefaults (WhatGroup#10,
 -- LIBKA0S-08).
 --
 -- The two halves this function used to be -- wipe the profile, then thread every current row's

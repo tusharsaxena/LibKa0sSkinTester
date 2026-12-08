@@ -58,6 +58,14 @@ is the source; the two `.tga` files are committed renders, made with the layout-
 **None of this group is required to build, run or test the addon.** It is never published, so there
 is no packaging step.
 
+```sh
+# Pillow — from the distribution package (Ubuntu's Python is EXTERNALLY-MANAGED, PEP 668)
+sudo apt-get install -y python3-pil
+
+# verify — must print a version
+python3 -c "import PIL; print(PIL.__version__)"
+```
+
 ## Am I set up correctly?
 
 ```sh

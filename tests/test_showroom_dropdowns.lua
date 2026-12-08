@@ -110,6 +110,40 @@ test("controls: the media pickers are the library's types, painted and handed ba
     assertTrue(owned(mock, font) and owned(mock, bar), "painted again once the Scope is cleared")
 end)
 
+test("controls: the media pickers come from the library's public maker, lazy (LKST-17)", function()
+    -- LibKa0s v1.129.0 (OptionsMedia minor 5, LIB-LKST-17) publishes O.CreateMediaPicker(kind, opts),
+    -- the maker for a host that draws a picker outside a settings row. The sample asks it, lazily and
+    -- through its own AceGUI handle, rather than reaching for the internal __createLazyMedia.
+    -- red under: the old acquirePicker, which never calls the public maker.
+    local calls = {}
+    local function spy(mock)
+        withPickers(mock)
+        local O = mock.LibStub("LibKa0s-Options-1.0")
+        local real = O.CreateMediaPicker
+        O.CreateMediaPicker = function(kind, opts)
+            calls[#calls + 1] = { kind = kind, lazy = opts and opts.lazy, ace = opts and opts.ace }
+            return real(kind, opts)
+        end
+    end
+    local _, mock, sec = opened{ prepare = spy }
+    assertEqual(#calls, 2, "one call per picker cell")
+    assertEqual(calls[1].kind .. "," .. calls[2].kind, "font,statusbar")
+    for _, c in ipairs(calls) do
+        assertEqual(c.lazy, true, c.kind .. " is asked lazy")
+        assertTrue(c.ace == mock.LibStub("AceGUI-3.0"), c.kind .. " is made through the sample's AceGUI")
+    end
+    assertEqual(sec.fontPicker.type, "Ka0sMedia_Font", "the maker's widget is the one seated")
+end)
+
+test("controls: no showroom module reaches the Options library's internal media members", function()
+    -- The proof LKST-17 names: grep -n '__createLazyMedia\|__MediaWidgetType' modules/ is empty.
+    -- red under: a module that still calls either `__` member.
+    local pipe = io.popen("grep -rln '__createLazyMedia\\|__MediaWidgetType' " .. (T.root or ".") .. "/modules")
+    local out = pipe and pipe:read("*a") or ""
+    if pipe then pipe:close() end
+    assertEqual(out, "", "a module names an internal media member")
+end)
+
 test("controls: a media picker this client lacks is the plain Dropdown, and says so", function()
     -- red under: a cell left empty where the library has no picker to give.
     local _, _, sec = opened()

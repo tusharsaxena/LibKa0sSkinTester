@@ -4,17 +4,25 @@
 
 `core/PerfSetup.lua` builds `NS.Perf` from LibKa0s-Perf-1.0. The `perf` verb is registered by the
 addon (`settings/Slash.lua`), the capture ring is `LibKa0sSkinTesterPerfDB`, and the harness takes its
-`perf` hold on the addon's one latch, so a suspended addon is exactly a stood-down one.
+`perf` hold on the addon's one latch, so a suspended addon is exactly a stood-down one. It is not a
+disabled one: the launcher's Enabled tick and status line, the panel's Master controls row and the
+dispatcher's gate read only the `disabled` hold (`NS.IsDisabled`, `core/LifecycleSetup.lua`), so a
+capture still reads *Enabled* everywhere and the feature verbs refuse with the capture line.
 
 ## Buckets
 
 | Key | Within | What it times | Where |
 |---|---|---|---|
 | `build` | — | The showroom's first build: the window and every section | `modules/Showroom.lua` `build()` |
-| `repaint` | — | One skin change as the showroom sees it, from the library's `OnLooksChanged` | `modules/Showroom.lua` |
+| `repaint` | — | One skin change as the showroom sees it, from the library's `OnLooksChanged`: the selector, the footer and every section's redraw (`R.OnRedraw`) | `modules/Showroom.lua` |
 
 The library's own repaint (`Skin:Repaint`) runs before `OnLooksChanged` fires and is the library's
 to measure.
+
+`tests/test_perf_buckets.lua` pins that each bucket is reached by its bracket (performance-§3): it
+starts a capture through `/st perf start` and `/st perf measure a`, then reads the library's bucket
+table after the first open (`build`, once) and after each skin change with the window shown
+(`repaint`, once per change, with a section redraw inside it), and with capture off reads neither.
 
 ## The bracket idiom
 
@@ -37,7 +45,7 @@ in that run's bundle.
 | Scenario | What it drives | Ceiling |
 |---|---|---|
 | `showroomToggle` | `NS.Showroom.Toggle` on the built window | The mock's own Show/Hide record plus 24 bytes: the addon allocates nothing |
-| `skinRepaint` | `NS.ApplySkinChoice` alternating two skins with the window open, the `repaint` path | Pinned at 274970 bytes and 1624 API calls, measured 2026-12-01 (ST-HB) at LibKa0s v1.124.0, after the Library widgets header-mark sample (+5 calls, +1384 bytes: its bar's TitleBar paint and its marks' replay). Before that pinned at 273590 bytes and 1619 API calls, measured 2026-12-01 (ST-FEED) at LibKa0s v1.124.0: the v1.124.0 re-vendor (+14 calls, +1592 bytes) and the Library widgets toast row, repainted whole through `Feed.PreviewRow` on every change (+146 calls, +19728 bytes). Before that pinned at 252260 bytes and 1459 API calls, measured 2026-11-21 (FU-ST-PERF) at LibKa0s v1.109.0, after the V89A-ST cascade sample, the AD-89/AD-86 footer and title marks, the v1.107.0 re-vendor and SD-SK-ST's skin text colors (+27 Set calls, no bytes) raised it from R6-AT's 249640 and 1415 (each step listed in `tests/perf.lua`); re-pin with the reason beside it in `tests/perf.lua` after a re-vendor or a new sample |
+| `skinRepaint` | `NS.ApplySkinChoice` alternating two skins with the window open, the `repaint` path | Pinned at 266230 bytes and 1629 API calls under the Retail kit profile, and at 266230 bytes and 1655 API calls under `KA0S_KIT_CLIENT=forever`, measured 2026-12-08 (RV-LibKa0sSkinTester + LKST-21) at LibKa0s v1.129.0: 1629 calls and 266213.0 bytes (Retail), 1654.5 calls and 266212.7 bytes (Forever), +5 calls and +1408 bytes on both profiles, all of it the Library widgets toast row repainted through the newer Feed files (a scratch copy with the v1.124.1 Feed files put back measures the LKST-4 figures exactly). Before that pinned at 264830 bytes and 1624 API calls under the Retail kit profile, and at 264830 bytes and 1650 API calls under `KA0S_KIT_CLIENT=forever` (measured 1649.5 calls and 264805.6 bytes, 2026-12-08, LKST-9: the same bytes, and 25.5 more calls per switch from the vendored library's repaint under the Forever client globals; `tests/perf.lua` keys the ceiling by profile). The Retail figures were measured 2026-12-08 (LKST-4) at LibKa0s v1.124.1: the Faces and widths section reads its width rows from a cache stamped with the LibSharedMedia font set instead of re-measuring every skin and role on each change (-10144 bytes, no calls). Before that pinned at 274970 bytes and 1624 API calls, measured 2026-12-01 (ST-HB) at LibKa0s v1.124.0, after the Library widgets header-mark sample (+5 calls, +1384 bytes: its bar's TitleBar paint and its marks' replay). Before that pinned at 273590 bytes and 1619 API calls, measured 2026-12-01 (ST-FEED) at LibKa0s v1.124.0: the v1.124.0 re-vendor (+14 calls, +1592 bytes) and the Library widgets toast row, repainted whole through `Feed.PreviewRow` on every change (+146 calls, +19728 bytes). Before that pinned at 252260 bytes and 1459 API calls, measured 2026-11-21 (FU-ST-PERF) at LibKa0s v1.109.0, after the V89A-ST cascade sample, the AD-89/AD-86 footer and title marks, the v1.107.0 re-vendor and SD-SK-ST's skin text colors (+27 Set calls, no bytes) raised it from R6-AT's 249640 and 1415 (each step listed in `tests/perf.lua`); re-pin with the reason beside it in `tests/perf.lua` after a re-vendor or a new sample |
 | `applyScale`, `applyAlpha` | `NS.Showroom.ApplyWindowSettings` after a slider write | 24 bytes and at most 2 API calls (`SetScale`, `SetAlpha`) |
 
 The one-off build is not measured: it runs once per session, before the first scenario.

@@ -256,11 +256,43 @@ NS.Showroom.Hide()
 -- WidgetsHeader 3) repainted on the switch: its bar's TitleBar paint and its four shown marks' replay,
 -- the two badged ones repainting their square and their art in win.bg. Pinned as before.
 --
+-- Re-measured 2026-12-08 (LKST-2) at 1624 calls and 274949.3 bytes, the ST-HB figures exactly: the
+-- eight section redraws moved from listeners of their own into R.OnRedraw, run by the one bracketed
+-- listener in modules/Showroom.lua. The same work in the same order, so the pin stands unchanged.
+--
+-- Re-pinned 2026-12-08 (LKST-4) at 1624 calls and 264805.3 bytes, stable over three runs: -10144 bytes,
+-- the Faces and widths section now reads its width rows from a cache stamped with the LibSharedMedia
+-- font set (NS.Fonts.Rows) instead of re-measuring nine skins x three roles on every skin change. The
+-- call count is unmoved because the harness has no LibSharedMedia, so F.Width returned before touching
+-- the probe; the bytes were the rows' tables, rebuilt per change. Pinned as before.
+--
+-- KEYED BY KIT PROFILE since 2026-12-08 (LKST-9). The suite runs under both profiles (clients-§6), and
+-- this runner went red under KA0S_KIT_CLIENT=forever against a Retail-only pin: the Forever profile
+-- measures 1649.5 calls and 264805.6 bytes, stable over three runs at LKST-4 (LibKa0s v1.124.1). The
+-- bytes match Retail's; the extra 25.5 calls per switch are the vendored library's repaint under the
+-- Forever client globals, by method +9 Hide, +4.5 Show, +4 SetPoint, +3 SetColorTexture,
+-- +2 ClearAllPoints, +1 SetWidth, +1 SetHeight (a per-method tally in a scratch copy); no showroom
+-- module branches on the client. The Forever API ceiling is that count rounded up; its byte ceiling is
+-- Retail's. The LibKa0s re-vendor (LKST-21) moves both profiles' figures: re-measure both then.
+--
+-- Re-pinned 2026-12-08 (RV-LibKa0sSkinTester + LKST-21, the LibKa0s v1.129.0 re-vendor) at 1629 calls
+-- and 266213.0 bytes under Retail and 1654.5 calls and 266212.7 bytes under Forever, the same over
+-- repeated runs: +5 calls and +1408 bytes per switch on both profiles. All of it is the Library widgets
+-- toast row's repaint through the newer Feed (FeedModel 6 -> 8, FeedRow 5 -> 8, FeedRowFit 2 -> 3,
+-- FeedPreview 2 -> 3, across v1.125.0 to v1.129.0: the corner count, the icon's look, the bar's opacity
+-- in every color mode and the glow's thickness, inset and sleep): a scratch copy with only the
+-- v1.124.1 Feed files put back measures 1624 calls and 264805.0 bytes, LKST-4's figures exactly, while
+-- putting back the old WidgetsHeader alone changes nothing. A skin change is one click, so the figure is
+-- accepted. Pinned as before: the API count measured (Forever's rounded up), the bytes measured plus
+-- about 20, to the nearest 10.
+--
 -- Raise a ceiling only by re-measuring and saying why; a rise IS the finding. A LibKa0s re-vendor or a
 -- new sample moves the repaint's figures, so that is the moment to re-measure and re-pin them.
-local REPAINT_MAX_BYTES, REPAINT_MAX_API = 274970, 1624
+local FOREVER = os.getenv("KA0S_KIT_CLIENT") == "forever"
+local REPAINT_MAX_BYTES, REPAINT_MAX_API = 266230, FOREVER and 1655 or 1629
 assert_(repaint.apiPerIter <= REPAINT_MAX_API,
-    ("skinRepaint made %.1f API calls, over its pinned %d"):format(repaint.apiPerIter, REPAINT_MAX_API))
+    ("skinRepaint made %.1f API calls, over its pinned %d (%s profile)"):format(repaint.apiPerIter,
+        REPAINT_MAX_API, FOREVER and "forever" or "retail"))
 local CEILINGS = {
     showroomToggle = math.floor(mockFlipBytes + 0.5) + 24,
     skinRepaint    = REPAINT_MAX_BYTES,

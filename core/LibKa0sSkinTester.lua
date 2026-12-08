@@ -98,7 +98,12 @@ function Tester:OnInitialize()
     -- load, before AceDB, and it answered Ka0s Default then).
     if NS.ApplySkinChoice then NS.ApplySkinChoice() end
 
-    self:RegisterChatCommand("st",         "OnSlashCommand")
+    -- `/st` through a KEPT function, NS.SlashHandler (settings/Slash.lua): another AceConsole addon
+    -- registering `st` writes the same SlashCmdList.ACECONSOLE_ST key, so the handler's identity is
+    -- what tells this addon's registration from theirs (NS.CheckSlashCollision). A key already taken
+    -- here belongs to an addon that loaded first, and is left to it.
+    NS.__stTakenAtInit = type(SlashCmdList) == "table" and SlashCmdList.ACECONSOLE_ST ~= nil
+    if not NS.__stTakenAtInit then self:RegisterChatCommand("st", NS.SlashHandler) end
     self:RegisterChatCommand("skintester", "OnSlashCommand")
 end
 

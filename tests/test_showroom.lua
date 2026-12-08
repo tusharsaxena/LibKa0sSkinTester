@@ -30,6 +30,29 @@ local function assertToken(mock, got, name, what)
             tostring(got[3]), name, r, g, b))
 end
 
+test("showroom: a section build that raises leaves a captioned gap, and the rest of the window builds",
+function()
+    -- A half-built window cached for the session is worse than a missing sample: every section after
+    -- the raising one would be gone until a /reload. Each build is pcall'd and the failure said once.
+    -- red under: buildSections calling sec.build unprotected (Show would raise, and the cached
+    -- frame would hold no section after the raising one).
+    local NS, _, mock = T.enableSeen()
+    NS.State.debug = true
+    NS.Showroom.AddSection("boom", "Boom", function() error("planted") end)
+    NS.Showroom.AddSection("after", "After", function() return 10 end)
+    local before = #NS.DebugLog.buffer
+    NS.Showroom.Show()
+    assertTrue(window(mock):IsShown(), "the window shows")
+    assertTrue(NS.Showroom.Section("boom") ~= nil, "the raising section keeps its holder")
+    assertTrue(NS.Showroom.Section("after") ~= nil, "a later section is built")
+    local said = 0
+    for i = before + 1, #NS.DebugLog.buffer do
+        local l = NS.DebugLog.buffer[i]
+        if l:find("[Showroom]", 1, true) and l:find("section boom", 1, true) then said = said + 1 end
+    end
+    assertEqual(said, 1, "one [Showroom] debug line names the section")
+end)
+
 test("showroom: the window is painted through the wrapper", function()
     local NS = T.enableAddon()
     NS.Showroom.Show()
@@ -93,6 +116,29 @@ test("showroom: a skin change repaints the open window", function()
     assertToken(mock, mock.__paint(caption).textColor, "text.muted", "a caption under contrast")
     assertTrue(window(mock).footer.left:GetText():find("High Contrast", 1, true) ~= nil,
         "the footer names the skin worn")
+end)
+
+test("showroom: a skin change while hidden redraws nothing, and the next open draws the new skin",
+function()
+    -- The one listener redraws only a shown window; a hidden one is marked dirty and the pending
+    -- redraw runs as the window opens, before it is drawn (slash-commands-§7 one-way exception).
+    -- red under: R.Show not running the pending redraw (the footer would still name the old skin),
+    -- or the listener redrawing a hidden window (the spy would count the hidden change).
+    local NS, _, mock = painted()
+    NS.Showroom.Show()
+    local redrawn = 0
+    NS.Showroom.OnRedraw(function() redrawn = redrawn + 1 end)
+    NS.Showroom.Hide()
+    NS.Selector.Pick("contrast")
+    assertEqual(redrawn, 0, "a hidden showroom runs no section redraw")
+    NS.Showroom.Show()
+    assertEqual(redrawn, 1, "the open runs the pending redraw once")
+    assertTrue(window(mock).footer.left:GetText():find("High Contrast", 1, true) ~= nil,
+        "the footer names the skin worn")
+    assertToken(mock, mock.__paint(window(mock)).backdropColor, "win.bg", "the shell under contrast")
+    NS.Showroom.Hide()
+    NS.Showroom.Show()
+    assertEqual(redrawn, 1, "a clean reopen redraws nothing")
 end)
 
 test("showroom: a skin card's label keeps to one line under any skin's type size", function()
@@ -896,4 +942,76 @@ test("FB-ST-01: a disabled primary sample looks like the Disabled sample, in eve
         local a, b = mock.__paint(pd).backdropColor, mock.__paint(dis).backdropColor
         assertTrue(near(a[1], b[1]) and near(a[2], b[2]) and near(a[3], b[3]), what .. " matches Disabled")
     end
+end)
+
+test("LKST-16: at opacity 0 the showroom closes and refuses to open, so it is never invisible but mouse-live",
+function()
+    -- The Master Opacity row goes to 0 (OptionsComposeMaster's alpha min). A shown window at alpha 0
+    -- still takes every click over its 960x640 rect, so at alpha <= 0 it closes and Show refuses
+    -- with a line; raising the opacity lets it open again.
+    -- red under: R.ApplyWindowSettings only calling SetAlpha, and R.Show with no opacity check.
+    local NS, _, mock = T.enableSeen()
+    NS.Showroom.Show()
+    local f = window(mock)
+    assertTrue(f:IsShown(), "shown at the default opacity")
+    NS.addon.db.profile.alpha = 0
+    NS.Showroom.ApplyWindowSettings()
+    assertTrue(not f:IsShown(), "opacity 0 closes the open showroom")
+    local before = #mock.prints
+    NS.Showroom.Show()
+    assertTrue(not f:IsShown(), "Show refuses at opacity 0")
+    assertEqual(#mock.prints - before, 1, "and says why in one line")
+    NS.Showroom.Toggle()
+    assertTrue(not f:IsShown(), "so does the toggle")
+    NS.addon.db.profile.alpha = 0.5
+    NS.Showroom.ApplyWindowSettings()
+    assertTrue(not f:IsShown(), "raising the opacity reopens nothing by itself")
+    NS.Showroom.Show()
+    assertTrue(f:IsShown(), "and the next open shows it")
+end)
+
+-- LKST-20: the drag ends with the client's user-placed flag cleared (db.global.windows is the one
+-- store), and the saved offsets are UIParent units, so a Master scale change keeps the screen point.
+--- Gives the built window a recording anchor and scale (the base mock's frames keep neither).
+local function trackGeometry(f)
+    local points, scale = {}, 1
+    rawset(f, "ClearAllPoints", function() points = {} end)
+    rawset(f, "SetPoint", function(_, ...) points[#points + 1] = { ... } end)
+    rawset(f, "GetPoint", function(_, i) return unpack(points[i or 1] or {}) end)
+    rawset(f, "SetScale", function(_, v) scale = v end)
+    rawset(f, "GetScale", function() return scale end)
+end
+
+test("LKST-20: a showroom drag clears the client's user-placed flag", function()
+    -- red under: onDragStop calling StopMovingOrSizing and Save with no SetUserPlaced(false).
+    local NS, _, mock = T.enableSeen()
+    NS.Showroom.Show()
+    local f = window(mock)
+    f.titleBar:GetScript("OnDragStart")()
+    assertTrue(f:IsUserPlaced(), "StartMoving flags the frame")
+    f.titleBar:GetScript("OnDragStop")()
+    assertTrue(not f:IsUserPlaced(), "the drag stop clears it")
+end)
+
+test("LKST-20: a saved place keeps its screen point when the Master scale changes", function()
+    -- red under: saving and restoring the raw frame-scale offsets.
+    local NS, _, mock = T.enableSeen()
+    NS.Showroom.Show()
+    local f = window(mock)
+    trackGeometry(f)
+    NS.addon.db.profile.scale = 0.5
+    NS.Showroom.ApplyWindowSettings()
+    f.titleBar:GetScript("OnDragStart")()
+    f:ClearAllPoints()
+    f:SetPoint("TOPLEFT", mock.UIParent, "TOPLEFT", 200, -100)   -- (100, -50) on the screen at 0.5
+    f.titleBar:GetScript("OnDragStop")()
+    local saved = NS.addon.db.global.windows.LibKa0sSkinTesterShowroom
+    assertEqual(saved.x, 100, "saved in UIParent units")
+    assertEqual(saved.y, -50)
+    NS.addon.db.profile.scale = 2
+    NS.Showroom.ApplyWindowSettings()
+    local p, _, rp, x, y = f:GetPoint(1)
+    assertEqual(p .. rp, "TOPLEFTTOPLEFT")
+    assertEqual(x * f:GetScale(), 100, "the same screen x at the new scale")
+    assertEqual(y * f:GetScale(), -50, "and the same screen y")
 end)

@@ -4,13 +4,19 @@
 
 - The player clicks a card in the showroom's swatch selector, ticks a skin on General -> Skin, applies one in the skin picker,
   or types `/st set skin.skin obsidian`. A card click is `NS.Selector.Pick`: it applies the Ka0s
-  skin first and saves it only when that was a change, the same order the tab uses.
+  skin first and saves it when that was a change or the stored key differs from the pick, so a
+  stored key no skin carries is repaired by clicking the default card; the same order the tab uses.
 - The tab calls `Skin:SetChoice("LibKa0sSkinTester", source, skin)`: the library resolves the skin,
   repaints every frame recorded for this owner, then fires `OnLooksChanged`.
 - The tab writes both halves through `NS.WriteSkinChoice`, which goes through the write seam. Each
   row's `onChange` applies only its own half, so that write is a no-op (core/SkinSetup.lua).
-- `modules/Showroom.lua`'s `OnLooksChanged` handler runs inside the `repaint` bracket and moves the
-  selector's selection to the applied skin, so all three routes keep it right.
+- `modules/Showroom.lua`'s `OnLooksChanged` handler, the showroom's only one, runs inside the
+  `repaint` bracket: it moves the selector's selection to the applied skin, so all three routes keep
+  it right, refreshes the footer, then runs every section's redraw, each registered through
+  `NS.Showroom.OnRedraw` rather than as a listener of its own. It redraws only a shown window on a
+  standing-up addon (slash-commands-§7, the one-way exception: the library offers no unregister);
+  a change that lands while the window is hidden or the addon stood down marks the redraw pending,
+  and `NS.Showroom.Show` runs it before the window is drawn.
 - A stored skin key no registered skin carries applies Ka0s Default (`NS.ApplySkinChoice`): the
   library keeps any non-empty string.
 - A Scope tick (Ignore settings panel, Ignore fonts) runs the same way: the tab calls
@@ -44,6 +50,9 @@
 
 - `/st show`, the launcher's Show window entry and the key binding all call `NS.Showroom.Toggle`.
 - While the addon is stood down, the toggle prints the refusal line and opens nothing.
+- At Master opacity 0 the toggle prints a line saying so and opens nothing, and moving the row to 0
+  closes an open window (`NS.Showroom.ApplyWindowSettings`): an invisible window would still take the
+  mouse over its whole rect (LKST-16).
 - On the first open the window is built (the `build` bracket), painted through the facade, and its
   saved position restored.
 

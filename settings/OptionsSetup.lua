@@ -5,7 +5,7 @@
 -- tooltip helper, the spacer helper, the section heading, the two widget makers, the two-column
 -- flow engine, the page registry, the panel-open with its combat gate, and the refresh fan-out.
 --
--- What stayed the host's, and why, is recorded below the descriptor and in this repo's GitHub issues.
+-- What stayed the host's, and why, is recorded below the descriptor, beside each decision.
 --
 -- TOC slot: after settings/Schema.lua, whose schema runtime the descriptor binds, and before
 -- settings/Panel.lua, which registers its page at file load (options-ui-§1).
@@ -100,9 +100,9 @@ if not lib then
     H.__tabArtHeight       = function() return 0 end
     H.__resetTabArtHeight  = function() end
     -- The five schema COMPOSERS (options-ui-§15, options-ui-§16, options-ui-§17). Four of them have no call site here --
-    -- the schema is bool, number and one enum, so there is no font, border, bar or standalone
-    -- color block to compose -- and they are stubbed for the shape reason the chrome members
-    -- above are. MasterControls is different: settings/Panel.lua calls it at FILE LOAD, which is
+    -- the schema is bool, number and string rows (the skin enums among them), so there is no font,
+    -- border, bar or standalone color block to compose -- and they are stubbed for the shape reason
+    -- the chrome members above are. MasterControls is different: settings/Panel.lua calls it at FILE LOAD, which is
     -- the one load-time call this seam has, so its stub has to ANSWER rather than return nil. Two
     -- values, because the caller takes two: no rows, and an afterGroup hook that draws nothing.
     -- The Master controls tab is what is lost on this path; the profile's own defaults are not,
@@ -215,7 +215,8 @@ if not lib then
 end
 
 -- The instance IS the namespace member (options-ui-§1). settings/Schema.lua ran first and hung its
--- data seams — Get / Set / FindSchema / RestoreDefaults / RefreshAll / ValidateSchema — on
+-- data seams — Get / Set / FindSchema / ApplyDefault / RestoreAllDefaults / RefreshAll /
+-- ValidateSchema — on
 -- Settings.Helpers, so those move ONTO the instance here and the instance is what gets published.
 -- The other direction (copying the library's members into the host's table) would look equivalent
 -- and is not: RenderRows resolves O.RenderField from the instance at call time, so a suite that
@@ -227,7 +228,7 @@ end
 local host = Settings.Helpers
 
 local O = lib:New({
-    parentTitle = "Ka0s Skin Tester",
+    parentTitle = NS.BRAND_NAME,
     -- The main canvas keeps the name settings/Panel.lua gave it, so /framestack still attributes it
     -- to this addon and any saved layout keyed on it survives. It is the one descriptor field the
     -- library validates, and it raises rather than defaulting.
@@ -339,8 +340,8 @@ do
 
     function O.EnsureDefaultsButton(panel)
         if not panel or panel.defaultsBtn or not panel.wantsDefaultsButton then return end
-        if panel.__wgDefaultsScheduled then return end
-        panel.__wgDefaultsScheduled = true
+        if panel.__stDefaultsScheduled then return end
+        panel.__stDefaultsScheduled = true
         C_Timer.After(0, function() baseEnsureDefaultsBtn(panel) end)
     end
 
@@ -370,7 +371,7 @@ end
 -- becomes Settings.Helpers.
 --
 -- UNCONDITIONAL, and the one collision is the point. `RestoreAllDefaults` exists on both sides and
--- the HOST's wins, deliberately (issue #10, LIBKA0S-08): the library's is row-by-row
+-- the HOST's wins, deliberately (WhatGroup#10, LIBKA0S-08): the library's is row-by-row
 -- over every row, while this addon's is a `db:ResetProfile()` — which is what drops a key from a
 -- removed or renamed schema row instead of leaving it in the profile forever — and whose reset is
 -- logged once, as `[Set] reset profile '<name>' to defaults (N rows)` by the OnProfileReset handler,
