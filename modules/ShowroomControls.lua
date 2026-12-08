@@ -91,14 +91,12 @@ local function aceDropdown(g, paint)
 end
 
 -- The library's picker for `kind`, as its own Appearance rows make one: registered on asking, and
--- lazy, so the faces wait for the first open. nil where the library has no picker (its callers then
--- draw AceGUI's plain Dropdown).
+-- lazy, so the faces wait for the first open. Made through the library's public maker
+-- (O.CreateMediaPicker, OptionsMedia minor 5, LibKa0s v1.129.0; LKST-17). nil where the library has
+-- no picker, or no maker (its callers then draw AceGUI's plain Dropdown).
 local function acquirePicker(AceGUI, kind)
     local O = LibStub("LibKa0s-Options-1.0", true)
-    local wtype = O and O.__MediaWidgetType and O.__MediaWidgetType(kind)
-    if not wtype then return nil end
-    if O.__createLazyMedia then return O.__createLazyMedia(AceGUI, wtype) end
-    return AceGUI:Create(wtype)
+    return O and O.CreateMediaPicker and O.CreateMediaPicker(kind, { lazy = true, ace = AceGUI }) or nil
 end
 
 local function mediaPicker(g, paint, kind, wtype, key)

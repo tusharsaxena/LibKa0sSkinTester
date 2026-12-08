@@ -338,11 +338,13 @@ Total.
 - showroom: the slider sample is visible under Ka0s Default
 - showroom: the slider sample's parts start in the worn skin's slider tokens
 
-### test_showroom_dropdowns.lua (8)
+### test_showroom_dropdowns.lua (10)
 
 - controls: the library's dropdown row is drawn, sized, labeled and in its cell
 - controls: AceGUI's Dropdown is in its cell and follows the Scope's panel half, live
 - controls: the media pickers are the library's types, painted and handed back like the Dropdown
+- controls: the media pickers come from the library's public maker, lazy (LKST-17)
+- controls: no showroom module reaches the Options library's internal media members
 - controls: a media picker this client lacks is the plain Dropdown, and says so
 - controls: each media picker reads a real key, and no other media kind has a cell
 - controls: the Blizzard dropdown drops the template's art and wears the skin
@@ -1171,7 +1173,7 @@ Total.
 | test_skin_default.lua | 2 |
 | test_showroom.lua | 53 |
 | test_showroom_coverage.lua | 6 |
-| test_showroom_dropdowns.lua | 8 |
+| test_showroom_dropdowns.lua | 10 |
 | test_showroom_values.lua | 16 |
 | test_showroom_textures.lua | 8 |
 | test_showroom_owner.lua | 11 |
@@ -1211,4 +1213,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **989** |
+| **Total** | **991** |
