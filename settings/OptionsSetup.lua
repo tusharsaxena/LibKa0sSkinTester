@@ -227,7 +227,7 @@ end
 local host = Settings.Helpers
 
 local O = lib:New({
-    parentTitle = "Ka0s Skin Tester",
+    parentTitle = NS.BRAND_NAME,
     -- The main canvas keeps the name settings/Panel.lua gave it, so /framestack still attributes it
     -- to this addon and any saved layout keyed on it survives. It is the one descriptor field the
     -- library validates, and it raises rather than defaulting.
@@ -339,8 +339,8 @@ do
 
     function O.EnsureDefaultsButton(panel)
         if not panel or panel.defaultsBtn or not panel.wantsDefaultsButton then return end
-        if panel.__wgDefaultsScheduled then return end
-        panel.__wgDefaultsScheduled = true
+        if panel.__stDefaultsScheduled then return end
+        panel.__stDefaultsScheduled = true
         C_Timer.After(0, function() baseEnsureDefaultsBtn(panel) end)
     end
 

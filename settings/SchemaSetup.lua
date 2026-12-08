@@ -36,7 +36,7 @@ local LibKa0sSkinTester = NS.addon
 LibKa0sSkinTester.Settings = LibKa0sSkinTester.Settings or {}
 local Settings = LibKa0sSkinTester.Settings
 
-local BRAND = "Ka0s Skin Tester"
+local BRAND = NS.BRAND_NAME
 
 local HostSchemaStub = {}
 
