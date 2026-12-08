@@ -3,6 +3,12 @@
 Settings -> AddOns -> Ka0s Skin Tester, built by `LibKa0s-Options-1.0`. The category registers at
 login; each page's body builds on its first show.
 
+| Page | Covers |
+|---|---|
+| Ka0s Skin Tester (landing) | The logo, the TOC notes and the slash command list, drawn by the library's `BuildLandingPage` |
+| General | One tab strip: Master controls, Skin (the library's `Appearance` tab) and Keybindings |
+| Profiles | AceDBOptions' profile controls (`settings/Profiles.lua`), skinned through `NS.SkinPaintAceTree` |
+
 ## The tree
 
 - **Ka0s Skin Tester** (landing): the logo, the TOC notes and the slash command list, all drawn by
