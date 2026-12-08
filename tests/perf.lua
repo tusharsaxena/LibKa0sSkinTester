@@ -260,9 +260,15 @@ NS.Showroom.Hide()
 -- eight section redraws moved from listeners of their own into R.OnRedraw, run by the one bracketed
 -- listener in modules/Showroom.lua. The same work in the same order, so the pin stands unchanged.
 --
+-- Re-pinned 2026-12-08 (LKST-4) at 1624 calls and 264805.3 bytes, stable over three runs: -10144 bytes,
+-- the Faces and widths section now reads its width rows from a cache stamped with the LibSharedMedia
+-- font set (NS.Fonts.Rows) instead of re-measuring nine skins x three roles on every skin change. The
+-- call count is unmoved because the harness has no LibSharedMedia, so F.Width returned before touching
+-- the probe; the bytes were the rows' tables, rebuilt per change. Pinned as before.
+--
 -- Raise a ceiling only by re-measuring and saying why; a rise IS the finding. A LibKa0s re-vendor or a
 -- new sample moves the repaint's figures, so that is the moment to re-measure and re-pin them.
-local REPAINT_MAX_BYTES, REPAINT_MAX_API = 274970, 1624
+local REPAINT_MAX_BYTES, REPAINT_MAX_API = 264830, 1624
 assert_(repaint.apiPerIter <= REPAINT_MAX_API,
     ("skinRepaint made %.1f API calls, over its pinned %d"):format(repaint.apiPerIter, REPAINT_MAX_API))
 local CEILINGS = {

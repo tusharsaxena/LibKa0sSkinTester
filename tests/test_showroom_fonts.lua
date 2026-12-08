@@ -125,6 +125,54 @@ test("fonts: Measure gives every skin a width per role and Ka0s Default a ratio 
     end
 end)
 
+--- Count F.Width calls: Measure reaches it through the NS.Fonts table, so a wrapper sees every one.
+local function countWidths(NS)
+    local calls, real = { n = 0 }, NS.Fonts.Width
+    NS.Fonts.Width = function(...)
+        calls.n = calls.n + 1
+        return real(...)
+    end
+    return calls
+end
+
+--- A stand-in LibSharedMedia that also answers List("font"), as the real one does.
+local function listingLSM(mock, fonts)
+    local LSM = fakeLSM(mock)
+    LSM.List = function(_, kind) return kind == "font" and fonts or {} end
+    return LSM
+end
+
+test("fonts: the widths are measured once per font set, not on every skin change (LKST-4)", function()
+    -- red under: redraw() calling NS.Fonts.Measure() on every skin change, which re-measures nine
+    -- skins x three roles although the result does not depend on the worn skin.
+    local NS, mock = opened()
+    local fonts = { "Ka0s Prototype", "Ka0s Expressway" }
+    listingLSM(mock, fonts)
+    armProbe(NS, mock)
+    local calls = countWidths(NS)
+    NS.Selector.Pick("azeroth")
+    local first = calls.n
+    assertTrue(first > 0, "the first skin change after LibSharedMedia arrived measures")
+    NS.Selector.Pick("obsidian")
+    assertEqual(calls.n, first, "the second skin change reuses the widths: no F.Width call")
+    fonts[#fonts + 1] = "Some New Face"
+    NS.Selector.Pick("azeroth")
+    assertEqual(calls.n, 2 * first, "a font registration forces exactly one re-measure")
+    NS.Selector.Pick("ka0s")
+    assertEqual(calls.n, 2 * first, "and then the cache holds again")
+end)
+
+test("fonts: /st widths always measures afresh, whatever the cache holds (LKST-4)", function()
+    -- red under: PrintWidths reading the section's cached rows without invalidating them first.
+    local NS, mock = opened()
+    listingLSM(mock, { "Ka0s Prototype" })
+    armProbe(NS, mock)
+    NS.Selector.Pick("azeroth")
+    local calls = countWidths(NS)
+    NS.addon:OnSlashCommand("widths")
+    assertEqual(calls.n, #NS.Fonts.order * #NS.Fonts.ROLES, "every skin and role measured for the report")
+end)
+
 test("fonts: /st widths writes its report to the debug console, with one chat pointer", function()
     -- red under: the verb printing its lines to chat (LibKa0s#79, the owner's report-routing ruling
     -- of 2026-11-08: a report goes to the console, ungated, and chat gets exactly one pointer).
