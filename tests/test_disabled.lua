@@ -254,6 +254,31 @@ function()
     NS.Lifecycle:Release(NS.HOLD_PERF)
 end)
 
+test("disabled 8: under the perf hold alone the launcher still reads Enabled, as the panel does",
+function()
+    -- launcher-§1/§2: the menu tick and the tooltip status read the DISABLED hold, the same state
+    -- the panel's Master-controls row and the dispatcher read, never the either-hold latch. A
+    -- capture is not the player turning the addon off.
+    -- red under: core/LauncherSetup.lua's isEnabled reading `not NS.IsStoodDown()` again.
+    local NS, mock = up()
+    NS.Lifecycle:Hold(NS.HOLD_PERF)
+    assertTrue(NS.IsStoodDown(), "the perf hold stands the addon down")
+    assertFalse(NS.IsDisabled(), "but it is not the disabled state")
+    local object = mock.ldbObjects[NAME]
+    object.OnClick(mock.UIParent, "RightButton")
+    assertTrue(mock.menu.last:Checked("Enabled"), "the menu's Enabled entry stays ticked")
+    local tt = { lines = {} }
+    function tt:AddLine(text) self.lines[#self.lines + 1] = text end
+    object.OnTooltipShow(tt)
+    local status
+    for _, l in ipairs(tt.lines) do
+        local p = l:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+        if p:find("^Enabled:") then status = p end
+    end
+    assertEqual(status, "Enabled: Yes", "the tooltip reports Enabled: Yes, as the panel does")
+    NS.Lifecycle:Release(NS.HOLD_PERF)
+end)
+
 test("disabled 8: with LibKa0s absent the button still exists and a press refuses on the stub's line",
 function()
     local NS, _, mock = T.newAddon{ skip = T.loadAddon.libFiles }

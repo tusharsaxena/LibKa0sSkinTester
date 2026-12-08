@@ -774,7 +774,7 @@ Total.
 
 - every evidence id the register cites is assigned by its bundle in docs/audits/ or docs/reviews/
 
-### test_disabled.lua (18)
+### test_disabled.lua (19)
 
 - disabled 1: enabled, the addon holds NO registration, and that is pinned
 - disabled 3: the registration set stays empty, by count and by name
@@ -786,6 +786,7 @@ Total.
 - disabled 7: the feature verb answers exactly one refusal line by hold, and writes nothing
 - disabled 8: left-click opens the panel; right-click's menu grays Show window
 - disabled 8: the Show window key press refuses by hold: the disabled line, then the perf line
+- disabled 8: under the perf hold alone the launcher still reads Enabled, as the panel does
 - disabled 8: with LibKa0s absent the button still exists and a press refuses on the stub's line
 - disabled 9: re-enabling restores the (empty) registration set and reopens nothing
 - disabled 9: a setting changed WHILE DISABLED is what the rebuild reflects
@@ -1174,7 +1175,7 @@ Total.
 | test_lintconfig.lua | 6 |
 | test_doc_structure.lua | 9 |
 | test_register.lua | 1 |
-| test_disabled.lua | 18 |
+| test_disabled.lua | 19 |
 | test_vendor_sync.lua | 3 |
 | test_eol.lua | 2 |
 | test_prose.lua | 15 |
@@ -1186,4 +1187,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **968** |
+| **Total** | **969** |

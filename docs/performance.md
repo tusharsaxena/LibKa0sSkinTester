@@ -4,7 +4,10 @@
 
 `core/PerfSetup.lua` builds `NS.Perf` from LibKa0s-Perf-1.0. The `perf` verb is registered by the
 addon (`settings/Slash.lua`), the capture ring is `LibKa0sSkinTesterPerfDB`, and the harness takes its
-`perf` hold on the addon's one latch, so a suspended addon is exactly a stood-down one.
+`perf` hold on the addon's one latch, so a suspended addon is exactly a stood-down one. It is not a
+disabled one: the launcher's Enabled tick and status line, the panel's Master controls row and the
+dispatcher's gate read only the `disabled` hold (`NS.IsDisabled`, `core/LifecycleSetup.lua`), so a
+capture still reads *Enabled* everywhere and the feature verbs refuse with the capture line.
 
 ## Buckets
 

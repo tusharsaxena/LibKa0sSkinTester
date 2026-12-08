@@ -18,6 +18,14 @@ function NS.IsStoodDown()
     return NS.Lifecycle ~= nil and NS.Lifecycle:IsDown() == true
 end
 
+--- True while the `disabled` hold is held: the player's own Enabled switch, whatever else holds the
+--- latch. The launcher's Enabled tick and tooltip and the dispatcher's gate read this, never
+--- NS.IsStoodDown, so a perf capture does not read as the addon switched off (launcher-§1/§2,
+--- slash-commands-§7 Which refusal, by hold).
+function NS.IsDisabled()
+    return NS.Lifecycle ~= nil and NS.Lifecycle:IsHeld(NS.HOLD_DISABLED) == true
+end
+
 --- The one refusal helper: the line a stood-down feature prints, or nil while standing up. The
 --- `disabled` hold answers the dispatcher's own disabled line; the `perf` hold alone answers the
 --- capture line, never the disabled one (slash-commands-§7, Which refusal, by hold).

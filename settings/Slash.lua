@@ -132,9 +132,7 @@ else
         -- The DISABLED hold only (slash-commands-§7, Which refusal, by hold): under the perf hold
         -- alone the dispatcher lets the feature verb through, and the verb's own refusal answers
         -- with the capture line rather than the disabled one.
-        isEnabled    = function()
-            return not (NS.Lifecycle and NS.Lifecycle:IsHeld(NS.HOLD_DISABLED))
-        end,
+        isEnabled    = function() return not NS.IsDisabled() end,
         brandName    = NS.BRAND_NAME,
         liveVerbs    = liveVerbs,
         profiles     = function() return Tester.db end,
