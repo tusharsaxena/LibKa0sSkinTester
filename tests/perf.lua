@@ -266,11 +266,22 @@ NS.Showroom.Hide()
 -- call count is unmoved because the harness has no LibSharedMedia, so F.Width returned before touching
 -- the probe; the bytes were the rows' tables, rebuilt per change. Pinned as before.
 --
+-- KEYED BY KIT PROFILE since 2026-12-08 (LKST-9). The suite runs under both profiles (clients-§6), and
+-- this runner went red under KA0S_KIT_CLIENT=forever against a Retail-only pin: the Forever profile
+-- measures 1649.5 calls and 264805.6 bytes, stable over three runs at LKST-4 (LibKa0s v1.124.1). The
+-- bytes match Retail's; the extra 25.5 calls per switch are the vendored library's repaint under the
+-- Forever client globals, by method +9 Hide, +4.5 Show, +4 SetPoint, +3 SetColorTexture,
+-- +2 ClearAllPoints, +1 SetWidth, +1 SetHeight (a per-method tally in a scratch copy); no showroom
+-- module branches on the client. The Forever API ceiling is that count rounded up; its byte ceiling is
+-- Retail's. The LibKa0s re-vendor (LKST-21) moves both profiles' figures: re-measure both then.
+--
 -- Raise a ceiling only by re-measuring and saying why; a rise IS the finding. A LibKa0s re-vendor or a
 -- new sample moves the repaint's figures, so that is the moment to re-measure and re-pin them.
-local REPAINT_MAX_BYTES, REPAINT_MAX_API = 264830, 1624
+local FOREVER = os.getenv("KA0S_KIT_CLIENT") == "forever"
+local REPAINT_MAX_BYTES, REPAINT_MAX_API = 264830, FOREVER and 1650 or 1624
 assert_(repaint.apiPerIter <= REPAINT_MAX_API,
-    ("skinRepaint made %.1f API calls, over its pinned %d"):format(repaint.apiPerIter, REPAINT_MAX_API))
+    ("skinRepaint made %.1f API calls, over its pinned %d (%s profile)"):format(repaint.apiPerIter,
+        REPAINT_MAX_API, FOREVER and "forever" or "retail"))
 local CEILINGS = {
     showroomToggle = math.floor(mockFlipBytes + 0.5) + 24,
     skinRepaint    = REPAINT_MAX_BYTES,
