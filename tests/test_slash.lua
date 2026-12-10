@@ -63,7 +63,7 @@ test("slash: version prints the tagged version", function()
     local out = run(NS, mock, "version")
     assertEqual(#out, 1)
     assertTrue(out[1]:find(NS.PREFIX, 1, true) == 1, "tagged")
-    assertTrue(out[1]:find("v0.1.0", 1, true) ~= nil, "the TOC's version")
+    assertTrue(out[1]:find("v2.0.0", 1, true) ~= nil, "the TOC's version")
 end)
 
 test("slash: a bare /st opens the settings panel, and so does config", function()
