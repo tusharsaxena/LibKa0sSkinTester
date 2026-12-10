@@ -562,7 +562,13 @@ local function build()
         OpenToCategory                  = function(id) mock.openedTo[#mock.openedTo + 1] = id end,
     }
     mock.StaticPopupDialogs = {}
-    mock.StaticPopup_Show   = function(name) mock.popups[#mock.popups + 1] = name end
+    -- The 4th argument is the popup's `data`, which StaticPopup hands back to OnAccept as its 2nd:
+    -- recorded beside the name so a suite can accept the dialog as the client would.
+    mock.popupData          = {}
+    mock.StaticPopup_Show   = function(name, _t1, _t2, data)
+        mock.popups[#mock.popups + 1] = name
+        mock.popupData[#mock.popups] = data
+    end
     mock.C_AddOns = {
         GetAddOnMetadata = function(_addon, field) return mock.metadata[field] end,
     }

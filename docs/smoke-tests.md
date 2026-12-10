@@ -14,7 +14,7 @@ its theme, and a retired number is never reused.
 | PANEL-1..22 | Settings panel | Landing page, General's tabs, Skin, Keybindings, the Scope, Font and texture, the settings chrome's face and tooltips, the Font outline, the media pickers, a dropdown list closing on an outside press, no Sim mode box, the Scope kept through another addon's copy, the settings panel in the game's look by default, the tester skinning its own panel on a fresh profile |
 | PROFILE-1..3 | Profiles | The Profiles page and the `profile` verb |
 | STATE-1..2 | Enable and disable | The stand-down and its refusal |
-| COMBAT-1..2 | Combat | The showroom and the panel in combat |
+| COMBAT-1..3 | Combat | The showroom, the panel and the reset confirmation in combat |
 | DIAG-1..6 | Diagnostics | The debug console, its copy window and the report, the library windows' headers, the copy window as a companion |
 | DEGRADED-1 | Degraded install | The library-absent load |
 | SHOW-1..69 | Showroom | The window, the swatch selector, the sections, position and scale, the textures, Ka0s Default's face and bar, the addon surfaces, the library widgets, the tooltip colors and art tints, the HUD faces, the faces and widths, FontFlags and HudFontSize, the icon samples, a stored pick of the deleted Friz, Ka0s Default's header, the icon outline colors, the window edge beside the HUD's, round 5's darker header, the header on its band, every window like Loot History's, the menu cascade, the hot state, the title marks, the sample tooltip's placement, the GetFont line's color and flags, the cascade's submenu arrows, the face and HUD lines' colors, the drag handle's right-click, the disabled primary button, High Contrast's HUD shadow, a selected menu row's color, the sample tooltip through PlaceOr, the toast feed row, the badged header marks, opacity 0 closing the window, the dropped place across a reload and a scale change |
@@ -256,6 +256,12 @@ is no absence check.
   (the panel is locked in combat; use `/st set skin.skin obsidian`). → It opens and repaints; no
   `ADDON_ACTION_BLOCKED`. Result: pass (owner-marked 2026-10-30)
 - **COMBAT-2. Panel refuses.** In combat, `/st config`. → The gray refusal notice; no panel. Result: pass (owner-marked 2026-10-30)
+- **COMBAT-3. Reset confirmation refuses in combat (options-ui-§2, LibKa0s v1.130.0).** Out of combat, set
+  Master scale to 1.5, then press General -> Master controls -> *Reset all settings*; leave the Yes/No
+  popup up, enter combat and press Yes. → Nothing resets (scale stays 1.5), at most one gray "settings are
+  locked during combat" line, and no "all settings reset to defaults" line. Out of combat press it again
+  and Yes. → The profile resets. Then, in combat, `/st resetall` and Yes. → It resets (the slash verb keeps
+  its own rule). Fail: a reset in the first case, or a host-worded combat line. Result: not yet run
 
 ## Diagnostics
 
@@ -736,7 +742,7 @@ Forever's SavedVariables are `_forever_/WTF/Account/<ACCOUNT>/SavedVariables/Lib
 On 2026-10-30 the owner reported that every check of the v0.1.0 scaffold, the showroom and settings
 work (ST-03, ST-05 to ST-07, SF-40, SF-43, SF-46, R5-05), the skin overrides and picker (2026-10-28),
 the skinning rollout (2026-10-29) and the skin library follow-ups (2026-10-30) passed: INSTALL-1..3,
-SLASH-1..4, PANEL-1..11, PROFILE-1..2, STATE-1..2, COMBAT-1..2, DIAG-1..2, DEGRADED-1, SHOW-1..25,
+SLASH-1..4, PANEL-1..11, PROFILE-1..2, STATE-1..2, COMBAT-1..3, DIAG-1..2, DEGRADED-1, SHOW-1..25,
 PICKER-1..16 and LOC-1, each recorded on its `Result:` line as pass (owner-marked 2026-10-30). Nothing
 was owed then.
 

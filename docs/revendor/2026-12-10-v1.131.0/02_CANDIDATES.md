@@ -21,7 +21,7 @@ v1.130.1 and v1.131.0 at the tag (`CHANGELOG.md:13-157`), and the moved majors' 
 | # | Candidate | Evidence | Would touch | Blast radius | Recommendation |
 |---|---|---|---|---|---|
 | B1 | `needs` on composed groups (OptionsCompose 22) | `CHANGELOG.md:86-90` | none | additive | Decline: the addon composes no `ColorPair`/`PositionBlock`/`FontGroup`/`BorderGroup`/`BarGroup`, and `MasterControls` takes no `needs` |
-| B2 | `O.RefuseInCombat` (Options 41) | `CHANGELOG.md:105-109` | `settings/Schema.lua:542-560` (the reset-all popup) | additive | Decline: not named as adopter; "nothing unless it adopts". Sweep result recorded in `03_DECISIONS.md` |
+| B2 | `O.RefuseInCombat` (Options 41) | `CHANGELOG.md:105-109` | `settings/Schema.lua:542-560` (the reset-all popup) | additive | Decline in the first pass (not named as adopter); adopted in review as an options-ui-§2 MUST, see `03_DECISIONS.md` |
 | B3 | `O.PageHeader{ layout }` (OptionsHeader 2) | `CHANGELOG.md:98-103` | none | additive | Decline: no page band; `H.PageHeader` is only the library-absent stub (`settings/OptionsSetup.lua:76`) |
 | B4 | `O.Section(ctx, label, { parent })` (OptionsWidgets 48) | `CHANGELOG.md:111-115` | none | additive | Decline: no bespoke editor draws its own section heading |
 | B5 | `Kit.expose` carries the secret simulator (kit 73) | `CHANGELOG.md:136-140` | `tests/run.lua:123-125` | replaces two runner lines | Decline: a MAY ("runners that thread ... may drop the line"); the lines stay correct and expose leaves a consumer-supplied key alone |

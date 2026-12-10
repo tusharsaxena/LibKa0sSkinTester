@@ -539,6 +539,25 @@ end
 -- guard below. Assigning the global is precisely the write the paragraph
 -- above exists to avoid, and it guards nothing: every retail client has
 -- the table built long before an addon file runs. Only the key is set.
+--
+-- IN COMBAT (options-ui-§2, "A host confirmation is refused in combat too"; anti-pattern #132, owed
+-- from the re-vendor of LibKa0s v1.130.0): the dialog sits at DIALOG above the settings page's
+-- combat cover, so a confirmation raised from the page can be accepted mid-pull, past the library's
+-- write seam. The page's press (settings/Panel.lua confirmResetAll) passes RESET_FROM_PAGE as the
+-- popup's data, and OnAccept asks the options instance's O.RefuseInCombat again before writing:
+-- a refusal returns having written nothing, with the library's gray notice and `Cfg` line and no
+-- sentence of the host's. `/st resetall` shares the dialog and passes no data: a slash verb is not
+-- the options surface and keeps the addon's own combat rule, which for this reset is none.
+-- Settings.Helpers is read at call time: it is the options instance by then (settings/OptionsSetup.lua
+-- moves it), where this file's `Helpers` upvalue is still the pre-move table.
+Settings.RESET_FROM_PAGE = "settings"
+
+local function refusedInCombat()
+    local refuse = Settings.Helpers and Settings.Helpers.RefuseInCombat
+    return refuse ~= nil and refuse("defaults", "profile") == true
+end
+Settings.ResetRefusedInCombat = refusedInCombat
+
 function Settings.EnsureResetPopup()
     if Settings._resetPopupRegistered then return end
     Settings._resetPopupRegistered = true
@@ -552,7 +571,8 @@ function Settings.EnsureResetPopup()
         timeout      = 0,
         whileDead    = true,
         hideOnEscape = true,
-        OnAccept     = function()
+        OnAccept     = function(_, data)
+            if data == Settings.RESET_FROM_PAGE and refusedInCombat() then return end
             Helpers.RestoreAllDefaults()
             pout(L["all settings reset to defaults"])
         end,
