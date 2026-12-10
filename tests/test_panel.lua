@@ -574,6 +574,65 @@ test("panel: Defaults raises the confirmation, and confirming restores the profi
     assertEqual(NS.addon.Settings.Helpers.Get("scale"), 1, "confirmed: back to the default")
 end)
 
+-- options-ui-§2, "A host confirmation is refused in combat too" (anti-pattern #132, owed from the
+-- re-vendor of LibKa0s v1.130.0): the popup sits at DIALOG above the page's cover, so the press and
+-- the accept each ask the instance's O.RefuseInCombat, and a refusal writes nothing and prints no
+-- host sentence of its own -- only the library's gray notice.
+-- red under: a confirmResetAll or OnAccept with no O.RefuseInCombat call.
+local function hostCombatLines(mock)
+    local notice = mock.LibStub("LibKa0s-Options-1.0").STRINGS.COMBAT_LOCKED_NOTICE
+    local out = {}
+    for _, line in ipairs(mock.prints) do
+        if not line:find(notice, 1, true) and (line:find("combat", 1, true) or line:find("reset", 1, true)) then
+            out[#out + 1] = line
+        end
+    end
+    return out
+end
+
+test("panel: in combat, Defaults and Reset all settings raise no confirmation", function()
+    local NS, _, mock = openGeneral()
+    selectTab(mock, "Master controls")
+    local before = #mock.popups
+    mock.combat = true
+    widget(mock, "Button", "Defaults"):Fire("OnClick")
+    widget(mock, "Button", "Reset all settings"):Fire("OnClick")
+    assertEqual(#mock.popups, before, "no popup is shown in combat")
+    assertEqual(#hostCombatLines(mock), 0, "no host combat sentence: " .. table.concat(hostCombatLines(mock), " | "))
+    mock.combat = false
+    assertEqual(NS.addon.Settings.Helpers.Get("enabled"), true)
+end)
+
+test("panel: a confirmation accepted after combat starts writes nothing", function()
+    local NS, env, mock = openGeneral()
+    NS.addon.Settings.Helpers.Set("scale", 1.5)
+    widget(mock, "Button", "Defaults"):Fire("OnClick")
+    assertEqual(mock.popups[#mock.popups], "LIBKA0SSKINTESTER_RESET_ALL")
+    local data = mock.popupData[#mock.popups]
+    mock.prints = {}
+    mock.combat = true
+    env.StaticPopupDialogs["LIBKA0SSKINTESTER_RESET_ALL"].OnAccept(nil, data)
+    assertEqual(NS.addon.Settings.Helpers.Get("scale"), 1.5, "refused: nothing is reset")
+    assertEqual(#hostCombatLines(mock), 0, "no host combat sentence, no reset acknowledgment")
+    mock.combat = false
+    env.StaticPopupDialogs["LIBKA0SSKINTESTER_RESET_ALL"].OnAccept(nil, data)
+    assertEqual(NS.addon.Settings.Helpers.Get("scale"), 1, "out of combat the same accept resets")
+end)
+
+-- A slash verb is not the options surface and keeps the addon's own combat rule (options-ui-§2):
+-- `/st resetall` had none before this refusal arrived and still has none.
+-- red under: an OnAccept that refuses whatever opened it.
+test("panel: /st resetall's confirmation keeps the slash verb's own rule in combat", function()
+    local NS, env, mock = T.enableAddon()
+    NS.addon.Settings.Helpers.Set("scale", 1.5)
+    NS.addon:OnSlashCommand("resetall")
+    local data = mock.popupData[#mock.popups]
+    mock.combat = true
+    env.StaticPopupDialogs["LIBKA0SSKINTESTER_RESET_ALL"].OnAccept(nil, data)
+    mock.combat = false
+    assertEqual(NS.addon.Settings.Helpers.Get("scale"), 1, "the slash confirmation resets")
+end)
+
 test("panel: Reset position forgets the saved point and centers the showroom", function()
     -- red under: re-anchoring without NS.Windows.Forget; the next open restores the old point.
     local NS = T.enableAddon()

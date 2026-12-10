@@ -27,7 +27,7 @@ base mock. The kit's own suites (`test_eol`, `test_prose`, `test_layout_cap`,
 `test_diagnostics_contract`, `test_lizard_sighted`, `test_skin_values`, `test_skin_switch`,
 `test_client_globals`, `test_toc_paths`) are declared by their directory.
 
-The vendored kit is revision 72 (`Kit.VERSION` in `tests/_kit/framework.lua`), from LibKa0s v1.129.0.
+The vendored kit is revision 74 (`Kit.VERSION` in `tests/_kit/framework.lua`), from LibKa0s v1.131.0.
 Revision 68 added `test_toc_paths` (toc-file-§5): every `core/`, `modules/` and `settings/` path a TOC
 comment names must exist on disk. `test_client_globals` checks the tracked source against both
 clients' API sets, so a call of a global one client lacks fails.

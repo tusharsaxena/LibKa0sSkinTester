@@ -37,9 +37,15 @@ end
 -- (the showroom is a window, not a positionable display, and its samples ARE the preview), and no
 -- General visibility (a window the player opens and closes). Scale and opacity are the showroom's.
 
+-- Both page controls (the Master controls button and the header Defaults) open the confirmation
+-- here, and it is refused in combat on the press, before StaticPopup_Show, through O.RefuseInCombat
+-- (options-ui-§2). The library already refuses the Defaults press at the control; the host's own
+-- check is the one the standard names, and the notice stays once per combat. The popup's data
+-- tells its OnAccept the page opened it, so the accept asks again (settings/Schema.lua).
 local function confirmResetAll()
+    if Settings.ResetRefusedInCombat() then return end
     Settings.EnsureResetPopup()
-    StaticPopup_Show("LIBKA0SSKINTESTER_RESET_ALL")
+    StaticPopup_Show("LIBKA0SSKINTESTER_RESET_ALL", nil, nil, Settings.RESET_FROM_PAGE)
 end
 
 local MASTER_ROWS, MASTER_TAIL = Helpers.MasterControls{

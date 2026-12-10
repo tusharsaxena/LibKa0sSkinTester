@@ -166,6 +166,10 @@ if not lib then
     -- OptionsCompose minor 11's ResetAllTooltip (the v1.77.0 tag moved, LK-95): the General page
     -- header's Reset all tooltip. No page renders here, so it answers an empty string, as above.
     H.ResetAllTooltip      = function() return "" end
+    -- The combat refusal published for a host confirmation (Options minor 41, LibKa0s v1.130.0).
+    -- No library, no settings page and no combat cover, so no page confirmation to refuse: it
+    -- answers false, "not refused", and the caller goes on (the slash reset keeps working).
+    H.RefuseInCombat       = function() return false end
     -- The Skin tab, keyed Appearance (LibKa0s v1.78.0, OptionsAppearance minor 1, labeled "Skin" from
     -- minor 3; skinning-§3, hard rule 24b):
     -- every Options stub owes both members. No page renders on this path, so the entry draws
