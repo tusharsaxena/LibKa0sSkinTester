@@ -168,6 +168,10 @@ test("parity: the Options helpers stub carries the whole live surface", function
         -- v1.129.0). This addon carries no hand-rolled NOTICE_RETRY and no SkinNoticeArm call site,
         -- so the stub carries it no more than the icon chooser's five.
         "SkinNoticeArm",
+        -- The combat refusal published for a host's own confirmation (Options 41, LibKa0s
+        -- v1.130.0). This addon has no RefuseInCombat call site, so the stub carries it no more
+        -- than SkinNoticeArm (docs/revendor/2026-12-10-v1.131.0/03_DECISIONS.md, B2).
+        "RefuseInCombat",
     })
 end)
 
