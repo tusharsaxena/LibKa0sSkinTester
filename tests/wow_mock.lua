@@ -96,7 +96,7 @@ local function build()
     mock.categories    = {}   -- Settings.Register*Category calls, in order
     mock.openedTo      = {}   -- Settings.OpenToCategory(id) calls, in order
     mock.metadata      = {    -- C_AddOns.GetAddOnMetadata fields
-        Version = "0.1.0",
+        Version = "2.0.0",
         Notes   = "A showroom of everything a Ka0s skin can paint: pick a skin, see every element in it",
     }
     mock.aceWidgets    = {}   -- every AceGUI:Create'd widget, creation order

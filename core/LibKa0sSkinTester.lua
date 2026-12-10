@@ -8,7 +8,7 @@ local addonName, NS = ...
 local Tester = LibStub("AceAddon-3.0"):NewAddon(NS, addonName,
     "AceConsole-3.0", "AceEvent-3.0", "AceTimer-3.0")
 NS.addon = Tester
-Tester.VERSION = "0.1.0"
+Tester.VERSION = "2.0.0"
 
 -- AceConsole's embed stamped its own :Print over NS.Print; reclaim the name for the one tagged
 -- printer (core/CoreSetup.lua), the same function object NS.Util.print holds (architecture-§2).

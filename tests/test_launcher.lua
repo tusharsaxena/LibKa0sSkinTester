@@ -450,7 +450,7 @@ test("launcher: the tooltip reads title and status, then the two click hints", f
     -- (a bare title), or an onTooltipShow drawing a title or hint of its own.
     local _, _, object = launched()
     assertLines(plain(hover(object)), {
-        "Ka0s Skin Tester  v0.1.0",
+        "Ka0s Skin Tester  v2.0.0",
         "Enabled: Yes",
         "Left-click: Open settings",
         "Right-click: Options menu",
@@ -468,7 +468,7 @@ function()
     NS.addon.Settings.Helpers.Set("enabled", false)
     local lines = hover(object)
     assertLines(plain(lines), {
-        "Ka0s Skin Tester  v0.1.0",
+        "Ka0s Skin Tester  v2.0.0",
         "Enabled: No",
         "Left-click: Open settings",
         "Right-click: Options menu",
