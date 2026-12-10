@@ -1,35 +1,33 @@
-# Skin Tester
+# Skin Tester (Retail and Forever)
 
 ![WoW](https://img.shields.io/badge/WoW-Midnight_12.1.5_and_Forever_1.60.1-purple)
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
 ![Tests](https://img.shields.io/badge/Tests-991%2F991_passing-green)
 
-Supports Retail and WoW Forever. Skin Tester is a fitting room for the Ka0s skins. Pick a skin and one window shows you what that skin does to buttons, tabs, lists, scrollbars, tooltips and everything else it can paint, so you don't have to open five other addons to see how a scrollbar came out.
+Skin Tester is a fitting room for the Ka0s skins. Pick a skin and one window shows you what that skin does to buttons, tabs, lists, scrollbars, tooltips and everything else it can paint, so you don't have to open five other addons to see how a scrollbar came out.
 
 It's a tool for people working on the skins, which is why it isn't on CurseForge. Otherwise it installs and updates like any other Ka0s addon.
 
-## Screenshots
-
-None yet.
+Supports Retail and WoW Forever.
 
 ## Usage
 
 Type `/st show` to open the showroom, and `/st` on its own to open the settings; `/skintester` works the same way. The minimap button does both: a left-click opens the settings, and a right-click opens a small menu where Show window opens the showroom and Open skin selector brings back the skin picker. You can also bind a key to the showroom from the game's Keybindings menu (the Ka0s Skin Tester header) or from the General page's Keybindings tab. If another addon already answers to `/st`, the tester tells you once when you log in and leaves `/st` to that addon.
 
-Across the top of the showroom is a row of nine cards, one per Ka0s skin, each with four color swatches. Click one and the window repaints in it. The General page's Skin tab picks the same thing, and either way the choice is saved with your profile, so a second profile can wear a different skin. Below the cards the window scrolls through everything a skin can paint: window chrome, controls, lists, text, panels and overlays, the extras an addon can ask a skin for, the library's own widgets, the skin's colors, the bar textures, and every skin's body, title and HUD fonts with how wide its text measures against Ka0s Default (`/st widths` writes the same numbers to the debug window). Every sample has a small label under it naming the part it shows. The full list is in [docs/scope.md](docs/scope.md).
+Across the top of the showroom is a row of nine cards, one per Ka0s skin, each with four color swatches. Click one and the window repaints in it. The General page's Skin tab picks the same thing, and either way the choice is saved with your profile, so a second profile can wear a different skin. Below the cards the window scrolls through everything a skin can paint: window chrome, controls, lists, text, panels and overlays, the extras an addon can ask a skin for, the widgets every Ka0s addon shares, the skin's colors, the bar textures, and every skin's body, title and HUD fonts with how wide its text measures against Ka0s Default (`/st widths` writes the same numbers to the debug window). Every sample has a small label under it naming the part it shows. The full list is in [docs/scope.md](docs/scope.md).
 
 The first time a profile runs, a small "Choose a skin" window opens high on the screen, and `/st skin` opens the same skin picker whenever you want it. Picking a skin in its list previews it on the tester, and so do the Font, Texture, Font outline and Ignore boxes under the list. Here the preview is the showroom itself: the picker opens it if it was closed, the eye closes it or opens it again, and whichever way you close the picker the showroom goes back to how it was. Press Apply to keep your choice, or the gear to keep it and go to the Skin tab; the close button and Escape put back what you had. With another Ka0s addon loaded, "Apply to all Ka0s addons" gives every one of them the same skin, font, texture, font outline and Ignore boxes. When several Ka0s addons start on new profiles at once, their pickers come one at a time, and that button answers all of them. Once closed, the picker stays away on that profile until you make a new one or reset it. [docs/settings-panel.md](docs/settings-panel.md) has the details.
 
 The Skin tab's Font and Texture menus put a font or a bar texture of your choice over the skin's own, from every font and bar texture your addons have registered, so a media pack adds to them. A Reset button under each goes back to the skin's own, and choosing another skin puts both back too. Font outline says where the skin outlines text: on HUD text only (the default), on all of it, or nowhere. Ignore fonts gives the tester's text back the game's font (the showroom's per-skin face lines, which exist to show each skin's fonts, keep theirs), leaves the skin's colors on it, and wins over both a chosen font and the outline. Unlike the other Ka0s addons, the tester starts with Ignore settings panel unticked, so its own settings pages and the showroom's settings-panel samples wear the skin from the first run; tick it to see them in the game's look.
 
-Everything else is in Settings, AddOns, Ka0s Skin Tester, and `/st help` lists the slash commands.
+Everything else is on the addon's page in Settings → AddOns, and `/st help` (or `/skintester help`) lists every command.
 
-## How it works
+## How the showroom works
 
-- The addon wears a Ka0s skin the same way every other Ka0s addon with skins does.
-- The showroom draws everything through the same painting code those addons use, so a skin looks the same here as it does there. If a part looks wrong in the showroom, the skin is at fault, not the showroom.
-- A test checks that every part a skin can paint has a sample in the window. When the skins learn to paint something new, that test fails until the tester has a sample for it.
+The tester wears a Ka0s skin exactly the way every other Ka0s addon with skins does, and the showroom paints each sample the same way those addons paint theirs. So a skin looks the same here as it does there, and if a part looks wrong in the showroom, the fault is in the skin.
+
+Every part a skin can paint has a sample in the window. When the skins learn to paint something new, the tester's own checks fail until it has a sample for it.
 
 ## FAQ
 
@@ -68,6 +66,7 @@ Bugs, feature requests and outstanding work are all tracked at [https://github.c
 
 ## Credits
 
-**Open Iconic** icons (the debug console's copy, clear and close marks, the skin picker's eye and
-gear, and the small marks LibKa0s draws beside skinned controls), by Waybury, MIT license
-(<https://github.com/iconic/open-iconic>), with the license beside them in the bundled payload.
+The icons come from [Open Iconic](https://github.com/iconic/open-iconic) by Waybury, under the MIT
+license: the debug console's copy, clear and close marks, the skin picker's eye and gear, and the
+small marks drawn beside skinned controls. Only the icons the addon draws are shipped, with their
+license text beside them.
