@@ -225,7 +225,3 @@ test("util: a Save/Restore round trip survives through the real frame stub", fun
     assertEqual(y, 44)
 end)
 
--- ---------------------------------------------------------------------------
--- NS.FormatDuration — the cooldown readout's h/m/s renderer
--- ---------------------------------------------------------------------------
-

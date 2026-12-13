@@ -5,7 +5,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-991%2F991_passing-green)
+![Tests](https://img.shields.io/badge/Tests-995%2F995_passing-green)
 
 Skin Tester is a fitting room for the Ka0s skins. Pick a skin and one window shows you what that skin does to buttons, tabs, lists, scrollbars, tooltips and everything else it can paint, so you don't have to open five other addons to see how a scrollbar came out.
 
@@ -64,7 +64,7 @@ Bugs, feature requests and outstanding work are all tracked at [https://github.c
 
 | Version | Date | Highlights |
 |---|---|---|
-| 2.0.0 | 2026-12-10 | - Ported to WoW Forever, built from the same codebase as Retail.<br>- Added font and texture overrides to the skin picker, and Scope options that leave the settings panel and fonts unskinned.<br>- Added showroom samples for every dropdown kind, the HUD faces, context menus, the area chart, header buttons, toast rows and hover states, plus a Source dropdown to view the EllesmereUI skin.<br>- Made the skin picker's eye open the showroom itself and removed the Sample controls settings page.<br>- Fixed the showroom opening at opacity 0, its saved position after a drag, and a clash with another addon's /st command. |
+| 2.0.0 | 2026-12-13 | - Ported to WoW Forever, built from the same codebase as Retail.<br>- Added font and texture overrides to the skin picker, and Scope options that leave the settings panel and fonts unskinned.<br>- Added showroom samples for every dropdown kind, the HUD faces, context menus, the area chart, header buttons, toast rows and hover states, plus a Source dropdown to view the EllesmereUI skin.<br>- Made the skin picker's eye open the showroom itself and removed the Sample controls settings page.<br>- Fixed the showroom opening at opacity 0, its saved position after a drag, and a clash with another addon's /st command. |
 | 0.1.0 | 2026-10-26 | - The first version: the showroom window, the skin picker on the Appearance tab, the minimap button and the key binding. |
 
 ## Credits
