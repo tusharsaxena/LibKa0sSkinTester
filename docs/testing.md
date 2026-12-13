@@ -27,12 +27,12 @@ base mock. The kit's own suites (`test_eol`, `test_prose`, `test_layout_cap`,
 `test_diagnostics_contract`, `test_lizard_sighted`, `test_skin_values`, `test_skin_switch`,
 `test_client_globals`, `test_toc_paths`) are declared by their directory.
 
-The vendored kit is revision 74 (`Kit.VERSION` in `tests/_kit/framework.lua`), from LibKa0s v1.131.0.
+The vendored kit is revision 74 (`Kit.VERSION` in `tests/_kit/framework.lua`), from LibKa0s v1.131.1; the kit is unchanged since v1.131.0.
 Revision 68 added `test_toc_paths` (toc-file-§5): every `core/`, `modules/` and `settings/` path a TOC
 comment names must exist on disk. `test_client_globals` checks the tracked source against both
 clients' API sets, so a call of a global one client lacks fails.
 
-### The skin gates (skinning-§1, kit revision 59)
+### The skin gates (skinning-§1, kit revision 50)
 
 `test_skin_values` reads every typed color and texture in `core/`, `modules/` and `settings/`. A value
 the skin has a token for goes through the token; anything else no kit category takes is a row in
