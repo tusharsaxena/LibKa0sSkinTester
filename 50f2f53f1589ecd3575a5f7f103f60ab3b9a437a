@@ -1,0 +1,7 @@
+ST-REV independent review of feat/2026-12-13-issue-batch (RV-ST 516a7fd + ST-REV 50f2f53). Verdict: PASS after one fix.
+Findings:
+1. CONFIRMED, FIXED (50f2f53): tests/test_sample_names.lua 'opened showroom never draws the real name' passed blind. The kit guard wraps M.CreateFrame but this mock builds font strings through a local stub and stores text in __text, so 0 showroom strings were recorded; a planted UnitName label still passed. Now every font string is noted to the guard, >=100 labels asserted (331), falsifier plants a font string too; seen red under the planted leak.
+2. CONFIRMED, FIXED (50f2f53): DIAG-7 fail wording 'who: line ending in a bare hyphen' did not match the old form 'Name-, level ...'.
+3. DISMISSED: payload. libs/LibKa0s and tests/_kit match git archive v1.132.0 (0c70eaf) byte for byte except the declared icon prune (12 icons, 14 files) and media/sounds/callout (no sounds line), as before. Provenance line v1.132.0, loader lists WidgetsFramePick.lua after WidgetsDragPlace.lua, no suite pins a moved minor or KIT_VERSION.
+4. DISMISSED: LibKa0s#135 has no SkinTester row; #138 has nothing to swap (no name reads outside libs/tests). Declines B1-B3/C1 reasonable. No runtime code changed, so no taint, combat, secret-value, Forever API, perf or SV-migration exposure.
+Gate at 50f2f53: lua tests/run.lua 997 passed 0 failed 1 skipped (998) on retail and on KA0S_KIT_CLIENT=forever; ka0s-bounded luacheck . 0 warnings / 0 errors in 86 files.
