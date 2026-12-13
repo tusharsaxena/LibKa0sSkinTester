@@ -15,7 +15,7 @@ its theme, and a retired number is never reused.
 | PROFILE-1..3 | Profiles | The Profiles page and the `profile` verb |
 | STATE-1..2 | Enable and disable | The stand-down and its refusal |
 | COMBAT-1..3 | Combat | The showroom, the panel and the reset confirmation in combat |
-| DIAG-1..6 | Diagnostics | The debug console, its copy window and the report, the library windows' headers, the copy window as a companion |
+| DIAG-1..7 | Diagnostics | The debug console, its copy window and the report, the library windows' headers, the copy window as a companion, the perf report's client line |
 | DEGRADED-1 | Degraded install | The library-absent load |
 | SHOW-1..69 | Showroom | The window, the swatch selector, the sections, position and scale, the textures, Ka0s Default's face and bar, the addon surfaces, the library widgets, the tooltip colors and art tints, the HUD faces, the faces and widths, FontFlags and HudFontSize, the icon samples, a stored pick of the deleted Friz, Ka0s Default's header, the icon outline colors, the window edge beside the HUD's, round 5's darker header, the header on its band, every window like Loot History's, the menu cascade, the hot state, the title marks, the sample tooltip's placement, the GetFont line's color and flags, the cascade's submenu arrows, the face and HUD lines' colors, the drag handle's right-click, the disabled primary button, High Contrast's HUD shadow, a selected menu row's color, the sample tooltip through PlaceOr, the toast feed row, the badged header marks, opacity 0 closing the window, the dropped place across a reload and a scale change |
 | PICKER-1..27 | First-run skin picker | When and where it shows, its title, preview, Apply, close, the gear, Apply to all, one window across addons, taking it down, combat, a preview meeting another write, the reload popup, the list closing on an outside press, the title on its band, the eye's window mode |
@@ -278,6 +278,7 @@ is no absence check.
   either window's title bar in any skin. Result:
 - **DIAG-5. The console, copy window and perf panel headers sit on their band (R5-RV; LibKa0s R5-L2, R5-L3).** `/st debug`, press Copy, and run `/st perf` until its step panel shows, in Ka0s Default, then WoW Midnight. → Each window shows exactly one title band, its title and close mark vertically centered on it; under WoW Midnight they sit 1 px lower than in round 4, still centered. Fail: two bands or none, or a title or close mark off the band's middle. Result:
 - **DIAG-6. The copy window carries the close alone (FB-ST-01; LibKa0s v1.112.0, WidgetsCopyWindow 7; standalone-windows' *Settings is on every window but a companion*, standard v2.119.0; Ka0sAddonsCommonTasks S-T1).** `/st debug`, press Copy. → The copy window's title bar carries the close mark alone, with no gear beside it; the close hides it. The debug console itself still carries its gear, and the gear opens this addon's page. Fail: a gear on the copy window, a console without its gear, or a close that leaves the copy window up. Result:
+- **DIAG-7. A perf report names its client (RV-ST; LibKa0s v1.132.0, Perf minor 19, LibKa0s#136).** Run `/st perf` through to its report, once on Retail and once on WoW Forever. → The report's context block leads with a `client:` line, `client:    Retail (<interface>)` on Retail and `client:    WoW Forever (<interface>)` on Forever, and on Forever the `who:` line reads the character's full name and ruleset, not `Name-`. Fail: no `client:` line, the wrong client named, or a Forever `who:` line ending in a bare hyphen. Result:
 
 ## Degraded install
 
@@ -882,6 +883,8 @@ ticked or unticked from now on is stored and kept; a profile from before the cha
 at the old unticked default takes the new one, since AceDB never stored the old default.
 
 On 2026-11-10 the owner reported that every check owed from the same run passed: PANEL-6, PANEL-17 and PANEL-21, recorded on each `Result:` line as `passed (owner, 2026-11-10)`.
+
+RV-ST of the 2026-12-13 issue batch (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`) re-vendors LibKa0s v1.132.0. Its one change this addon shows is the perf report's new `client:` line (Perf minor 19), so it adds DIAG-7, whose `Result:` line is empty until the owner runs it. The muted tab, the minimize mark and fold, the frame picker and the EllesmereUI checkbox keys are opt-in and this addon passes none of them, and the sample "you" has nothing to replace: no test or sim view here names the player (a headless guard now holds that). No other check moves.
 
 LKST-16 of the 2026-12-08 collection sweep (Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`, the owner's ruling: option (a), host-side) closes the showroom at Master opacity 0 and refuses to open it there, so it never sits invisible over the screen taking clicks. It adds SHOW-68, whose `Result:` line is empty until the owner runs it.
 

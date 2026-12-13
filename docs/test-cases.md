@@ -478,10 +478,12 @@ Total.
 - menu selected: the cascade's ticked rows paint selected, not a tick beside plain text
 - menu selected: the selected row is Ka0s Default's gold in every skin, WoW Forever's included
 
-### test_sample_names.lua (2)
+### test_sample_names.lua (4)
 
 - sample names: the matcher finds a hand-copied name and realm, and passes English and code names
 - sample names: no Sample*/Mock* name literal lives outside tests/, libs/ and the frozen bundles
+- sample names: the opened showroom, its Test mode and SIM strips included, never draws the real name
+- sample names: the real-name guard sees a planted name in this harness
 
 ### test_skin_media.lua (9)
 
@@ -1186,7 +1188,7 @@ Total.
 | test_showroom_widgets.lua | 32 |
 | test_perf_buckets.lua | 4 |
 | test_menu_selected.lua | 4 |
-| test_sample_names.lua | 2 |
+| test_sample_names.lua | 4 |
 | test_skin_media.lua | 9 |
 | test_skin_outline.lua | 9 |
 | test_skin_verb.lua | 7 |
@@ -1217,4 +1219,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **995** |
+| **Total** | **997** |

@@ -80,3 +80,29 @@ test("sample names: no Sample*/Mock* name literal lives outside tests/, libs/ an
     assertTrue(files >= 40, "the scan read the addon's own files, got " .. files)
     assertEqual(table.concat(hits, "; "), "", "every named sample person comes from LibKa0s-Sim-1.0")
 end)
+-- LibKa0s#138 (v1.132.0, kit revision 75): a test or sim view never puts the player's real name or
+-- realm on screen. This addon reads no name (no UnitName, UnitFullName, GetRealmName or
+-- CharacterKey outside libs/ and tests/), and its only test-mode surfaces are the showroom's
+-- "Test mode" and "SIM" strip specimens, so the check guards the whole opened showroom rather than
+-- a fixture: a future specimen that labels a row with the player is red here.
+
+test("sample names: the opened showroom, its Test mode and SIM strips included, never draws the real name", function()
+    -- red under: a showroom specimen that labels a row with UnitName("player") or GetRealmName().
+    local NS, _, mock = T.enableSeen()
+    local guard = T.assertNoRealName(mock, function()
+        NS.Showroom.Show()
+    end)
+    assertTrue(guard ~= nil, "the kit's real-name check ran")
+end)
+
+test("sample names: the real-name guard sees a planted name in this harness", function()
+    -- Falsifies the case above: a frame built under the guard and told the player's name is a leak.
+    local NS, _, mock = T.enableSeen()
+    local guard = T.guardRealName(mock)
+    NS.Showroom.Show()
+    local f = mock.CreateFrame("Frame", nil, mock.UIParent)
+    f:SetText("Owner: " .. mock.UnitName("player") .. "-" .. mock.GetRealmName())
+    local leaks = guard:leaks()
+    guard:restore()
+    assertTrue(#leaks >= 1, "the planted name is reported, got " .. #leaks)
+end)
