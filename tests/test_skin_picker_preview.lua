@@ -141,3 +141,29 @@ test("picker preview: a showroom the player closes while the picker is up stays 
     click(picker(mock).close)
     assertFalse(NS.Showroom.IsShown(), "the close does not reopen it")
 end)
+
+test("picker preview: over a folded profile the showroom opens folded, the eye lit, and the close leaves it closed and still folded", function()
+    -- TS-1 (docs/test-sim/2026-12-14/, MIN-ST): the preview's enter is NS.Showroom.Show, which lays
+    -- the profile's stored fold, so a picker over a profile that stored the showroom folded opens
+    -- the title bar alone (side finding SF-1 there: whether the preview should expand it is the
+    -- owner's call). This pins today's behavior, so a change to it turns this case red on purpose.
+    -- red under: a preview enter that expands the fold or writes `minimized`, or a Show that skips
+    -- the stored fold.
+    local NS, _, mock = T.bootAddon()
+    NS.addon.db.profile.minimized = true
+    NS.addon:OnEnable()
+    assertTrue(up(mock), "the first-run picker is up")
+    assertTrue(NS.Showroom.IsShown(), "the showroom opened with it")
+    local f = NS.Showroom.Frame()
+    assertTrue(NS.Showroom.IsFolded(), "stored folded")
+    assertTrue(f.fold:IsFolded(), "laid folded")
+    assertFalse(f.body:IsShown(), "the body is hidden")
+    assertFalse(f.footer:IsShown(), "the footer is hidden")
+    assertTrue(f.minimizeButton:GetMinimized(), "the mark shows its expand face")
+    assertTrue(picker(mock).preview.lit, "the eye is lit")
+    assertTrue(spec(NS).preview.isActive(), "and the preview reads active")
+    click(picker(mock).close)
+    assertFalse(up(mock), "the picker closed")
+    assertFalse(NS.Showroom.IsShown(), "the showroom is back to closed")
+    assertEqual(NS.addon.db.profile.minimized, true, "and the profile still stores it folded")
+end)

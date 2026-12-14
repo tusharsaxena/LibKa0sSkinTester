@@ -570,7 +570,7 @@ Total.
 - picker: another addon's picker closed in combat does not bring this one up until combat ends
 - picker: a stand-down while it waits out combat leaves nothing to show after
 
-### test_skin_picker_preview.lua (13)
+### test_skin_picker_preview.lua (14)
 
 - picker preview: the spec passes spec.preview in window mode, and no one-shot onPreview
 - picker preview: enter, exit and the reads go through the showroom's own seam
@@ -585,6 +585,7 @@ Total.
 - picker preview: a showroom already open is left open, and the close does not hide it
 - picker preview: an eye that closed a showroom open at the start opens it again on close
 - picker preview: a showroom the player closes while the picker is up stays closed
+- picker preview: over a folded profile the showroom opens folded, the eye lit, and the close leaves it closed and still folded
 
 ### test_panel.lua (40)
 
@@ -1212,7 +1213,7 @@ Total.
 | test_skin_outline.lua | 9 |
 | test_skin_verb.lua | 7 |
 | test_skin_picker.lua | 30 |
-| test_skin_picker_preview.lua | 13 |
+| test_skin_picker_preview.lua | 14 |
 | test_panel.lua | 40 |
 | test_profiles.lua | 18 |
 | test_diagnostics.lua | 10 |
@@ -1238,4 +1239,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1012** |
+| **Total** | **1013** |
