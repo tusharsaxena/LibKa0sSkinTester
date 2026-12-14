@@ -5,7 +5,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-1000%2F1000_passing-green)
+![Tests](https://img.shields.io/badge/Tests-1012%2F1012_passing-green)
 
 Skin Tester is a fitting room for the Ka0s skins. Pick a skin and one window shows you what that skin does to buttons, tabs, lists, scrollbars, tooltips and everything else it can paint, so you don't have to open five other addons to see how a scrollbar came out.
 
@@ -18,6 +18,8 @@ Supports Retail and WoW Forever.
 `/st show` opens or closes the showroom, and `/st` on its own opens the settings; `/skintester` works the same way. A left-click on the minimap button opens the settings, and its right-click menu has Show window and Open skin selector. You can also bind a key to the showroom under the Ka0s Skin Tester header in the game's Keybindings menu. If another addon already answers to `/st`, the tester tells you once when you log in and leaves `/st` to that addon.
 
 Across the top of the showroom is a row of nine cards, one per Ka0s skin, each with four color swatches. Click one and the window repaints in it. The choice, also on the General page's Skin tab, is saved with your profile. Below the cards the window scrolls through everything a skin can paint: window chrome, controls, lists, text, panels and overlays, the extras an addon can ask a skin for, the widgets every Ka0s addon shares, the skin's colors, the bar textures, and every skin's body, title and HUD fonts with how wide its text measures against Ka0s Default (`/st widths` writes the same numbers to the debug window). A small label under each sample names the part it shows; the full list is in [docs/scope.md](docs/scope.md).
+
+The minimize mark on the showroom's title bar, beside the gear, folds the window to its title bar, and the same mark expands it again. The window keeps its place and size, and it opens folded or expanded as you left it on that profile.
 
 The first time a profile runs, a small "Choose a skin" window opens high on the screen, and `/st skin` opens the same skin picker whenever you want it. Picking a skin there, or changing the Font, Texture, Font outline and Ignore boxes under the list, previews it on the showroom, which the picker opens if it was closed (the eye closes and reopens it). Press **Apply** to keep your choice, or the gear to keep it and go to the Skin tab; the close button and Escape put back what you had, showroom included. With another Ka0s addon loaded, "Apply to all Ka0s addons" gives every one of them the same skin, font, texture, font outline and Ignore boxes. When several Ka0s addons start on new profiles at once, their pickers come one at a time, and that button answers all of them. Once closed, the picker stays away on that profile until you make a new one or reset it.
 

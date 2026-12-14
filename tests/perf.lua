@@ -286,10 +286,18 @@ NS.Showroom.Hide()
 -- accepted. Pinned as before: the API count measured (Forever's rounded up), the bytes measured plus
 -- about 20, to the nearest 10.
 --
+-- Re-pinned 2026-12-14 (MIN-ST, the M6 minimize rollout) at 1631 calls and 266676.4 bytes under Retail
+-- and 1656.5 calls and 266676.4 bytes under Forever, the same over two runs each: +2 calls and +464 bytes
+-- per switch on both profiles, the two new stock minimize marks (the showroom's title strip and the
+-- Library widgets header-mark sample) replayed by the skin's Header like every other mark. The RV133-ST
+-- re-vendor (LibKa0s v1.133.0, the debug console's fold) measured 1629 / 266212.4 before them, unmoved.
+-- The fold itself is laid only for a window that is or was folded, so applyScale, applyAlpha and
+-- showroomToggle stay at their figures for an expanded showroom. Pinned as before.
+--
 -- Raise a ceiling only by re-measuring and saying why; a rise IS the finding. A LibKa0s re-vendor or a
 -- new sample moves the repaint's figures, so that is the moment to re-measure and re-pin them.
 local FOREVER = os.getenv("KA0S_KIT_CLIENT") == "forever"
-local REPAINT_MAX_BYTES, REPAINT_MAX_API = 266230, FOREVER and 1655 or 1629
+local REPAINT_MAX_BYTES, REPAINT_MAX_API = 266700, FOREVER and 1657 or 1631
 assert_(repaint.apiPerIter <= REPAINT_MAX_API,
     ("skinRepaint made %.1f API calls, over its pinned %d (%s profile)"):format(repaint.apiPerIter,
         REPAINT_MAX_API, FOREVER and "forever" or "retail"))

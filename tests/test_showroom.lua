@@ -830,7 +830,8 @@ test("AD-89-ST: the facade's Footer band is on show as a specimen in the Window 
 end)
 
 -- AD-86-ST (LibKa0s#86; standalone-windows' *Title-bar controls*, v2.113.0): the showroom's title marks
--- are the library's W.HeaderButtons strip, left to right settings · close, 18 px marks 6 px from the
+-- are the library's W.HeaderButtons strip, left to right settings · close (minimize · settings · close
+-- from MIN-ST, tests/test_showroom_fold.lua), 18 px marks 6 px from the
 -- corner and 6 px apart. Settings opens this addon's settings through the opener its launcher
 -- registered; the showroom (MEDIUM) sits under the settings panel, so it stays shown.
 
@@ -843,19 +844,20 @@ test("AD-86-ST: the showroom's marks are W.HeaderButtons', settings beside the c
     assertTrue(hb ~= nil, "built by W.HeaderButtons")
     assertTrue(hb.close ~= nil and hb.close == f.close, "the strip's close is the window's close")
     assertTrue(hb.settings ~= nil and hb.settings == f.settings, "a settings mark")
-    assertEqual(table.concat(hb.order, ","), "settings,close", "left to right: settings, close")
+    assertEqual(table.concat(hb.order, ","), "minimize,settings,close", "left to right: minimize, settings, close")
     assertEqual(hb.offsets.close, -W.HEADER.PAD, "the close 6 px from the corner")
     assertEqual(hb.offsets.settings, -(W.HEADER.PAD + W.HEADER.SIZE + W.HEADER.GAP), "settings 6 px inward of it")
     assertTrue(hb.optOut == nil, "no opt-out")
 end)
 
-test("ST-HB: the showroom's own title strip stays as it was, no extras and no badge", function()
+test("ST-HB: the showroom's own title strip carries no extras and no badge", function()
     -- Characterization (ST-HB, LibKa0s v1.124.0 re-vendor, WidgetsHeader 3): the owner's ruling leaves
-    -- the showroom's title bar alone; the badge sample lives in Library widgets instead.
+    -- the showroom's title bar alone; the badge sample lives in Library widgets instead. The stock
+    -- minimize mark (MIN-ST, the M6 rulings) is no extra: it is HeaderButtons' own spec.minimize.
     local _, mock = opened()
     local hb = window(mock).headerButtons
     assertTrue(next(hb.extras) == nil, "no extras on the title strip")
-    assertEqual(table.concat(hb.order, ","), "settings,close", "still settings, close")
+    assertEqual(table.concat(hb.order, ","), "minimize,settings,close", "minimize, settings, close")
     assertTrue(hb.settings:GetBadge() == nil, "the settings mark is not badged")
     assertTrue(hb.settings.badge == nil, "and draws no badge square")
 end)

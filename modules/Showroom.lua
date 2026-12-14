@@ -4,6 +4,8 @@ local addonName, NS = ...
 --
 -- A plain non-secure frame (standalone-windows): toplevel in the window tier, closed by Escape,
 -- dragged by its title bar with the position saved, scaled and faded by the Master controls rows.
+-- It folds to its title bar through the library's stock minimize mark and one Fold (MIN-ST; THE FOLD
+-- below), the folded state stored in the profile.
 -- Every color and font it shows comes from the skin (skinning-§3): nothing here types one.
 --
 -- THE PAINT WRAPPER. Every sample, and the window's own chrome, is painted through R.Paint, which
@@ -59,11 +61,117 @@ local function profile()
     return db and db.profile
 end
 
+-- ── THE FOLD (MIN-ST) ────────────────────────────────────────────────────────────────────────
+--
+-- The M6 minimize rollout (Ka0sAddonsCommonTasks docs/2026-12-13-ISSUE_BATCH/M6_MINIMIZE_ROLLOUT.md;
+-- standalone-windows' *The minimize mark*, v2.132.0): the title bar carries LibKa0s-Widgets-1.0's
+-- stock minimize mark (HeaderButtons' `spec.minimize`, WidgetsHeader minor 5), inward of settings, and
+-- one `W.Fold` folds the window to its title bar: the body (the swatch selector, the sections and the
+-- scrollbar) and the footer hide, and the frame takes the bar's height. There is no resize grip: the
+-- showroom is a fixed 960 x 640, so an expand gives that height back.
+--
+-- THE STATE IS THE PROFILE'S, like a Lock: `minimized`, a skip-render schema row written through the
+-- schema runtime's one seam, so it follows a /reload, a profile switch and a reset, and `/st set
+-- minimized` reaches it. A profile from before it has no key and reads expanded (`== true`).
+--
+-- A FOLD NEVER MOVES OR SAVES THE WINDOW. db.global.windows is written by a drag alone. The saved
+-- anchor may be CENTER, and a height change on a centered frame moves its title bar, so before every
+-- lay-out the window is pinned by the top-left its EXPANDED shape has (it is given its full height
+-- first): the bar stays where the player put it, folded or not, and nothing is saved. A drag while
+-- folded saves that top-left too, so the expanded window's bar comes back where the folded one was
+-- dropped.
+--
+-- THE MARK IS NOT ATTACHED TO THE FOLD (Multi Meters' lesson, modules/Window_Placement.lua there):
+-- the fold is laid on every Master scale or opacity change and every profile event, so the mark
+-- reads the state through `minimize.get` and its face turns in onFold, only when the state changed.
+--
+-- No secure children: the showroom folds in combat. A Widgets without `Fold` (older than
+-- WidgetsHeader 5) builds the window with no mark and no fold, as before.
+
+local function folded()
+    local p = profile()
+    return p ~= nil and p.minimized == true
+end
+
+--- `v` as a usable coordinate: a finite number, else nil.
+local function coord(v)
+    if type(v) ~= "number" or v ~= v or v == math.huge or v == -math.huge then return nil end
+    return v
+end
+
+--- Pin the window by its top-left where it is, so a height change keeps the title bar put. Anchors
+--- nothing where the frame cannot say where it is.
+local function pinTopLeft(f)
+    local l = coord(f.GetLeft and f:GetLeft())
+    local t = coord(f.GetTop and f:GetTop())
+    if not (l and t) then return end
+    f:ClearAllPoints()
+    f:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", l, t)
+end
+
+--- The folded height: the title bar with the same edge above and below it, measured off the bar
+--- where the frame can say (the skin's Header puts the bar on its band), else the bar's own height.
+local function foldedHeight(f)
+    local bar = f.titleBar
+    local ft = coord(f.GetTop and f:GetTop())
+    local bt = bar and coord(bar.GetTop and bar:GetTop())
+    local bb = bar and coord(bar.GetBottom and bar:GetBottom())
+    if ft and bt and bb and bt > bb and ft >= bt then return (bt - bb) + 2 * (ft - bt) end
+    return TITLE_H
+end
+
+--- Lay the fold out from the profile. Folded, the full height and the top-left pin come first, so
+--- the bar sits where the expanded window's does; an expand keeps whatever pin the fold left, so the
+--- bar stays put. A no-op with no fold.
+local function layFold(f)
+    local fold = f and f.fold
+    if not fold then return end
+    if fold:IsFolded() then
+        f:SetHeight(HEIGHT)
+        pinTopLeft(f)
+    end
+    fold:Apply()
+end
+
+--- Whether the window needs laying: the profile stores it folded, or the last lay-out folded it.
+--- An expanded window that never folded is left alone, so a scale, opacity or show pass on it costs
+--- nothing (tests/perf.lua's applyScale, applyAlpha and showroomToggle).
+local function owesLay(f)
+    return f.fold ~= nil and (folded() or f.laidFolded == true)
+end
+
+--- The fold's lay-out tail: the mark's face and tip turn only when the state changed.
+local function onFold(f, down, changed)
+    f.laidFolded = down
+    local mark = f.minimizeButton
+    if changed and mark and type(mark.SetMinimized) == "function" then mark:SetMinimized(down) end
+end
+
+--- The mark's click: write the state through the seam; the row's onChange lays it out.
+local function toggleFold()
+    local runtime = NS.SchemaRuntime
+    if runtime and runtime.Set then runtime.Set("minimized", not folded()) end
+end
+
+--- The window's fold, or nil where Widgets has no `Fold`.
+local function buildFold(f)
+    local W = LibStub and LibStub("LibKa0s-Widgets-1.0", true)
+    if not (W and type(W.Fold) == "function") then return nil end
+    return W.Fold(f, {
+        header = function() return foldedHeight(f) end,
+        body   = { f.body, f.footer },
+        get    = function() return folded() end,
+        onFold = onFold,
+    })
+end
+
 -- The drag ends with the client's user-placed flag cleared: db.global.windows is the one store of
--- the window's place, so the client's layout cache never restores it on its own.
+-- the window's place, so the client's layout cache never restores it on its own. Folded, the place
+-- is saved by the top-left (THE FOLD above), which a height does not move.
 local function onDragStop(self)
     self:StopMovingOrSizing()
     if type(self.SetUserPlaced) == "function" then pcall(self.SetUserPlaced, self, false) end
+    if folded() then pinTopLeft(self) end
     NS.Windows.Save(WINDOW_NAME, self)
 end
 
@@ -268,8 +376,9 @@ local function buildSections(content, width)
 end
 
 -- The title marks (AD-86-ST, LibKa0s#86; standalone-windows' *Title-bar controls*): the library's
--- W.HeaderButtons strip, left to right settings . close, 6 px from the bar's right corner and 6 px
--- apart. The close is Core's, built with this addon as owner, and hides the showroom; the settings
+-- W.HeaderButtons strip, left to right minimize . settings . close, 6 px from the bar's right corner
+-- and 6 px apart. The minimize mark (MIN-ST, WidgetsHeader 5) reads the stored state and its click
+-- writes it (THE FOLD above); a Widgets without `Fold` draws none. The close is Core's, built with this addon as owner, and hides the showroom; the settings
 -- mark opens this addon's settings through the opener its launcher registered (Core's OpenSettings
 -- by this folder). No hideOnSettings: the showroom is MEDIUM, under the settings panel, and the skin
 -- rows there are meant to be read beside it. With no library widgets, the close alone, as before.
@@ -277,9 +386,11 @@ end
 local function buildMarks(f, bar)
     local W = widgets()
     if W and type(W.HeaderButtons) == "function" then
-        local hb = W.HeaderButtons(bar, { owner = addonName, frame = f, close = function() R.Hide() end })
+        local minimize = type(W.Fold) == "function" and { get = folded, onClick = toggleFold } or nil
+        local hb = W.HeaderButtons(bar, { owner = addonName, frame = f, close = function() R.Hide() end,
+            minimize = minimize })
         f.headerButtons = hb   -- spec.frame's record, kept explicit for the reader
-        f.close, f.settings = hb.close, hb.settings
+        f.close, f.settings, f.minimizeButton = hb.close, hb.settings, hb.minimize
         return hb.close, hb.right
     end
     local close = NS.MakeCloseButton(bar, function() R.Hide() end)
@@ -342,6 +453,7 @@ local function build()
     scroll:SetScrollChild(content)
     f.scroll, f.content = scroll, content
     buildScrollBar(f, body)
+    f.fold = buildFold(f)
 
     -- noTopBar: the TitleBar paints title.bg itself, so the Shell's band under it would paint it a
     -- second time (a translucent band reading twice as strong). The collection's convention (R4-ST4).
@@ -381,13 +493,26 @@ function R.ApplyWindowSettings()
     frame:SetScale(tonumber(p.scale) or 1)
     NS.Windows.Restore(WINDOW_NAME, frame)   -- the saved screen point, at the new scale
     frame:SetAlpha(opacity())
-    if opacity() <= 0 then R.Hide() end
+    if opacity() <= 0 then return R.Hide() end
+    if frame:IsShown() and owesLay(frame) then layFold(frame) end   -- a hidden one is laid at its show
 end
+
+--- Lay the fold out from the stored state (the `minimized` row's onChange); a no-op before the first
+--- open and while hidden, since R.Show lays it.
+function R.ApplyFold()
+    if frame and frame:IsShown() then layFold(frame) end
+end
+
+--- Whether the profile stores the showroom folded.
+function R.IsFolded() return folded() end
 
 --- Reset position: forgets the saved anchor and centers the window.
 function R.ResetPosition()
     NS.Windows.Forget(WINDOW_NAME)
-    if frame then anchorDefault(frame) end
+    if frame then
+        anchorDefault(frame)
+        if frame:IsShown() and owesLay(frame) then layFold(frame) end
+    end
     NS.Debug("Showroom", "position reset")
 end
 
@@ -424,6 +549,8 @@ function R.Show()
         table.insert(UISpecialFrames, WINDOW_NAME)
     end
     f:Show()
+    -- Shown first, so a folded window's top-left pin reads where the expanded one sits.
+    if owesLay(f) then layFold(f) end
     syncBar()
     NS.Debug("Showroom", "shown")
 end

@@ -613,7 +613,7 @@ test("widgets: the header strip is the library's, with a badged, a token-badged,
     assertTrue(sec.cells[STRIP] ~= nil, "the cell is captioned")
     assertTrue(hb ~= nil, "built by W.HeaderButtons")
     assertEqual(rawget(sec.headerBar, "headerButtons"), hb, "recorded on the sample's bar")
-    assertEqual(table.concat(hb.order, ","), "toggle,badged,token,crop,hidden", "left to right")
+    assertEqual(table.concat(hb.order, ","), "toggle,badged,token,crop,hidden,minimize", "left to right")
     assertTrue(hb.close == nil and hb.settings == nil, "a companion strip: no close, no settings mark")
     local x = hb.extras
     assertTrue(x.toggle:GetBadge() == nil, "the eye mark is not badged")
@@ -628,8 +628,9 @@ test("widgets: the header strip is the library's, with a badged, a token-badged,
     local W = mock.LibStub("LibKa0s-Widgets-1.0")
     local H = W.HEADER
     assertTrue(hb.offsets.hidden == nil, "a hidden mark takes no slot")
-    assertEqual(hb.offsets.crop, -H.PAD, "the crop takes the corner")
-    assertEqual(hb.offsets.toggle, -(H.PAD + 3 * (H.SIZE + H.GAP)), "four shown marks")
+    assertEqual(hb.offsets.minimize, -H.PAD, "the minimize mark takes the corner (MIN-ST)")
+    assertEqual(hb.offsets.crop, -(H.PAD + H.SIZE + H.GAP), "the crop inward of it")
+    assertEqual(hb.offsets.toggle, -(H.PAD + 4 * (H.SIZE + H.GAP)), "five shown marks")
 end)
 
 test("widgets: the header strip's badges follow the skin, the art on them in win.bg", function()
@@ -654,12 +655,30 @@ test("widgets: the eye mark shows and hides the hidden mark, and the strip re-la
     local H = mock.LibStub("LibKa0s-Widgets-1.0").HEADER
     hb.extras.toggle.__fire("OnClick", "LeftButton")
     assertTrue(hb.extras.hidden:GetShownState() and hb.extras.hidden:IsShown(), "shown")
-    assertEqual(hb.offsets.hidden, -H.PAD, "it takes the corner")
-    assertEqual(hb.offsets.crop, -(H.PAD + H.SIZE + H.GAP), "the crop moves inward")
+    assertEqual(hb.offsets.hidden, -(H.PAD + H.SIZE + H.GAP), "it takes the slot inward of minimize")
+    assertEqual(hb.offsets.crop, -(H.PAD + 2 * (H.SIZE + H.GAP)), "the crop moves inward")
     hb.extras.toggle.__fire("OnClick", "LeftButton")
     assertFalse(hb.extras.hidden:IsShown(), "hidden again")
     assertTrue(hb.offsets.hidden == nil, "and out of the slots")
-    assertEqual(hb.offsets.crop, -H.PAD, "the crop back at the corner")
+    assertEqual(hb.offsets.crop, -(H.PAD + H.SIZE + H.GAP), "the crop back beside the minimize mark")
+end)
+
+test("MIN-ST: the header strip's minimize specimen flips between its two faces, under every skin", function()
+    -- red under: a strip with no spec.minimize, so the expand face is never on show.
+    local NS, _, sec = opened()
+    local m = stripOf(sec).minimize
+    assertTrue(m ~= nil, "the stock minimize mark")
+    for _, key in ipairs({ "ka0s", "obsidian", "glass" }) do
+        NS.Selector.Pick(key)
+        assertTrue(not m:GetMinimized(), key .. ": the minimize face first")
+        assertEqual(m.__tip, "Minimize window", key .. ": its tip")
+        m.__fire("OnClick", "LeftButton")
+        assertTrue(m:GetMinimized(), key .. ": a click turns it to expand")
+        assertEqual(m.__tip, "Expand window", key .. ": the expand tip")
+        assertEqual(m:GetArt(), "expand", key .. ": the expand art")
+        m.__fire("OnClick", "LeftButton")
+        assertTrue(not m:GetMinimized() and m:GetArt() ~= "expand", key .. ": and back to the minimize art")
+    end
 end)
 
 test("widgets: under WidgetsHeader 2 the header strip cell stays empty", function()

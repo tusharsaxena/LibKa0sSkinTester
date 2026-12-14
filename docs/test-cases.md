@@ -319,7 +319,7 @@ Total.
 - AD-89-ST: with no library widgets the footer is a bare frame of the same height and line
 - AD-89-ST: the facade's Footer band is on show as a specimen in the Window chrome section
 - AD-86-ST: the showroom's marks are W.HeaderButtons', settings beside the close
-- ST-HB: the showroom's own title strip stays as it was, no extras and no badge
+- ST-HB: the showroom's own title strip carries no extras and no badge
 - AD-86-ST: the settings mark sits on S.Band's middle with the close, in every skin
 - AD-86-ST: the settings mark opens this addon's settings, and the showroom stays shown
 - AD-86-ST: the settings mark says Open settings, rests in icon.tint and lights text.link, in every skin
@@ -429,7 +429,7 @@ Total.
 - overlays: the hot row shows rest, hot, heading and the row washes, in every skin
 - hud: each skin's line draws in the worn skin's HudTextColor, its face its own skin's (SD-SK-ST.2)
 
-### test_showroom_widgets.lua (32)
+### test_showroom_widgets.lua (33)
 
 - widgets: the section is built with every sample
 - widgets: the drag handle specimen wears the library's default marks, ? and settings, no X
@@ -461,14 +461,26 @@ Total.
 - widgets: the header strip is the library's, with a badged, a token-badged, a cropped and a hidden mark
 - widgets: the header strip's badges follow the skin, the art on them in win.bg
 - widgets: the eye mark shows and hides the hidden mark, and the strip re-lays
+- MIN-ST: the header strip's minimize specimen flips between its two faces, under every skin
 - widgets: under WidgetsHeader 2 the header strip cell stays empty
 - widgets: without the library's WidgetsHeader the header strip cell stays empty and nothing raises
 
-### test_showroom_fold.lua (3)
+### test_showroom_fold.lua (14)
 
 - fold characterization: the showroom opens at its fixed 960 x 640, body and footer shown
 - fold characterization: the showroom has no resize grip (a fixed size)
 - fold characterization: opening, closing and reopening write no place; only a drag does
+- MIN-ST: the title strip carries the stock minimize mark inward of settings, expanded face
+- MIN-ST: a click folds the window to its title bar and a second expands it
+- MIN-ST: the folded state is the profile's: kept across a hide, read at the next open, per profile
+- MIN-ST: a profile stored before the fold (no key) opens expanded; a stored true opens folded
+- MIN-ST: `/st set minimized` and Reset all settings reach the fold through the schema seam
+- MIN-ST: a fold never writes the saved place or size
+- MIN-ST: folding pins the window by its top-left, so the title bar does not move
+- MIN-ST: a drag while folded saves the top-left, which no height moves
+- MIN-ST: the fold has no grip to hide and no secure flag; a scale change keeps it folded
+- MIN-ST: no secure children, so the showroom folds and expands in combat with no refusal
+- MIN-ST: a Widgets without Fold builds the showroom with no mark and no fold, as before
 
 ### test_perf_buckets.lua (4)
 
@@ -1191,8 +1203,8 @@ Total.
 | test_showroom_owner.lua | 11 |
 | test_showroom_fonts.lua | 16 |
 | test_showroom_hud.lua | 12 |
-| test_showroom_widgets.lua | 32 |
-| test_showroom_fold.lua | 3 |
+| test_showroom_widgets.lua | 33 |
+| test_showroom_fold.lua | 14 |
 | test_perf_buckets.lua | 4 |
 | test_menu_selected.lua | 4 |
 | test_sample_names.lua | 4 |
@@ -1226,4 +1238,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1000** |
+| **Total** | **1012** |
