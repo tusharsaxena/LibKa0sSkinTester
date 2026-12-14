@@ -24,13 +24,13 @@ table in `settings/Slash.lua`. Bare `/st` opens the settings panel.
 
 The reserved verbs mean the same in every Ka0s addon (slash-commands-§2), `skin` among them (LibKa0s
 v1.82.0, ruling D-16); `show` and `widths` are this addon's
-feature verbs.
+feature verbs. The dispatcher's own refusals land in the debug console as `[Cmd]` lines.
 
 The showroom's fold (MIN-ST) has no verb of its own: its state is the skip-render row `minimized`,
 which `list` shows under `[general]`, so `set minimized true`, `false` or `toggle` folds or expands an
 open showroom through the same write seam its minimize mark uses (the row's onChange lays the fold
 out), and `resetall` opens it expanded. The headless suite pins both routes
-(`tests/test_showroom_fold.lua`); SHOW-73 checks them in game. The dispatcher's own refusals land in the debug console as `[Cmd]` lines.
+(`tests/test_showroom_fold.lua`); SHOW-73 checks them in game.
 
 ## When another addon holds `/st`
 
