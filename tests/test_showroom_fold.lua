@@ -213,6 +213,54 @@ test("MIN-ST: a skin change while folded repaints the bar and leaves the window 
     assertTrue(f.body:IsShown() and f.footer:IsShown(), "body and footer back, in the new skin")
 end)
 
+--- Screen edges read off the frame's one anchor on the mock's 1920 x 1080 UIParent at scale 1: the
+--- mock answers 0 for every edge, which would make any pin read the same. Only the two shapes the
+--- showroom anchors by are modeled: CENTER on CENTER and TOPLEFT on BOTTOMLEFT. The title bar sits
+--- on the frame's top edge, TITLE_H tall, so the folded height measured off it stays the bar's.
+local function edgesFromAnchor(f)
+    local function corner()
+        local p, _, rp, x, y = f:GetPoint(1)
+        if p == "CENTER" and rp == "CENTER" then
+            return 960 - f:GetWidth() / 2 + (x or 0), 540 + f:GetHeight() / 2 + (y or 0)
+        elseif p == "TOPLEFT" and rp == "BOTTOMLEFT" then
+            return x, y
+        end
+    end
+    f.GetLeft = function() return (corner()) end
+    f.GetTop  = function() local _, t = corner(); return t end
+    f.titleBar.GetTop    = function() return f:GetTop() end
+    f.titleBar.GetBottom = function() return f:GetTop() - TITLE_H end
+end
+
+test("MIN-ST: Reset position while folded centers the expanded window's place and stays folded", function()
+    -- TS-4 (docs/test-sim/2026-12-14/): Reset position forgets the saved place and centers the
+    -- window; folded, it is given its full height first and pinned by the top-left a centered
+    -- 960 x 640 window has, so an expand opens it centered and nothing is saved.
+    -- red under: a reset that drops the fold, centers the folded bar alone (the bar then sits
+    -- mid-screen and jumps on expand), or saves the place.
+    local NS, mock, f = opened()
+    edgesFromAnchor(f)
+    click(f)
+    f.titleBar:GetScript("OnDragStart")()
+    f:ClearAllPoints()
+    f:SetPoint("CENTER", mock.UIParent, "CENTER", 200, 100)
+    f.titleBar:GetScript("OnDragStop")()
+    assertTrue(NS.addon.db.global.windows[NAME] ~= nil, "the drag saved a place")
+    NS.Showroom.ResetPosition()
+    assertTrue(NS.addon.db.global.windows[NAME] == nil, "the reset forgot it and saved nothing")
+    assertEqual(stored(NS), true, "still stored folded")
+    assertEqual(f:GetHeight(), TITLE_H, "still the title bar's height")
+    assertTrue(not f.body:IsShown() and not f.footer:IsShown(), "body and footer stay hidden")
+    assertTrue(mark(f):GetMinimized(), "the expand face")
+    local p, _, rp, x, y = f:GetPoint(1)
+    assertEqual(p .. "/" .. rp, "TOPLEFT/BOTTOMLEFT", "pinned by its top-left")
+    assertEqual(x, (1920 - 960) / 2, "the left edge of a centered 960-wide window")
+    assertEqual(y, (1080 + 640) / 2, "the top edge of a centered 640-tall window")
+    click(f)
+    assertEqual(f:GetHeight(), 640, "an expand opens the full window there")
+    assertTrue(NS.addon.db.global.windows[NAME] == nil, "and the expand saved nothing either")
+end)
+
 test("MIN-ST: a Widgets without Fold builds the showroom with no mark and no fold, as before", function()
     local NS, _, mock = T.enableSeen()
     local W = mock.LibStub("LibKa0s-Widgets-1.0")
