@@ -1,0 +1,7 @@
+M6 review (RV133-ST, MIN-ST; no TB-ST owed here): PASS with one test fix.
+Payload: libs/LibKa0s and tests/_kit equal git archive v1.133.0 (07813e50) byte for byte, minus the declared icon prune (14 icons) and media/sounds (no sounds line = none). Provenance and icons line rolled; minimise+expand declared.
+Rulings: D9 met by the vendored console; the showroom carries the stock spec.minimize mark and one W.Fold (fixed size, no grip, no secure children, folds in combat); state in profile row minimized (default false, nil reads expanded, no migration owed); a fold never writes db.global.windows (pins top-left, drag-while-folded saves TOPLEFT); mark not fold:Attach'ed, face turns in onFold on change only (MM lesson). ST-HB specimen flips btn:SetMinimized. D3 n/a (no title-bar hide setting).
+Finding fixed (82d044d ST-M6REV): the combat case's refusal counter was rawset on a throwaway table (mock has no UIErrorsFrame), so 'no refusal line' was vacuous; now installed on the mock, falsifiable with secure=true.
+Red-without-change verified: reverting modules/Showroom.lua turns 10 MIN-ST cases + 2 strip pins red.
+Smoke: DIAG-8, SHOW-70, SHOW-71 added, SHOW-67 amended, Results empty. US English clean (minimise only as library icon key, waived).
+Gate at 82d044d: Retail 1012 passed / 0 failed / 1 skipped; Forever 1012/0/1; luacheck 0/0 in 88 files; perf exit 0; largest own file 1079 lines; eol test passes.
