@@ -98,6 +98,7 @@ generated case inventory.
 | `tests/test_showroom_owner.lua` | The Addon surfaces section |
 | `tests/test_showroom_textures.lua` | The Textures section: status bars, a bar chart and a stacked bar in the skin's bar texture |
 | `tests/test_showroom_values.lua` | The Values section: the getters' answers, the semantic colors and the item quality tiers |
+| `tests/test_showroom_fold.lua` | The showroom's fold to its title bar (MIN-ST): the minimize mark, the stored folded state, the saved place and size left alone |
 | `tests/test_showroom_widgets.lua` | The Library widgets section |
 | `tests/test_perf_buckets.lua` | The `build` and `repaint` perf buckets are reached by real brackets, through the harness's own capture flow (performance-§3) |
 | `tests/test_menu_selected.lua` | Every showroom menu marks its selected row in the shared selected color, apart from plain rows under every skin (FB2-ST-01, D3) |

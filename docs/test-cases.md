@@ -464,6 +464,12 @@ Total.
 - widgets: under WidgetsHeader 2 the header strip cell stays empty
 - widgets: without the library's WidgetsHeader the header strip cell stays empty and nothing raises
 
+### test_showroom_fold.lua (3)
+
+- fold characterization: the showroom opens at its fixed 960 x 640, body and footer shown
+- fold characterization: the showroom has no resize grip (a fixed size)
+- fold characterization: opening, closing and reopening write no place; only a drag does
+
 ### test_perf_buckets.lua (4)
 
 - perf buckets: with a capture recording, the first Show notes `build` once
@@ -1186,6 +1192,7 @@ Total.
 | test_showroom_fonts.lua | 16 |
 | test_showroom_hud.lua | 12 |
 | test_showroom_widgets.lua | 32 |
+| test_showroom_fold.lua | 3 |
 | test_perf_buckets.lua | 4 |
 | test_menu_selected.lua | 4 |
 | test_sample_names.lua | 4 |
@@ -1219,4 +1226,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **997** |
+| **Total** | **1000** |
