@@ -55,5 +55,9 @@ Phase 2a's calls (no test mode, state word or scenario for an addon that has nei
 | TS-2 | Done | 1bad3a0 | 1013/0 · 1013/0 · 0/0 | Smoke only; no case (the fold cases already run under the Forever kit profile). FOREVER-14 added and the index range moved here. |
 | TS-3 | Done | 5987b66 | 1014/0 · 1014/0 · 0/0 | Red under a section redraw that re-shows the body and footer (scratch copy). No smoke row beyond SHOW-70; badge and test-cases.md to 1014. |
 | TS-4 | Done | 69761e4 | 1015/0 · 1015/0 · 0/0 | Red under a reset that applies the fold without the full-height top-left pin (scratch copy: CENTER/CENTER). The case models the frame and title bar edges off the anchor, since the mock answers 0 for every edge. SHOW-72 added; badge and test-cases.md to 1015. |
-| TS-5 | Done | `TS-5:` (this commit) | 1015/0 · 1015/0 · 0/0 | Smoke only; both routes are already pinned by "MIN-ST: `/st set minimized` and Reset all settings reach the fold through the schema seam". SHOW-73 added. |
-| TS-6 | Not started | | | |
+| TS-5 | Done | 422a375 | 1015/0 · 1015/0 · 0/0 | Smoke only; both routes are already pinned by "MIN-ST: `/st set minimized` and Reset all settings reach the fold through the schema seam". SHOW-73 added. |
+| TS-6 | Done | `TS-6:` (this commit) | 1015/0 · 1015/0 · 0/0 | The `minimized` path in `docs/slash-dispatch.md`; the change note in `docs/smoke-tests.md` (the index ranges moved with each row: SHOW-1..73, PICKER-1..28, FOREVER-1..14); `docs/test-sim/` in the Documentation map. `docs/test-cases.md` and the badge were regenerated in each case-adding commit and read 1015 (03 said 1013 to 1016, counting the skipped case). `docs/testing.md` names no count, so it is unchanged. The `docs/settings-panel.md` line landed with TS-1. |
+
+## Result
+
+All six approved rows are Done. The gate after TS-6: Retail 1015 passed, 0 failed, 1 skipped; WoW Forever (`KA0S_KIT_CLIENT=forever`) 1015 passed, 0 failed, 1 skipped; luacheck 0 warnings / 0 errors. No addon code moved. Smoke owed, Results blank: PICKER-28, FOREVER-14, SHOW-72, SHOW-73. The next `/dev-copilot:bump-version` asks its Step 1b question; this bundle and its TS-1 to TS-6 commits are the evidence for a *Refreshed* answer.
