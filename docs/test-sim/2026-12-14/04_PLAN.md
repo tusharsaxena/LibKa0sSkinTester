@@ -52,8 +52,8 @@ Phase 2a's calls (no test mode, state word or scenario for an addon that has nei
 | ID | Status | Commit | Gate (Retail / Forever / luacheck) | Notes |
 |---|---|---|---|---|
 | TS-1 | Done | 4f00112 | 1013/0 · 1013/0 · 0/0 | Red under a preview enter that writes `minimized = false` (scratch copy). PICKER-28 added; badge and test-cases.md 1012 to 1013. |
-| TS-2 | Done | `TS-2:` (this commit) | 1013/0 · 1013/0 · 0/0 | Smoke only; no case (the fold cases already run under the Forever kit profile). FOREVER-14 added and the index range moved here. |
-| TS-3 | Not started | | | |
+| TS-2 | Done | 1bad3a0 | 1013/0 · 1013/0 · 0/0 | Smoke only; no case (the fold cases already run under the Forever kit profile). FOREVER-14 added and the index range moved here. |
+| TS-3 | Done | `TS-3:` (this commit) | 1014/0 · 1014/0 · 0/0 | Red under a section redraw that re-shows the body and footer (scratch copy). No smoke row beyond SHOW-70; badge and test-cases.md to 1014. |
 | TS-4 | Not started | | | |
 | TS-5 | Not started | | | |
 | TS-6 | Not started | | | |

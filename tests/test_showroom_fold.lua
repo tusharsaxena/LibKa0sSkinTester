@@ -192,6 +192,27 @@ test("MIN-ST: no secure children, so the showroom folds and expands in combat wi
     assertTrue(NS ~= nil)
 end)
 
+test("MIN-ST: a skin change while folded repaints the bar and leaves the window folded", function()
+    -- TS-3 (docs/test-sim/2026-12-14/): the one OnLooksChanged listener redraws a shown showroom,
+    -- folded or not; the redraw rewrites the footer's words and leaves the fold alone.
+    -- red under: a redraw that re-shows the body or footer, or re-lays the window expanded.
+    local NS, _, f = opened()
+    click(f)
+    NS.Selector.Pick("contrast")
+    assertEqual(f:GetHeight(), TITLE_H, "still the title bar's height")
+    assertEqual(f:GetWidth(), 960, "the width never moved")
+    assertTrue(not f.body:IsShown(), "the body stays hidden")
+    assertTrue(not f.footer:IsShown(), "the footer stays hidden")
+    assertTrue(mark(f):GetMinimized(), "the expand face")
+    assertEqual(mark(f).__tip, "Expand window")
+    assertEqual(stored(NS), true, "still stored folded")
+    assertTrue(f.footer.left:GetText():find("High Contrast", 1, true) ~= nil,
+        "the hidden footer already names the new skin")
+    click(f)
+    assertEqual(f:GetHeight(), 640, "an expand gives the full height back")
+    assertTrue(f.body:IsShown() and f.footer:IsShown(), "body and footer back, in the new skin")
+end)
+
 test("MIN-ST: a Widgets without Fold builds the showroom with no mark and no fold, as before", function()
     local NS, _, mock = T.enableSeen()
     local W = mock.LibStub("LibKa0s-Widgets-1.0")

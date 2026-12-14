@@ -465,7 +465,7 @@ Total.
 - widgets: under WidgetsHeader 2 the header strip cell stays empty
 - widgets: without the library's WidgetsHeader the header strip cell stays empty and nothing raises
 
-### test_showroom_fold.lua (14)
+### test_showroom_fold.lua (15)
 
 - fold characterization: the showroom opens at its fixed 960 x 640, body and footer shown
 - fold characterization: the showroom has no resize grip (a fixed size)
@@ -480,6 +480,7 @@ Total.
 - MIN-ST: a drag while folded saves the top-left, which no height moves
 - MIN-ST: the fold has no grip to hide and no secure flag; a scale change keeps it folded
 - MIN-ST: no secure children, so the showroom folds and expands in combat with no refusal
+- MIN-ST: a skin change while folded repaints the bar and leaves the window folded
 - MIN-ST: a Widgets without Fold builds the showroom with no mark and no fold, as before
 
 ### test_perf_buckets.lua (4)
@@ -1205,7 +1206,7 @@ Total.
 | test_showroom_fonts.lua | 16 |
 | test_showroom_hud.lua | 12 |
 | test_showroom_widgets.lua | 33 |
-| test_showroom_fold.lua | 14 |
+| test_showroom_fold.lua | 15 |
 | test_perf_buckets.lua | 4 |
 | test_menu_selected.lua | 4 |
 | test_sample_names.lua | 4 |
@@ -1239,4 +1240,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1013** |
+| **Total** | **1014** |
