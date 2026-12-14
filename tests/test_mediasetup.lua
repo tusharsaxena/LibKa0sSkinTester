@@ -29,8 +29,10 @@ local VENDORED = "Interface\\AddOns\\LibKa0sSkinTester\\libs\\LibKa0s\\media\\"
 --   chevron-down, chevron-up, confirm, info, move, reset, volume-high  owed from v1.85.0: the marks
 --          the library draws beside skinned controls (LibKa0s docs/releasing.md, Step 8 for v1.85.0).
 --          modules/ShowroomOverlays.lua's S.Mark sample also draws info and confirm.
-local LIBRARY_DRAWN = { "chevron-down", "chevron-up", "clear", "close", "confirm", "copy", "eye", "info",
-                        "move", "reset", "settings", "volume-high" }
+--   minimise, expand  the debug console's minimize mark (libs/LibKa0s/DebugLogWindow.lua minor 6,
+--          HeaderButtons spec.minimize: `minimise` while expanded, `expand` while folded).
+local LIBRARY_DRAWN = { "chevron-down", "chevron-up", "clear", "close", "confirm", "copy", "expand", "eye",
+                        "info", "minimise", "move", "reset", "settings", "volume-high" }
 
 -- The library files that ARE the payload, for the degraded case. Core.lua absent means every other
 -- major returns before LibStub:NewLibrary too, which makes this the whole-library-missing scenario

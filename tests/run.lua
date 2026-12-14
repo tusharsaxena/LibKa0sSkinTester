@@ -233,8 +233,8 @@ Kit.run{
         { name = "test_eol", dir = "tests/_kit/" },
         -- The US-English prose gate (localization-§5) is the kit's too, since revision 24. It
         -- was declared here as a bare "test_prose", which wired a hand-written copy under
-        -- tests/ and left this one loading zero cases; the copy is gone. This addon needs no
-        -- tests/prose_waivers.lua: nothing it ships spells a word the gate refuses.
+        -- tests/ and left this one loading zero cases; the copy is gone. tests/prose_waivers.lua
+        -- waives one word, the library's icon key for the minimize mark, in the files that name it.
         { name = "test_prose", dir = "tests/_kit/" },
         -- The layout-§1 cap gate, new in kit revision 25: every authored .lua file against the
         -- 1500-line cap, held to the census under docs/ARCHITECTURE.md's deviations register.

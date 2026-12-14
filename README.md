@@ -70,6 +70,6 @@ Bugs, feature requests and outstanding work are all tracked at [https://github.c
 ## Credits
 
 The icons come from [Open Iconic](https://github.com/iconic/open-iconic) by Waybury, under the MIT
-license: the debug console's copy, clear and close marks, the skin picker's eye and gear, and the
+license: the debug console's copy, clear, minimize and close marks, the skin picker's eye and gear, and the
 small marks drawn beside skinned controls. Only the icons the addon draws are shipped, with their
 license text beside them.
