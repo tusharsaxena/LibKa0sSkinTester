@@ -19,7 +19,7 @@ its theme, and a retired number is never reused.
 | DEGRADED-1 | Degraded install | The library-absent load |
 | SHOW-1..71 | Showroom | The window, the swatch selector, the sections, position and scale, the textures, Ka0s Default's face and bar, the addon surfaces, the library widgets, the tooltip colors and art tints, the HUD faces, the faces and widths, FontFlags and HudFontSize, the icon samples, a stored pick of the deleted Friz, Ka0s Default's header, the icon outline colors, the window edge beside the HUD's, round 5's darker header, the header on its band, every window like Loot History's, the menu cascade, the hot state, the title marks, the sample tooltip's placement, the GetFont line's color and flags, the cascade's submenu arrows, the face and HUD lines' colors, the drag handle's right-click, the disabled primary button, High Contrast's HUD shadow, a selected menu row's color, the sample tooltip through PlaceOr, the toast feed row, the badged header marks, opacity 0 closing the window, the dropped place across a reload and a scale change, the showroom's fold to its title bar, the minimize mark sample's two faces |
 | PICKER-1..28 | First-run skin picker | When and where it shows, its title, preview, Apply, close, the gear, Apply to all, one window across addons, taking it down, combat, a preview meeting another write, the reload popup, the list closing on an outside press, the title on its band, the eye's window mode, the picker over a folded showroom |
-| FOREVER-1..13 | WoW Forever | The checks re-run on a live WoW Forever client: the AddOns list, a clean load, the showroom and its sections, skins, the panel and its widgets, profiles across a full restart, the picker, the launcher and diagnostics, the default skin per client |
+| FOREVER-1..14 | WoW Forever | The checks re-run on a live WoW Forever client: the AddOns list, a clean load, the showroom and its sections, skins, the panel and its widgets, profiles across a full restart, the picker, the launcher and diagnostics, the default skin per client, the showroom's fold |
 | LOC-1 | Non-English client | Locale-dependent behavior |
 
 ## Before you start
@@ -731,6 +731,19 @@ Forever's SavedVariables are `_forever_/WTF/Account/<ACCOUNT>/SavedVariables/Lib
   SavedVariables and log in → the first-run picker and `/st show` wear **WoW Forever**, its card
   selected. On **Retail**, the same with Retail's SavedVariables → **Ka0s Default** (LibKa0s v1.94.0,
   skinning-§2). Result: passed (owner, 2026-11-08)
+- **FOREVER-14. The showroom folds to its title bar (TS-2 of `docs/test-sim/2026-12-14/`; MIN-ST, as SHOW-70
+  and SHOW-71).** In the WoW Forever skin, `/st show` → the title bar reads minimize, settings, X on its
+  right. Click the minimize mark → the window folds to its title bar (cards, sections, scrollbar and
+  footer hidden), the bar does not move, and the mark turns to a plus whose tip reads "Expand window".
+  Drag the folded bar elsewhere and click the plus → the window opens downward at 960 x 640 from where
+  the bar was dropped. Fold it, `/reload`, `/st show` → it opens folded; expand it, `/reload`, `/st
+  show` → it opens expanded. Fold it, enter combat (a training dummy) and click the mark twice → it
+  expands and folds with no error line. Scroll to Library widgets, the "HeaderButtons" cell, and click
+  its minimize mark twice → a dash, then a plus with tip "Expand window", then the dash again, and
+  nothing folds. Pick Obsidian and repeat the fold, the expand and the specimen's two faces → the same,
+  in Obsidian's mark color. Fail: no mark, a title bar that moves on a fold or an expand, anything of
+  the body or footer left showing when folded, the fold forgotten across `/reload`, a combat refusal,
+  a specimen click that folds anything, a face drawn as a blank square, or a Lua error. Result:
 
 ## Non-English client
 
