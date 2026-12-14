@@ -179,7 +179,9 @@ end)
 test("MIN-ST: no secure children, so the showroom folds and expands in combat with no refusal", function()
     local NS, mock, f = opened()
     local said = 0
-    rawset(mock.UIErrorsFrame or {}, "AddMessage", function() said = said + 1 end)
+    -- The mock has no UIErrorsFrame, so one is installed here: without it a refusal would have
+    -- nowhere to land and "no refusal line" would hold vacuously (ST-M6REV).
+    mock.UIErrorsFrame = { AddMessage = function() said = said + 1 end }
     mock.combat = true
     click(f)
     assertEqual(f:GetHeight(), TITLE_H, "folded in combat")
