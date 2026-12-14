@@ -33,9 +33,13 @@ local addonName, NS = ...
 --                        badged in sem.good, a chevron turned 180 degrees by a reversed texCoord, and
 --                        a mark built hidden (shown = false) that the eye shows and hides, so the
 --                        strip re-lays. A companion strip: no settings mark and no close. The badged
---                        art is drawn in win.bg and every square follows a skin switch. A library
---                        before WidgetsHeader 3 leaves the cell empty (minor 2 would draw every mark
---                        shown and unbadged). The showroom's own title strip is left as it was
+--                        art is drawn in win.bg and every square follows a skin switch. From
+--                        WidgetsHeader 5 (MIN-ST) the stock minimize mark (spec.minimize) takes the
+--                        corner, and a click flips its face (btn:SetMinimized), so both faces show
+--                        under every skin; it folds nothing. A library before WidgetsHeader 3 leaves
+--                        the cell empty (minor 2 would draw every mark shown and unbadged). The
+--                        showroom's own title strip carries no extras; its minimize mark folds it
+--                        (modules/Showroom.lua, THE FOLD)
 --
 -- Built only through the sample's own frames; the tooltip is the client's GameTooltip, as the drag
 -- handle draws it in every host.
@@ -296,7 +300,7 @@ local TOAST_SPEC = {
 local widgetsBody   -- the section's body, for the looks-change repaint
 
 -- The header-mark sample (ST-HB). Every icon is one this addon already declares (CLAUDE.md).
-local STRIP_W, STRIP_H = 220, 24
+local STRIP_W, STRIP_H = 240, 24   -- 240 from MIN-ST: five marks and the title, with a gap
 local STRIP_CAPTION = "HeaderButtons (badges: icon.tint, sem.good; a turned crop; a hidden mark)"
 
 --- The Widgets major, only where its header marks carry a badge, a crop and a shown flag.
@@ -320,7 +324,12 @@ local function headerStrip(g, body, paint)
         local hidden = hb.extras.hidden
         hidden:SetShownState(not hidden:GetShownState())
     end
-    hb = W.HeaderButtons(bar, { owner = addonName, companion = true, close = false, extras = {
+    -- The minimize specimen (MIN-ST, WidgetsHeader 5): a click turns its face and folds nothing.
+    local minimize = type(W.Fold) == "function" and {
+        get = function() return false end,
+        onClick = function(btn) btn:SetMinimized(not btn:GetMinimized()) end,
+    } or nil
+    hb = W.HeaderButtons(bar, { owner = addonName, companion = true, close = false, minimize = minimize, extras = {
         { key = "toggle", icon = "eye", tip = "Show or hide the hidden mark", onClick = toggle },
         { key = "badged", icon = "copy", badge = true, tip = "Badged in icon.tint" },
         { key = "token", icon = "confirm", badge = "sem.good", tip = "Badged in sem.good" },

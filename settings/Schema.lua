@@ -177,6 +177,20 @@ add{
     default = C.skin.pickerSeen,
 }
 
+-- The showroom's folded state (MIN-ST; standalone-windows' *The minimize mark*): the minimize mark on
+-- its title bar writes it through this seam and the row's onChange lays the fold out. Stored in the
+-- profile like a Lock. Skip-render and drawn by no tab: it rides the Skin tab's group with the other
+-- stored state no control sets (`skin.pickerSeen`), so the Master controls block stays exactly the
+-- composed one; `section` puts it under general in `/st list`, beside Scale and Opacity.
+add{
+    section = "general",  group = "Appearance",
+    path    = "minimized",  type = "bool",  widget = "CheckBox",  skipRender = true,
+    label   = "Showroom minimized",
+    tooltip = "Whether the skin showroom is folded to its title bar. Its minimize mark sets it.",
+    default = C.minimized,
+    onChange = function() if NS.Showroom and NS.Showroom.ApplyFold then NS.Showroom.ApplyFold() end end,
+}
+
 -- ---------------------------------------------------------------------------
 -- Session-only paths (WhatGroup WG-12 / debug-logging-§5)
 -- ---------------------------------------------------------------------------

@@ -530,7 +530,9 @@ end)
 --- One page, so one entry. LibKa0sSkinTester registers a single settings sub-page ("general"); every row
 --- carries `section` for `/st list` and `group` for the tab, and no row is hidden.
 local PARTITION = {
-    general = { { "Master controls", 5 }, { "Appearance", 8 } },
+    -- Appearance's 9 include the two skip-render state rows it carries, skin.pickerSeen and the
+    -- showroom's `minimized` (MIN-ST); no tab draws either.
+    general = { { "Master controls", 5 }, { "Appearance", 9 } },
 }
 
 test("settings: the page's tabs are the designed ones, in order, at the designed size",
@@ -753,6 +755,7 @@ local STORED_SETTINGS = {
     "alpha = number|1|0|1|0.05|general|false",
     "enabled = bool|true|nil|nil|nil|general|false",
     "global.minimap.shown = bool|true|nil|nil|nil|general|false",
+    "minimized = bool|false|nil|nil|nil|general|false",
     "scale = number|1|0.5|2|0.05|general|false",
     "skin.font = string||nil|nil|nil|skin|false",
     "skin.ignoreFonts = bool|false|nil|nil|nil|skin|false",

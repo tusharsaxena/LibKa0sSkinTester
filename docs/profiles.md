@@ -8,7 +8,7 @@ AceDBOptions' controls (`settings/Profiles.lua`), and `/st profile [name]` lists
 Everything in [`schema.md`](./schema.md)'s Profile table: `enabled`, the showroom's scale and
 opacity, the skin (`skin.source`, `skin.skin`, its Scope, `skin.ignorePanel` (off by default in this
 addon, a documented deviation, SR2-STP) and `skin.ignoreFonts`, its overrides, `skin.font` and `skin.texture`, and its Font outline,
-`skin.outline`) and `skin.pickerSeen`. So a profile can carry
+`skin.outline`), `skin.pickerSeen` and whether the showroom is folded to its title bar (`minimized`). So a profile can carry
 a skin: switching profiles switches the skin the showroom shows.
 
 ## What survives a switch, a copy or a reset
@@ -21,6 +21,7 @@ position, and the schema stamp.
 `core/LibKa0sSkinTester.lua`'s `reloadProfile`, for switch, copy and reset alike: a skin picker up or
 queued is taken down with nothing written, migrations run, open panels refresh, the latch is re-set
 from the incoming `enabled`, the incoming skin, its Scope, its overrides and its Font outline are
-applied, the showroom's scale and opacity are re-applied, and the skin picker is asked for again.
+applied, the showroom's scale and opacity are re-applied and its fold is laid from the incoming
+`minimized` (expanded on a new or reset profile), and the skin picker is asked for again.
 One debug line per event, written
 by the profile-event handler.

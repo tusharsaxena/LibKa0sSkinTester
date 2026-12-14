@@ -9,6 +9,9 @@ NS.C = {
     enabled = true,          -- master switch
     scale   = 1,             -- the showroom's scale   (0.5 .. 2)
     alpha   = 1,             -- the showroom's opacity (0 .. 1)
+    -- The showroom folded to its title bar by its minimize mark (MIN-ST), stored like a Lock. A
+    -- profile from before it has no key and opens expanded.
+    minimized = false,
     skin = {
         source = "ka0s",     -- where the look comes from: Ka0s skins, or EllesmereUI
         skin   = NS.DEFAULT_SKIN or "ka0s", -- the Ka0s skin worn: WoW Forever on Forever, else Ka0s Default

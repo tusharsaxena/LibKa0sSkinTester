@@ -10,6 +10,7 @@ capture ring, outside AceDB, written only by the harness).
 | `enabled` | bool | `true` | Master controls (composed) | The `disabled` hold on the latch |
 | `scale` | number | `1` | Master controls (composed) | The showroom's scale, 0.5 to 2 |
 | `alpha` | number | `1` | Master controls (composed) | The showroom's opacity; at `0` the showroom closes and will not open (LKST-16) |
+| `minimized` | bool | `false` | none (skip-render) | The showroom folded to its title bar (MIN-ST), stored like a Lock and set by the minimize mark on its title bar or `/st set minimized`; a profile from before it has no key and opens expanded. A fold never writes the window's place or size |
 | `skin.source` | string | `ka0s` | Skin | `ka0s` or `eui` |
 | `skin.skin` | string | `NS.DEFAULT_SKIN`: `forever` on WoW Forever, `ka0s` on Retail (LibKa0s v1.94.0, skinning-§2) | Skin | Any registered Ka0s skin key; an unregistered one applies the client's default |
 | `skin.font` | string | `""` | Skin (Font and texture) | A LibSharedMedia font key over the skin's own (`Skin:SetOverride`); `""` is the skin's own. No `values`: the keys are whatever media packs registered |
@@ -19,7 +20,9 @@ capture ring, outside AceDB, written only by the harness).
 | `skin.ignoreFonts` | bool | `false` | Skin (Scope) | Leave every font the client's; the skin still colors text, and a font override has no effect |
 | `skin.pickerSeen` | bool | `false` | none (skip-render) | The first-run skin picker was closed on this profile (Apply, the gear, the close control, Escape, or another addon's Apply to all); set by its `onClose` |
 
-Defaults live in `defaults/Profile.lua` (`NS.C`); each row reads its default from there. Every
+Defaults live in `defaults/Profile.lua` (`NS.C`); each row reads its default from there. `minimized` sits in the
+Skin tab's group with `skin.pickerSeen`, the other stored state no control draws, so the Master controls block
+stays exactly the composed one; its `section` is `general`, so `/st list` shows it beside Scale and Opacity. Every
 `skin.*` row is `skipRender`: the library's Skin tab (keyed `Appearance`) draws them, and they stay
 schema rows so the defaults resolve, every reset reaches them and `/st get|set` addresses them. The
 tab writes them only through `NS.WriteSkinChoice`.
