@@ -1,0 +1,8 @@
+PASS_AFTER_FIX (independent review of TS-0..TS-6, feat/2026-12-14-test-sim)
+- No test mode/sim exists by design; the fold is covered by suite cases + smoke rows, no data reaches the bus or SavedVariables beyond the existing minimized row.
+- Mutation-checked in a scratch copy: TS-1 red when Show skips the stored fold; TS-3 red when a redraw re-shows body/footer; TS-4 red when ResetPosition skips the fold lay.
+- No sample names, no spell/item ids, nothing client-gated needed (fold is client-neutral); FOREVER-14 covers the live Forever client.
+- Smoke rows PICKER-28, FOREVER-14, SHOW-72, SHOW-73 have blank Results; index ranges and change note correct.
+- Counts right: README badge and docs/test-cases.md 1015 (regenerated list identical); no libs/ or tests/_kit/ edits; eol intact; files well under 1500 lines.
+- Fixed (TS-REV): docs/slash-dispatch.md had the dispatcher-refusals sentence appended to the end of the new fold paragraph; moved back to the verbs paragraph.
+- Gate: Retail 1015/0 (1 skip), Forever 1015/0 (1 skip), luacheck 0/0.
