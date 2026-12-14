@@ -54,6 +54,6 @@ Phase 2a's calls (no test mode, state word or scenario for an addon that has nei
 | TS-1 | Done | 4f00112 | 1013/0 · 1013/0 · 0/0 | Red under a preview enter that writes `minimized = false` (scratch copy). PICKER-28 added; badge and test-cases.md 1012 to 1013. |
 | TS-2 | Done | 1bad3a0 | 1013/0 · 1013/0 · 0/0 | Smoke only; no case (the fold cases already run under the Forever kit profile). FOREVER-14 added and the index range moved here. |
 | TS-3 | Done | 5987b66 | 1014/0 · 1014/0 · 0/0 | Red under a section redraw that re-shows the body and footer (scratch copy). No smoke row beyond SHOW-70; badge and test-cases.md to 1014. |
-| TS-4 | Done | `TS-4:` (this commit) | 1015/0 · 1015/0 · 0/0 | Red under a reset that applies the fold without the full-height top-left pin (scratch copy: CENTER/CENTER). The case models the frame and title bar edges off the anchor, since the mock answers 0 for every edge. SHOW-72 added; badge and test-cases.md to 1015. |
-| TS-5 | Not started | | | |
+| TS-4 | Done | 69761e4 | 1015/0 · 1015/0 · 0/0 | Red under a reset that applies the fold without the full-height top-left pin (scratch copy: CENTER/CENTER). The case models the frame and title bar edges off the anchor, since the mock answers 0 for every edge. SHOW-72 added; badge and test-cases.md to 1015. |
+| TS-5 | Done | `TS-5:` (this commit) | 1015/0 · 1015/0 · 0/0 | Smoke only; both routes are already pinned by "MIN-ST: `/st set minimized` and Reset all settings reach the fold through the schema seam". SHOW-73 added. |
 | TS-6 | Not started | | | |
