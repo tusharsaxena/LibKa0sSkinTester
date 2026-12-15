@@ -103,7 +103,10 @@ and the eye closed it. A picker opened from the showroom's own "Show the picker"
 and leaves it so. The picker and the eye call `NS.Showroom.Show`, `NS.Showroom.Hide` and
 `NS.Showroom.IsShown`, the calls `/st show`, the launcher's Show window entry and the key binding make,
 so the stand-down refusal still applies. The showroom's shown state is not stored, so a `/reload` while
-the picker is up leaves nothing behind.
+the picker is up leaves nothing behind. Its folded state is (the profile's `minimized`, MIN-ST), and the
+preview leaves it alone: over a profile that stores the showroom folded, the picker opens it as its
+title bar, the eye lit, and the close puts it back to closed with `minimized` unchanged
+(`tests/test_skin_picker_preview.lua`, PICKER-28). The player expands it with the mark's plus.
 
 A write on the Skin tab while the window is up first drops a preview left unapplied here, so the
 profile never stores what the picker only previewed.

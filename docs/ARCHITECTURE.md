@@ -146,7 +146,9 @@ Left where they are, outside the rule's reach (*What it does not bind*):
 
 Every `.md` under `docs/` appears in exactly one table below (`documentation-§3`). Frozen and
 generated directories are named once each and never enumerated per run: `docs/audits/`,
-`docs/reviews/`, `docs/automated-tests/`, `docs/revendor/`, `docs/perf-analysis/`.
+`docs/reviews/`, `docs/automated-tests/`, `docs/revendor/`, `docs/perf-analysis/`, `docs/test-sim/`
+(the dated test and sim re-look bundles of `/dev-copilot:wow-test-sim-mode-data`, frozen once
+executed apart from their `04_PLAN.md` ledger).
 
 ### Required (documentation-§3, Tier 1)
 
