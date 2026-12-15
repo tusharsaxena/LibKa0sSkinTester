@@ -169,10 +169,14 @@ test("settings: schema paths are unique", function()
 end)
 
 test("settings: every schema row carries a tooltip", function()
+    -- The Window tab's rows are the library's (O.FadeRows, FF-2) and carry their tooltip as `desc`,
+    -- which the library's widget makers read when `tooltip` is absent (OptionsWidgets: `row.tooltip
+    -- or row.desc`). The host never patches them (options-ui-§24), so either field counts.
     local NS = T.newAddon()
     for _, def in ipairs(NS.addon.Settings.Schema) do
-        assertEqual(type(def.tooltip), "string", "no tooltip for " .. def.path)
-        assertTrue(#def.tooltip > 0, "empty tooltip for " .. def.path)
+        local tip = def.tooltip or def.desc
+        assertEqual(type(tip), "string", "no tooltip for " .. def.path)
+        assertTrue(#tip > 0, "empty tooltip for " .. def.path)
     end
 end)
 
@@ -532,7 +536,8 @@ end)
 local PARTITION = {
     -- Appearance's 9 include the two skip-render state rows it carries, skin.pickerSeen and the
     -- showroom's `minimized` (MIN-ST); no tab draws either.
-    general = { { "Master controls", 5 }, { "Appearance", 9 } },
+    -- Window's 3 are the library's fade rows (O.FadeRows, FF-2, options-ui-§24).
+    general = { { "Master controls", 5 }, { "Window", 3 }, { "Appearance", 9 } },
 }
 
 test("settings: the page's tabs are the designed ones, in order, at the designed size",
@@ -582,7 +587,7 @@ test("settings: every row's group is one of the designed tabs", function()
     -- The partition case above pins the counts; this one pins the NAMES, so a typo'd group on a
     -- new row reads as "Notificatons is not a tab" rather than as a count that happens to still add up.
     local NS = T.newAddon()
-    local known = { ["Master controls"] = true, Appearance = true }
+    local known = { ["Master controls"] = true, Window = true, Appearance = true }
     for _, row in ipairs(NS.addon.Settings.Schema) do
         assertTrue(known[row.group] == true, row.path .. " is filed under " .. tostring(row.group))
     end
@@ -754,6 +759,9 @@ end)
 local STORED_SETTINGS = {
     "alpha = number|1|0|1|0.05|general|false",
     "enabled = bool|true|nil|nil|nil|general|false",
+    "general.fade = bool|true|nil|nil|nil|general|false",
+    "general.fadeIn = number|0.2|0|1|0.05|general|false",
+    "general.fadeOut = number|0.2|0|1|0.05|general|false",
     "global.minimap.shown = bool|true|nil|nil|nil|general|false",
     "minimized = bool|false|nil|nil|nil|general|false",
     "scale = number|1|0.5|2|0.05|general|false",

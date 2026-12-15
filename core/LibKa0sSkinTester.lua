@@ -73,6 +73,18 @@ function Tester:OnInitialize()
     -- Before anything reads the profile (savedvariables-§1). Idempotent.
     self:RunMigrations()
 
+    -- The fade settings (the General page's Window tab, FF-2): the fader reads the live profile's
+    -- general table at every show and hide, so a write or a profile switch needs nothing more. The
+    -- showroom and the library's own windows (the debug console, the copy window, the perf panel,
+    -- the skin picker) all fade by it.
+    local W = LibStub("LibKa0s-Widgets-1.0", true)
+    if W and type(W.RegisterFade) == "function" then
+        W.RegisterFade(addonName, function()
+            local p = self.db and self.db.profile
+            return p and p.general
+        end)
+    end
+
     if self.db.RegisterCallback then
         -- A reset is logged here, once (debug-logging-§10): AceDB replacing the whole profile is not
         -- a write through the seam. N is the count Helpers.RestoreAllDefaults hands over.

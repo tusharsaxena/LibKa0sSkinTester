@@ -131,11 +131,11 @@ end)
 
 -- ── The General page's Keybindings tab (options-ui-§20) ──────────────────────────────────────
 
-test("keybinds: the General strip ENDS in Keybindings, after Appearance", function()
+test("keybinds: the General strip ENDS in Keybindings, after Window and Appearance", function()
     -- red under: no opts.tabs entry, a `before` that pulls it forward, or a relabeled tab.
     local NS, mock, keys = openGeneral()
     assertTrue(type(keys) == "table" and #keys > 0, "General drew no tab strip")
-    assertEqual(table.concat(keys, " | "), "Master controls | Appearance | Keybindings",
+    assertEqual(table.concat(keys, " | "), "Master controls | Window | Appearance | Keybindings",
         "the strip, in order")
     assertEqual(keys[1], NS.addon.Settings.Helpers.MASTER_GROUP, "Master controls stays first")
     assertTrue(tabButton(mock, "Keybindings") ~= nil, "labeled exactly Keybindings")

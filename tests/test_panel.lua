@@ -524,9 +524,10 @@ end)
 -- The General page, as this addon composes it
 -- ---------------------------------------------------------------------------
 
-test("panel: General's strip is Master controls, Skin, then Keybindings", function()
+test("panel: General's strip is Master controls, Window, Skin, then Keybindings", function()
+    -- red under: no Window tab (FF-2, options-ui-§24).
     local _, _, mock = openGeneral()
-    for _, label in ipairs({ "Master controls", "Skin", "Keybindings" }) do
+    for _, label in ipairs({ "Master controls", "Window", "Skin", "Keybindings" }) do
         assertTrue(tabButton(mock, label) ~= nil, "a tab labeled " .. label)
     end
     assertNil(tabButton(mock, "Notifications"), "no tab of another addon's")
