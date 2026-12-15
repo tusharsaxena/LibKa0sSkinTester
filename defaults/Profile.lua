@@ -12,6 +12,14 @@ NS.C = {
     -- The showroom folded to its title bar by its minimize mark (MIN-ST), stored like a Lock. A
     -- profile from before it has no key and opens expanded.
     minimized = false,
+    -- The General page's Window tab (FF-2, LibKa0s#98, options-ui-§24): how the showroom and the
+    -- library's windows fade in and out. The library's defaults (lib.FadeDefaults()), written here as
+    -- literals so a library-absent load stores the same shape. New keys: no schema step.
+    general = {
+        fade    = true,      -- Fade windows and displays
+        fadeIn  = 0.2,       -- Fade-in duration, seconds (0 .. 1; 0 is no fade)
+        fadeOut = 0.2,       -- Fade-out duration, seconds (0 .. 1; 0 is no fade)
+    },
     skin = {
         source = "ka0s",     -- where the look comes from: Ka0s skins, or EllesmereUI
         skin   = NS.DEFAULT_SKIN or "ka0s", -- the Ka0s skin worn: WoW Forever on Forever, else Ka0s Default

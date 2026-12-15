@@ -1,6 +1,6 @@
 local addonName, NS = ...
 -- settings/Panel.lua — the settings pages: the landing page's spec, the General page (Master
--- controls, Skin, Keybindings), the first-run skin picker and the settings-category registration.
+-- controls, Window, Skin, Keybindings), the first-run skin picker and the settings-category registration.
 --
 -- LOAD-BEARING: after settings/OptionsSetup.lua, whose instance this file calls at file scope
 -- (MasterControls, AppearanceTab, KeybindingsTab, ResetAllTooltip), and after modules/Showroom.lua,
@@ -87,6 +87,17 @@ for _, row in ipairs(MASTER_ROWS) do
 end
 Settings.StampClosureRows(MASTER_ROWS)
 NS.SchemaRuntime.AddRows(MASTER_ROWS, 1)
+
+-- ── the Window tab (options-ui-§24; FF-2, LibKa0s#98) ────────────────────────────────────────
+-- The library's three fade rows, composed and never hand-written: Fade windows and displays,
+-- Fade-in duration (s), Fade-out duration (s), at general.fade, general.fadeIn and general.fadeOut
+-- in the profile. The fader reads them back through the W.RegisterFade call in OnInitialize
+-- (core/LibKa0sSkinTester.lua), at every show and hide, so a write needs no onChange. The rows go
+-- straight after Master controls, so the tab sits before Skin and Keybindings (the strip follows
+-- the schema's group order). With LibKa0s absent the stub's FadeRows answers no rows.
+local FADE_ROWS = Helpers.FadeRows{ base = "general" }
+for _, row in ipairs(FADE_ROWS) do row.section = "general" end
+NS.SchemaRuntime.AddRows(FADE_ROWS, #MASTER_ROWS + 1)
 
 local AFTER_GROUP = {}
 if Helpers.MASTER_GROUP then AFTER_GROUP[Helpers.MASTER_GROUP] = MASTER_TAIL end

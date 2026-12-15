@@ -42,13 +42,28 @@ tracked source against both clients' API sets.
 One schema (`settings/Schema.lua`) drives the panel, the `/st list|get|set|reset` CLI and the
 defaults, over one write seam, `NS.SchemaRuntime.Set` (LibKa0s-Schema-1.0, or the host stub in
 `settings/SchemaSetup.lua`). Rows: the composed Master controls (`enabled`, `scale`, `alpha`, the
-session-only `state.debugConsole`, the global `global.minimap.shown`), the eight Skin tab rows
+session-only `state.debugConsole`, the global `global.minimap.shown`), the Window tab's composed fade rows
+(`general.fade`, `general.fadeIn`, `general.fadeOut`, FF-2), the eight Skin tab rows
 (`skin.source`, `skin.skin`, the overrides `skin.font` and `skin.texture`, the font outline `skin.outline`, the Scope's `skin.ignorePanel`,
 `skin.ignoreFonts`, and the picker's `skin.pickerSeen`), and the showroom's folded state `minimized` (MIN-ST, skip-render,
 written by its minimize mark). The one piece of state outside the seam is the showroom window's
 position, `db.global.windows.LibKa0sSkinTesterShowroom`, written only by `NS.Windows.Save` from the
 window's drag stop and cleared by `NS.Windows.Forget` (Reset position), both in `core/Util.lua`.
 Every path, default and the migration seam: [`schema.md`](./schema.md).
+
+### The fade (LibKa0s#98, FF-2)
+
+The showroom fades in on every show and out on every hide through `LibKa0s-Widgets-1.0`'s fader
+(`modules/Showroom.lua`, THE FADE; standalone-windows' *Fading in and out*). Its fader is attached at
+the build, owned by this addon, with the Master opacity as its resting alpha (read live, and pushed by
+`ApplyWindowSettings` through `SetRestingAlpha`). `NS.Showroom.IsShown` answers the fader's logical
+state, so a toggle pressed during a fade-out reverses it. The speed is the General page's Window tab
+(`general.fade`, `general.fadeIn`, `general.fadeOut`), registered once in `OnInitialize` with
+`W.RegisterFade`, which the library's own windows (the debug console, the copy window, the perf panel,
+the skin picker's fade-in) read too. Escape hides at once. The showroom is not secure, so it fades both
+ways in combat, though a fade-out under way when combat starts finishes at once. Its samples are
+specimens, not windows or displays, and do not fade. Without the library's fader the window shows and
+hides at once.
 
 ## Message Bus
 

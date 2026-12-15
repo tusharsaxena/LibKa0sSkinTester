@@ -5,7 +5,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-1015%2F1015_passing-green)
+![Tests](https://img.shields.io/badge/Tests-1024%2F1024_passing-green)
 
 Skin Tester is a fitting room for the Ka0s skins. Pick a skin and one window shows you what that skin does to buttons, tabs, lists, scrollbars, tooltips and everything else it can paint, so you don't have to open five other addons to see how a scrollbar came out.
 
@@ -18,6 +18,8 @@ Supports Retail and WoW Forever.
 `/st show` opens or closes the showroom, and `/st` on its own opens the settings; `/skintester` works the same way. A left-click on the minimap button opens the settings, and its right-click menu has Show window and Open skin selector. You can also bind a key to the showroom under the Ka0s Skin Tester header in the game's Keybindings menu. If another addon already answers to `/st`, the tester tells you once when you log in and leaves `/st` to that addon.
 
 Across the top of the showroom is a row of nine cards, one per Ka0s skin, each with four color swatches. Click one and the window repaints in it. The choice, also on the General page's Skin tab, is saved with your profile. Below the cards the window scrolls through everything a skin can paint: window chrome, controls, lists, text, panels and overlays, the extras an addon can ask a skin for, the widgets every Ka0s addon shares, the skin's colors, the bar textures, and every skin's body, title and HUD fonts with how wide its text measures against Ka0s Default (`/st widths` writes the same numbers to the debug window). A small label under each sample names the part it shows; the full list is in [docs/scope.md](docs/scope.md).
+
+The showroom fades in when it opens and out when it closes, and so do the tester's debug, copy and perf windows. The General page's Window tab sets how: untick "Fade windows and displays" to have them appear and vanish at once, or set the fade-in and fade-out durations (0.2 seconds each by default, 0 for no fade). Pressing the showroom's toggle again while it fades out brings it back.
 
 The minimize mark on the showroom's title bar, beside the gear, folds the window to its title bar, and the same mark expands it again. The window keeps its place and size, and it opens folded or expanded as you left it on that profile.
 

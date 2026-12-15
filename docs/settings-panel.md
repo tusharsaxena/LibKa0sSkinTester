@@ -6,7 +6,7 @@ login; each page's body builds on its first show.
 | Page | Covers |
 |---|---|
 | Ka0s Skin Tester (landing) | The logo, the TOC notes and the slash command list, drawn by the library's `BuildLandingPage` |
-| General | One tab strip: Master controls, Skin (the library's `Appearance` tab) and Keybindings |
+| General | One tab strip: Master controls, Window, Skin (the library's `Appearance` tab) and Keybindings |
 | Profiles | AceDBOptions' profile controls (`settings/Profiles.lua`), skinned through `NS.SkinPaintAceTree` |
 
 ## The tree
@@ -20,6 +20,11 @@ login; each page's body builds on its first show.
     player opens, not a positionable display. No Sim mode box either: the library draws it only
     for a host that passes `isSimMode` and `toggleSim` (OptionsCompose minor 19), and this addon
     has no simulation (PANEL-19).
+  - **Window** (options-ui-§24; FF-2, LibKa0s#98), the library's three rows from `O.FadeRows{ base =
+    "general" }`: "Fade windows and displays" (on), "Fade-in duration (s)" and "Fade-out duration (s)"
+    (0.2 each, 0 to 1 in 0.05 steps, 0 is no fade; both gray while the fade is off). They set how the
+    showroom and the library's own windows (the debug console, the copy window, the perf panel; the skin
+    picker fades in only) fade, read at every show and hide.
   - **Skin** (the library's own tab, keyed `Appearance` and labeled "Skin"): the skin source;
     "Look", with the library's note and the nine skins (the tab's own name is not repeated); "Font
     and texture" (two preview pickers, each row in its face or beside its bar, each list led by

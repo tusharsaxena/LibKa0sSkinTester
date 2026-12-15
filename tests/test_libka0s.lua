@@ -659,7 +659,9 @@ function()
 
     local composed = 0
     for _, row in ipairs(full.addon.Settings.Schema) do
-        if row.group == "Master controls" then composed = composed + 1 end
+        -- The Master controls block and the Window tab's fade rows (FF-2), both composed and both
+        -- spliced at the head.
+        if row.group == "Master controls" or row.group == "Window" then composed = composed + 1 end
     end
     assertTrue(composed > 0, "the composed block is in the full schema")
     assertEqual(#without.addon.Settings.Schema, #full.addon.Settings.Schema - composed,

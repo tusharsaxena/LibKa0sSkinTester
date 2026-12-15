@@ -178,6 +178,9 @@ if not lib then
         return { key = "Appearance", label = "Skin", before = "Keybindings", render = function() end }
     end
     H.AppearanceRows       = function() return nil end
+    -- The Window tab's fade rows (LibKa0s v1.134.0, OptionsAppearance minor 9): no panel on this
+    -- path, so no rows.
+    H.FadeRows             = function() return {} end
     -- The first-run skin picker (LibKa0s v1.79.0, OptionsSkinPicker minor 1): no window on this
     -- path, so SkinPicker answers a lone nil (never the live picker's nil, "queued": nothing waits
     -- here) and HideSkinPicker does nothing.

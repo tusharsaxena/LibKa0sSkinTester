@@ -27,7 +27,10 @@ base mock. The kit's own suites (`test_eol`, `test_prose`, `test_layout_cap`,
 `test_diagnostics_contract`, `test_lizard_sighted`, `test_skin_values`, `test_skin_switch`,
 `test_client_globals`, `test_toc_paths`) are declared by their directory.
 
-The vendored kit is revision 75 (`Kit.VERSION` in `tests/_kit/framework.lua`), from LibKa0s v1.133.0; the kit is unchanged since v1.132.0.
+The vendored kit is revision 76 (`Kit.VERSION` in `tests/_kit/framework.lua`), from LibKa0s v1.134.0. Its `mock_base` sets
+`LIBKA0S_FADE_MODE = "instant"`, so every window fade completes inside its show or hide call; a case that
+watches the ramp sets `W.FadeMode("live")` and steps it with `W.FadeStep(seconds)`, as
+`tests/test_showroom_fade.lua` does for the showroom, restoring with an explicit `W.FadeMode(nil)`.
 Revision 68 added `test_toc_paths` (toc-file-§5): every `core/`, `modules/` and `settings/` path a TOC
 comment names must exist on disk. `test_client_globals` checks the tracked source against both
 clients' API sets, so a call of a global one client lacks fails.

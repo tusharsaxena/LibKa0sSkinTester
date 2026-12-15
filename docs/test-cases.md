@@ -484,6 +484,18 @@ Total.
 - MIN-ST: Reset position while folded centers the expanded window's place and stays folded
 - MIN-ST: a Widgets without Fold builds the showroom with no mark and no fold, as before
 
+### test_showroom_fade.lua (9)
+
+- fade: the General page carries the Window tab's three library rows, in order
+- fade: a new profile stores the fade on, 0.2 s in and 0.2 s out
+- fade: the fader reads this addon's profile, so a setting write takes at once
+- fade: the showroom fades in on show and ends at its Master opacity
+- fade: the showroom fades out on hide, reads hidden at once and keeps its opacity after
+- fade: a second toggle during the fade-out reverses it rather than hiding again
+- fade: a duration of 0 shows and hides the showroom at once
+- fade: with the fade off the showroom shows and hides at once
+- fade: an opacity change while shown is the fader's resting alpha, kept through the next fade
+
 ### test_perf_buckets.lua (4)
 
 - perf buckets: with a capture recording, the first Show notes `build` once
@@ -621,7 +633,7 @@ Total.
 - panel: a dirty landing page re-renders in place instead of stacking a second copy
 - panel: the landing page is drawn by the library's BuildLandingPage, logo and commands
 - panel: the header Defaults tooltip is the library's Reset all settings wording (WHA-L12)
-- panel: General's strip is Master controls, Skin, then Keybindings
+- panel: General's strip is Master controls, Window, Skin, then Keybindings
 - panel: Master controls holds only the rows this addon has state for
 - panel: the scale slider commits on release, through the write seam
 - panel: unticking Enable stands the addon down through the row's onChange
@@ -713,7 +725,7 @@ Total.
 
 - keybinds: Bindings.xml files every binding in the addon's own category, labeled, brand-titled
 - keybinds: NS.BINDINGS is the one table, Show window first, each with a localized tooltip
-- keybinds: the General strip ENDS in Keybindings, after Appearance
+- keybinds: the General strip ENDS in Keybindings, after Window and Appearance
 - keybinds: the tab's rows are NS.BINDINGS in order, labeled with the BINDING_NAME_ text
 - keybinds: a key bound through the tab is the client's key (GetBindingKey), saved to the set in force
 - keybinds: a key set on the client's page shows in the tab after UPDATE_BINDINGS
@@ -1208,6 +1220,7 @@ Total.
 | test_showroom_hud.lua | 12 |
 | test_showroom_widgets.lua | 33 |
 | test_showroom_fold.lua | 16 |
+| test_showroom_fade.lua | 9 |
 | test_perf_buckets.lua | 4 |
 | test_menu_selected.lua | 4 |
 | test_sample_names.lua | 4 |
@@ -1241,4 +1254,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1015** |
+| **Total** | **1024** |

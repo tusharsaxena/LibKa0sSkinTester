@@ -401,6 +401,29 @@ local function buildMarks(f, bar)
     return close, { close }
 end
 
+--- The Master Opacity value; at 0 or below the window would be invisible yet still take the mouse.
+local function opacity()
+    local p = profile() or {}
+    return tonumber(p.alpha) or 1
+end
+
+-- ── THE FADE (FF-2, LibKa0s#98) ──────────────────────────────────────────────────────────────
+--
+-- standalone-windows' *Fading in and out* (WowAddonStandards v2.133.0): the window fades in on every
+-- show and out on every hide through LibKa0s-Widgets-1.0's fader, owned by this addon, so the General
+-- page's Window tab (general.fade, fadeIn, fadeOut; core/LibKa0sSkinTester.lua registers them) sets
+-- its speed. Its resting alpha is the Master opacity, read live, so a fade-in ends at it and a
+-- fade-out puts it back on the hidden frame. Every show and hide goes through the fader (a bare
+-- Show during a fade-out would still end in the fader's Hide), and R.IsShown answers the LOGICAL
+-- state: false from the start of a fade-out, so a second toggle then reverses it. Escape hides at
+-- once (UISpecialFrames); the fader sees that at its next step. Without the library's fader the
+-- window shows and hides at once, as before.
+local function attachFader(f)
+    local W = LibStub and LibStub("LibKa0s-Widgets-1.0", true)
+    if not (W and type(W.Fader) == "function") then return nil end
+    return W.Fader(f, { owner = addonName, alpha = function() return opacity() end })
+end
+
 local function build()
     local t0 = Perf.on and debugprofilestop()
     local f = CreateFrame("Frame", WINDOW_NAME, UIParent, "BackdropTemplate")
@@ -411,6 +434,7 @@ local function build()
     f:SetMovable(true)
     f:EnableMouse(true)
     f:Hide()
+    f.fader = attachFader(f)
     if not NS.Windows.Restore(WINDOW_NAME, f) then anchorDefault(f) end
 
     local bar = CreateFrame("Frame", nil, f, "BackdropTemplate")
@@ -477,12 +501,6 @@ local function build()
     return f
 end
 
---- The Master Opacity value; at 0 or below the window would be invisible yet still take the mouse.
-local function opacity()
-    local p = profile() or {}
-    return tonumber(p.alpha) or 1
-end
-
 --- Applies the Master controls' scale and opacity to a built window; a no-op before the first open.
 --- A saved place is re-anchored at the new scale, so the window keeps its screen point.
 --- At opacity 0 the window closes rather than sit invisible over 960x640 of the screen, taking every
@@ -492,7 +510,9 @@ function R.ApplyWindowSettings()
     local p = profile() or {}
     frame:SetScale(tonumber(p.scale) or 1)
     NS.Windows.Restore(WINDOW_NAME, frame)   -- the saved screen point, at the new scale
-    frame:SetAlpha(opacity())
+    -- The fader's resting alpha (THE FADE): a shown window takes it at once and a fade-in under way
+    -- ends at it. A bare SetAlpha would be overwritten at the next fade.
+    if frame.fader then frame.fader:SetRestingAlpha(opacity()) else frame:SetAlpha(opacity()) end
     if opacity() <= 0 then return R.Hide() end
     if frame:IsShown() and owesLay(frame) then layFold(frame) end   -- a hidden one is laid at its show
 end
@@ -530,8 +550,11 @@ function R.Section(key)
     return frame and frame.content.sections[key]
 end
 
+--- Whether the window is open: the fader's LOGICAL state (false while it fades out), THE FADE.
 function R.IsShown()
-    return frame ~= nil and frame:IsShown() == true
+    if frame == nil then return false end
+    if frame.fader then return frame.fader:IsShown() == true end
+    return frame:IsShown() == true
 end
 
 --- Opens the window, unless the addon is stood down or the opacity is 0, in which case the refusal
@@ -548,7 +571,8 @@ function R.Show()
         escListed = true
         table.insert(UISpecialFrames, WINDOW_NAME)
     end
-    f:Show()
+    -- Through the fader (THE FADE): a fade-in, or the reversal of a fade-out under way.
+    if f.fader then f.fader:Show() else f:Show() end
     -- Shown first, so a folded window's top-left pin reads where the expanded one sits.
     if owesLay(f) then layFold(f) end
     syncBar()
@@ -556,8 +580,8 @@ function R.Show()
 end
 
 function R.Hide()
-    if frame and frame:IsShown() then
-        frame:Hide()
+    if R.IsShown() then
+        if frame.fader then frame.fader:Hide() else frame:Hide() end
         NS.Debug("Showroom", "hidden")
     end
 end
