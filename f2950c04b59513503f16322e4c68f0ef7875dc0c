@@ -1,0 +1,8 @@
+FF-REV PASS (independent review, 2026-12-15): gate green on retail+forever (1024 passed, 0 failed, 1 skipped) and luacheck 0/0; libs/LibKa0s and tests/_kit byte-identical to LibKa0s v1.134.0 (icons and callout sounds pruned per the declaration, as on master).
+- Showroom (the only standalone window) routed through W.Fader with the Master opacity as live resting alpha; Show/Hide/Toggle/IsShown and the launcher and picker preview read the logical state; Escape handled by the fader's frame:IsShown check.
+- Window tab on General after Master controls, before Skin and Keybindings; library labels, defaults 0.2/0.2/on, paths general.*; reset all (db:ResetProfile) restores them via NS.C.general.
+- W.RegisterFade on the live profile's general table: library windows follow the setting.
+- No test/sim mode, no folded mode word (ShowroomPanels SIM/Test mode is a sample strip specimen): FF-3 correctly skipped.
+- Samples, sample tooltip and the hidden key-binding button not faded: correct per C8.
+- nit: the opacity-change test's 'red under' claim does not hold (spec.alpha reads opacity live, so a bare SetAlpha would still pass); the SetRestingAlpha call is belt-and-braces, not a defect.
+- Smoke rows PANEL-23, DIAG-9, SHOW-74..78, FOREVER-15 have blank Results; badge 1024/1024 and test-case counts match.
