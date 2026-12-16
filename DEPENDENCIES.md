@@ -27,7 +27,7 @@ Every entry says what needs it and how that is known.
 | `lizard` | any recent | the `complexity` suite of `tests/_kit/run-automated-tests.sh`, which runs it over a sanitized shadow and checks function-count parity, because `lizard` alone is blind in Lua (automated-tests-§3) | `lizard --version` |
 | `ka0s-bounded` | the `dev-copilot` plugin's | the memory, time and concurrency bounds on `luacheck` and other long runs, at `~/.claude/dev-copilot/bin/ka0s-bounded` | `CLAUDE.md`'s green gate, testing-§15 |
 | `git` | any recent | vendoring, the vendor gate, the git-based suites | library-stack-§7, `tests/test_vendor_sync.lua` |
-| POSIX shell | any | the commands in this file and in `docs/testing.md` | — |
+| POSIX shell | any | the commands in this file and in `docs/testing.md`; `--jobs` fans the suites out through it and `--jobs auto` reads `nproc` | `tests/_kit/framework.lua` (`cpuCount`, the shard driver) |
 
 **Lua 5.1 is a requirement, not a preference.** The harness sandboxes each source file with
 `setfenv`, which was removed in 5.2.
