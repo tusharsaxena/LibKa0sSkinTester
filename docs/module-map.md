@@ -59,6 +59,7 @@ generated case inventory.
 | `tests/mock_menu.lua` | A headless stand-in for the client's context-menu API |
 | `tests/skin_surfaces.lua` | The skin-switch test's facts (`Kit.skinSwitch`): every surface this addon paints, off one opened showroom |
 | `tests/perf.lua` | The offline performance runner (performance-§9) |
+| `tests/prose_waivers.lua` | The kit's US-English prose gate's waivers (localization-§5): one word, the library's icon key for the minimize mark, in the two files that name it |
 | `tests/test_harness.lua` | The harness's own wiring: the TOC-derived load list, the LibKa0s file list, the kit revision |
 | `tests/test_vendor_sync.lua` | The vendored-payload gate; the implementation is the kit's `vendor_sync.lua` |
 | `tests/test_surface_parity.lua` | Every degradation stub carries the whole live surface |

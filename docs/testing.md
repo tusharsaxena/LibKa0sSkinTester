@@ -25,7 +25,9 @@ suite list and the kit's wiring; `tests/loader.lua` builds one isolated addon pe
 plus every file of `libs/LibKa0s/LibKa0s.xml` in XML order; `tests/wow_mock.lua` extends the kit's
 base mock. The kit's own suites (`test_eol`, `test_prose`, `test_layout_cap`,
 `test_diagnostics_contract`, `test_lizard_sighted`, `test_skin_values`, `test_skin_switch`,
-`test_client_globals`, `test_toc_paths`) are declared by their directory.
+`test_client_globals`, `test_toc_paths`) are declared by their directory. `tests/prose_waivers.lua` waives one
+word for `test_prose`, per file: the library's icon key for the minimize mark, in `CLAUDE.md` and
+`tests/test_mediasetup.lua`.
 
 The vendored kit is revision 76 (`Kit.VERSION` in `tests/_kit/framework.lua`), from LibKa0s v1.134.0 and unchanged in v1.135.0. Its `mock_base` sets
 `LIBKA0S_FADE_MODE = "instant"`, so every window fade completes inside its show or hide call; a case that
