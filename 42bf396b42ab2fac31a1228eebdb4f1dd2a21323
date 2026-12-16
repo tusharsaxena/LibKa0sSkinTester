@@ -1,0 +1,6 @@
+JOBS verify: PASS (LibKa0sSkinTester, verified 2026-12-17)
+- JOBS-1 (42bf396) is docs only: docs/testing.md gains the 'Suite order and --jobs' section and the two --jobs auto green-gate lines. No test, assertion, SUITES, libs/, tests/_kit/ or addon-code change; eol intact (i/lf w/crlf).
+- The note is accurate: suites build their own addon through newAddon/bootAddon/enableAddon/enableSeen; the only global writes in suites (BINDING_HEADER rawset nil) are cleanups.
+- Nit: the JOBS-1 commit message cites a --shard I/46 sweep, but SUITES has 54 entries (45 under tests/ plus 9 kit suites). The doc text is right ('N the number of entries'), and the faithful I/54 sweep is green.
+- Matrix, Retail and Forever: serial and --jobs 2/3/4/5/6/7/8/10/13/16/auto (auto = 16) each 1024 passed, 0 failed, 1 skipped (the expected diagnostics-contract opt-out SKIP). --shard I/54 for every I is green and sums to 1024/0/1 on both clients. luacheck 0/0 in 89 files. test-cases.md Total 1024 and the README badge 1024/1024 match.
+- No JOBS-REV fix needed.
