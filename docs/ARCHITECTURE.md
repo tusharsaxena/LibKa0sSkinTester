@@ -18,8 +18,8 @@ CurseForge. Purpose, audience and non-goals: [`scope.md`](./scope.md).
 
 One shell, the setup files that wire LibKa0s, the swatch selector, the showroom window with its paint
 wrapper and section registry (its footer the library's `W.Footer`, 24 px with no fill, standalone-windows'
-*The footer*; AD-89-ST; its title marks the library's `W.HeaderButtons` strip, settings · close,
-standalone-windows' *Title-bar controls*; AD-86-ST), twelve section files (Chrome, Controls, Lists, Text, Panels, Overlays,
+*The footer*; AD-89-ST; its title marks the library's `W.HeaderButtons` strip, minimize · settings ·
+close, standalone-windows' *Title-bar controls*; AD-86-ST; its fold to the title bar, MIN-ST), twelve section files (Chrome, Controls, Lists, Text, Panels, Overlays,
 Addon surfaces, Library widgets, Values, Textures, Faces and widths, HUD faces), and the settings pages with the first-run skin picker. Every file, its job and its load-order constraint:
 [`module-map.md`](./module-map.md). The load order itself is
 the TOC, where each load-bearing position carries the reason.
@@ -90,7 +90,7 @@ for the first event the addon ever needs (events-frames-taint-§1).
 
 ## Taint Notes
 
-Nothing here is secure. The showroom is a plain frame (standalone-windows), opened and closed and
+Nothing here is secure. The showroom is a plain frame (standalone-windows), opened, closed, folded and
 repainted in combat freely; the key binding clicks a plain hidden button. The settings panel's open is
 refused in combat by the library (options-ui-§2), and a page shown in combat is locked by it.
 `UISpecialFrames` is written once, at the first show, never at load.
@@ -98,8 +98,8 @@ refused in combat by the library (options-ui-§2), and a page shown in combat is
 ### Title-bar marks (LibKa0s#86, AD-86-ST)
 
 The showroom is the one window this addon builds with a title bar. Its marks are `W.HeaderButtons`'
-(`modules/Showroom.lua`, `buildMarks`): left to right settings · close, with this addon's folder as
-`owner`. The close is Core's `MakeCloseButton` (three arguments, built by the strip) and hides the
+(`modules/Showroom.lua`, `buildMarks`): left to right minimize · settings · close, with this addon's
+folder as `owner`; the minimize mark folds the window (MIN-ST, WidgetsHeader 5). The close is Core's `MakeCloseButton` (three arguments, built by the strip) and hides the
 showroom. The settings mark opens this addon's settings through the opener its launcher registered
 (`spec.settings` nil, Core's `OpenSettings(addonName)`, which calls `NS.addon:OpenSettings`). It passes
 no `hideOnSettings`: the showroom sits in MEDIUM, under the settings panel, and the Skin tab is meant to
@@ -109,7 +109,7 @@ no title marks. The Addon surfaces section's `SettingsFrameTemplate` miniature
 (`modules/ShowroomOwner.lua`, `stockWindow`) is a specimen too: it has a title and the template's own
 `ClosePanelButton` (its click cleared), shown to be skinned, and is deliberately not given a
 `W.HeaderButtons` strip. The Library widgets header-mark sample (`modules/ShowroomWidgets.lua`, `headerStrip`; ST-HB)
-is a specimen as well: a companion strip on a title-bar box in its cell, no settings mark or close, showing WidgetsHeader 3's badge, crop and `shown` flag.
+is a specimen as well: a companion strip on a title-bar box in its cell, no settings mark or close, showing WidgetsHeader 3's badge, crop and `shown` flag and WidgetsHeader 5's minimize mark, which folds nothing.
 
 The Library widgets section's `W.DragHandle` is a specimen of the widget, not a strip of this addon's
 (it moves its own cell and has no display behind it). It passes neither `settings` nor `onClose`, so it
@@ -217,7 +217,7 @@ deviation not in this table is not ratified. **Re-check trigger** is the conditi
 | `options-ui-§1` | **Route (b), not the SHOULD route (a), for `enabled` on a library-absent load.** Without LibKa0s the Master controls block is not composed (the hollow composer), so `enabled` has no schema row and the seam refuses the row-less path. No `writeThrough` list is passed, and `/st enable` and `/st disable` print `<verb> is unavailable: the LibKa0s library did not load.` instead (`settings/Slash.lua`), with no Lua error, no write and no acknowledgment. | The tester is born from the same settings runtime as Ka0s WhatGroup, which took this route under its owner's ruling (WhatGroup#22); a skin tester with no skin library has nothing to enable, so the switch it would gain shows nothing. | 2026-10-26 | A report of a library-absent install that needs the switch, or `options-ui-§1` raising (a) to a MUST |
 | `slash-commands-§7` | **Step 1 pins `R_on` empty, and step 6 (no handler runs on a fire) has nothing to fire.** The conformance suite asks for a non-empty registration set while enabled, torn down to empty by the stand-down. This addon registers no event, message or bucket, so `tests/test_disabled.lua` asserts `R_on` is empty enabled and disabled alike, and step 6 is not applicable. The library's own EllesmereUI watcher frame (`Skin.__euiEventFrame`) is excluded, because it is LibKa0s's registration, not this addon's. The showroom's one `OnLooksChanged` listener is not in `R_on` either: LibKa0s-Skin-1.0 offers no unregister, so it is the one-way exception and gates its own body, redrawing only a shown window on a standing-up addon and leaving the redraw pending otherwise; step 6 pins zero section redraws on a skin change while disabled. | The showroom is a window the player opens: it watches nothing. Inventing a registration to tear down would be test theater. The stand-down is still real: the window closes and every route back to the screen refuses. | 2026-10-26 | The first event, message or bucket this addon registers: step 1 turns red, and its teardown arrives with it |
 | `skinning-§3`, `skinning-§9` | **Ignore settings panel defaults to off** (`skin.ignorePanel = false`, `defaults/Profile.lua`). The standard has it on in every profile, so a settings panel stays stock until the player clears it. No migration writes it: a profile that stored `true` keeps it, and one that left the box at the old ticked default takes the new one, since AceDB never stored it. The Skin tab's "Copy to every Ka0s addon..." still carries this addon's Scope to the others as the library does, but another addon's copy or Apply to all never writes this addon's Scope: it registers with `keepScope = true` (LibKa0s Skin minor 17, `core/SkinSetup.lua`; SF1-ST). Every other Ka0s addon keeps the standard's default. | The tester is the skin showroom. Its "(Scope: panel)" samples (AceGUI Dropdown, Ka0sMedia_Font, Ka0sMedia_Statusbar, the TreeGroup) go through PaintAce, which paints nothing while the panel is ignored, so with the box on by default they showed stock and hid the very skin they exist to show (smoke round 1, item 1). Owner's answer 4 of smoke round 2 (2026-11-17, SR2-STP), reversing ruling R8 of 2026-11-10 (QFE-ST2), which had reversed R4-ST1 of 2026-11-03: "The Skin Tester exists to show skinning, so stock samples by default defeat its purpose." | 2026-11-17 | The standard letting a showroom or developer addon default the Scope off, or the showroom's AceGUI samples moving to a window paint, which ends the need |
-| `standalone-windows` (*Which marks a window owes, and where they go*, v2.115.0) | **The Skin showroom, this addon's primary window, carries no lock mark.** Its header carries the settings mark and the close (`W.HeaderButtons`, `modules/Showroom.lua`), and no `lock` / `unlock` extra. | A developer tool with no lock concept: the showroom is always draggable by its title bar (its dropped position is remembered through `NS.Windows`, and the settings panel's Reset position forgets it), and it has no *Locked* setting, `/st lock` verb or launcher *Locked* entry for a mark to toggle. Owner waiver of 2026-11-19 (Ka0sAddonsCommonTasks `docs/2026-11-19-ADOPTION_FEEDBACK/inputs/OWNER_FEEDBACK.md`, the HUD header rulings; AF-WVR-ST). | 2026-11-19 | The showroom gaining a locked setting (a *Locked* row, a `/st lock` verb or a launcher *Locked* entry), or its position persistence growing past the remembered drop into anything a lock would guard |
+| `standalone-windows` (*Which marks a window owes, and where they go*, v2.115.0) | **The Skin showroom, this addon's primary window, carries no lock mark.** Its header carries the minimize mark, the settings mark and the close (`W.HeaderButtons`, `modules/Showroom.lua`), and no `lock` / `unlock` extra. | A developer tool with no lock concept: the showroom is always draggable by its title bar (its dropped position is remembered through `NS.Windows`, and the settings panel's Reset position forgets it), and it has no *Locked* setting, `/st lock` verb or launcher *Locked* entry for a mark to toggle. Owner waiver of 2026-11-19 (Ka0sAddonsCommonTasks `docs/2026-11-19-ADOPTION_FEEDBACK/inputs/OWNER_FEEDBACK.md`, the HUD header rulings; AF-WVR-ST). | 2026-11-19 | The showroom gaining a locked setting (a *Locked* row, a `/st lock` verb or a launcher *Locked* entry), or its position persistence growing past the remembered drop into anything a lock would guard |
 
 ### Files over the 1500-line cap
 

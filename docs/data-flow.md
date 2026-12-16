@@ -55,6 +55,12 @@
   mouse over its whole rect (LKST-16).
 - On the first open the window is built (the `build` bracket), painted through the facade, and its
   saved position restored.
+- The window shows and hides through the library's fader (`modules/Showroom.lua`, THE FADE), at the
+  Window tab's speed and ending at the Master opacity. `NS.Showroom.IsShown` answers the fader's logical
+  state, so a toggle during a fade-out fades the window back in. Escape hides at once.
+- Once shown, a profile that stores `minimized` folds the window to its title bar, pinned by its
+  top-left so the bar stays put (THE FOLD). The minimize mark and `/st set minimized` write the row
+  through the seam, and its `onChange` (`NS.Showroom.ApplyFold`) lays the fold on an open window.
 
 ## Login
 
