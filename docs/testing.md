@@ -27,7 +27,7 @@ base mock. The kit's own suites (`test_eol`, `test_prose`, `test_layout_cap`,
 `test_diagnostics_contract`, `test_lizard_sighted`, `test_skin_values`, `test_skin_switch`,
 `test_client_globals`, `test_toc_paths`) are declared by their directory.
 
-The vendored kit is revision 76 (`Kit.VERSION` in `tests/_kit/framework.lua`), from LibKa0s v1.134.0. Its `mock_base` sets
+The vendored kit is revision 76 (`Kit.VERSION` in `tests/_kit/framework.lua`), from LibKa0s v1.134.0 and unchanged in v1.135.0. Its `mock_base` sets
 `LIBKA0S_FADE_MODE = "instant"`, so every window fade completes inside its show or hide call; a case that
 watches the ramp sets `W.FadeMode("live")` and steps it with `W.FadeStep(seconds)`, as
 `tests/test_showroom_fade.lua` does for the showroom, restoring with an explicit `W.FadeMode(nil)`.
