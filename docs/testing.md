@@ -10,6 +10,8 @@ Before every commit, from the repo root:
 ```sh
 lua tests/run.lua                                   # every suite green, as Retail
 KA0S_KIT_CLIENT=forever lua tests/run.lua           # and as WoW Forever
+lua tests/run.lua --jobs auto                       # and sharded, as Retail
+KA0S_KIT_CLIENT=forever lua tests/run.lua --jobs auto  # and sharded, as WoW Forever
 ~/.claude/dev-copilot/bin/ka0s-bounded luacheck .   # 0 warnings / 0 errors
 ```
 
@@ -56,6 +58,28 @@ the per-skin HUD lines hold their font family by the owner's ruling R-4, so only
 What the suites test is this addon's wiring: each descriptor, each degradation stub (by loading the
 addon with the library absent, never by hand-stubbing), the stand-down, the bindings and the layers.
 The library's internals are tested in the LibKa0s repo and not here.
+
+### Suite order and --jobs
+
+`--jobs N` (or `auto`) fans the suites out to N child runs of the same runner, each with
+`--shard I/N`. Every shard loads all the suite files but runs only its own contiguous slice of the
+suite list in `tests/run.lua`, and `auto` picks N from the machine, so where the slices start moves
+from one machine to the next. Every suite therefore stands on its own: it never leans on state an
+earlier suite left behind, and never leaves state that breaks a later one. Here that holds by
+construction, because each case builds its own addon through the runner's factories (`newAddon`,
+`bootAddon`, `enableAddon`, `enableSeen`) and the one runner-start load that answers surface
+parity is read, never mutated. No helper beyond those factories is needed.
+
+A green `--jobs auto` run proves little alone, since the slice boundaries depend on N. The
+faithful isolation check runs each suite in its own shard, with N the number of entries in the
+suite list, for every I from 1 to N and under both clients:
+
+```sh
+lua tests/run.lua --shard I/N
+KA0S_KIT_CLIENT=forever lua tests/run.lua --shard I/N
+```
+
+The shard counts add up to the Total in `docs/test-cases.md`.
 
 ## The case inventory (testing-§5)
 
