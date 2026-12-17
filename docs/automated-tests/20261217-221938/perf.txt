@@ -1,0 +1,10 @@
+Ka0s Skin Tester — offline perf  (v2.0.0, label 'offline')
+
+scenario                iters     ms/iter  api/iter  bytes/iter
+showroomToggle           2000     0.00510       2.0        64.0
+skinRepaint               500     4.74201    1631.0    266677.6
+applyScale               2000     0.00259       2.0         0.0
+applyAlpha               2000     0.00257       2.0         0.0
+
+timings are for orientation only — compare scenarios within a run, never across machines
+wrote docs/automated-tests/20261217-221938/perf.json
