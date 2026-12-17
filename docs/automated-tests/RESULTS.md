@@ -32,6 +32,7 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 | Run | Commit | Tree | Version | Lint w/e | Files | Tests | Perf | NLOC | Funcs | Avg NLOC | Avg CCN | Max CCN | CCN warn | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [`20261217-221938`](20261217-221938/) | `1dc3ff9` | clean | 2.0.0 → 2.1.0 | 0/0 | 89 | 1024/1/1025 | pass | 14569 | 2012 | 6.8 | 2.0 | 14 | 0 | **green** |
 | [`20261210-233424`](20261210-233424/) | `502c6b0` | clean | 0.1.0 → 2.0.0 | 0/0 | 86 | 995/1/996 | pass | 14003 | 1937 | 6.7 | 2.0 | 14 | 0 | **green** |
 | [`20261104-044542`](20261104-044542/) | `9c3debb` | clean | 0.1.0 | 0/0 | 83 | 886/1/887 | pass | 12430 | 1741 | 6.6 | 2.0 | 14 | 0 | **green** |
 | [`20261104-042203`](20261104-042203/) | `2b336b3` | clean | 0.1.0 | 0/0 | 83 | 886/1/887 | fail | 12430 | 1741 | 6.6 | 2.0 | 14 | 0 | **amber** |
@@ -48,18 +49,18 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 ## Test suite
 
-**996 cases** — 995 passed, 0 failed, 1 skipped. The generated inventory
-[`20261210-233424/test-cases.md`](20261210-233424/test-cases.md) is the authority on which cases existed at this run;
+**1025 cases** — 1024 passed, 0 failed, 1 skipped. The generated inventory
+[`20261217-221938/test-cases.md`](20261217-221938/test-cases.md) is the authority on which cases existed at this run;
 `docs/test-cases.md` is that same list at HEAD.
 
-Moved **887 → 996** since the previous run.
+Moved **996 → 1025** since the previous run.
 
 **1 case(s) reported a `skip`.** A skip is counted in the total and never in `passed`, and at
 the release gate it is NOT EVALUATED rather than passed (`automated-tests-§3`).
 
 ## Lint
 
-**0 warnings / 0 errors over 86 files** (`luacheck .`).
+**0 warnings / 0 errors over 89 files** (`luacheck .`).
 
 Read that figure with its scope attached: `.luacheckrc` excludes 6 path(s) from it — `libs/`, `docs/audits/`, `docs/reviews/`, `docs/revendor/`, `_dev/`, `tests/_kit/` —
 so nothing under them is in the count above. A `0/0` that never moves is partly a statement about
@@ -69,21 +70,21 @@ to whoever thinks to open `.luacheckrc`.
 ## Perf
 
 **4 scenarios** from `tests/perf.lua`; the measurements are in
-[`20261210-233424/perf.json`](20261210-233424/perf.json).
+[`20261217-221938/perf.json`](20261217-221938/perf.json).
 
 | `scenario` | `iters` | `ms/iter` | `api/iter` | `bytes/iter` |
 |---|---|---|---|---|
-| `showroomToggle` | 2000 | 0.00147 | 1.0 | 64.0 |
-| `skinRepaint` | 500 | 7.12776 | 1629.0 | 266213.0 |
-| `applyScale` | 2000 | 0.00099 | 2.0 | 0.0 |
-| `applyAlpha` | 2000 | 0.00114 | 2.0 | 0.0 |
+| `showroomToggle` | 2000 | 0.00510 | 2.0 | 64.0 |
+| `skinRepaint` | 500 | 4.74201 | 1631.0 | 266677.6 |
+| `applyScale` | 2000 | 0.00259 | 2.0 | 0.0 |
+| `applyAlpha` | 2000 | 0.00257 | 2.0 | 0.0 |
 
 `perf` never fails a run and never blocks a commit — it is recorded, read and compared, not
 thresholded (`performance-§9`). It does gate the **tag** (`automated-tests-§3`).
 
 ## Complexity watch list
 
-Current as of [`20261210-233424`](20261210-233424/) — **this run's measurement, not its diff.** Max CCN **14** across 1937
+Current as of [`20261217-221938`](20261217-221938/) — **this run's measurement, not its diff.** Max CCN **14** across 2012
 functions, **0** of them warned on; 2 file(s) in the 1000–1500 band and 0 over the 1500 cap
 (`layout-§1`).
 
@@ -103,8 +104,8 @@ None.
 
 | Band | File | LOC | Disposition |
 |---|---|---|---|
-| 1000–1500 (on notice) | `tests/test_libka0s.lua` | 1079 | Accepted: the LibKa0s adoption characterization suite, carried from the scaffold. Split by library major if it nears the cap. |
-| 1000–1500 (on notice) | `tests/test_showroom.lua` | 1017 | Newly crossed. Accepted: case count, not tangle; one case per showroom section. Split by section if it nears the cap. |
+| 1000–1500 (on notice) | `tests/test_libka0s.lua` | 1081 | Accepted: the LibKa0s adoption characterization suite, carried from the scaffold. Split by library major if it nears the cap. Carried forward at the 2.1.0 release run (`20261217-221938`): 1079 → 1081; second release run in the band (2.0.0, 2.1.0). |
+| 1000–1500 (on notice) | `tests/test_showroom.lua` | 1019 | Accepted: case count, not tangle; one case per showroom section. Split by section if it nears the cap. Carried forward at the 2.1.0 release run (`20261217-221938`): 1017 → 1019; it crossed at the 2.0.0 release run, so no longer newly crossed; second release run in the band (2.0.0, 2.1.0). |
 
 `lizard` counts every `and`/`or` short-circuit as a decision, so in Lua a run of
 `t.k = rec.k or D.k` defaulting lines scores high with no visible branching at all: a large CCN

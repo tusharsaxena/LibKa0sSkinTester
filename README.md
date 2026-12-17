@@ -68,6 +68,7 @@ Bugs, feature requests and outstanding work are all tracked at [https://github.c
 
 | Version | Date | Highlights |
 |---|---|---|
+| 2.1.0 | 2026-12-17 | - Added a minimize button to the showroom that folds it down to its title bar, and a minimize mark to the Library widgets header-mark sample.<br>- Added the General page's Window tab, which sets how long the showroom and the library's own windows take to fade in and out, or turns fading off.<br>- Added a minimize button to the debug console that folds it down to its title bar. |
 | 2.0.0 | 2026-12-13 | - Ported to WoW Forever, built from the same codebase as Retail.<br>- Added font and texture overrides to the skin picker, and Scope options that leave the settings panel and fonts unskinned.<br>- Added showroom samples for every dropdown kind, the HUD faces, context menus, the area chart, header buttons, toast rows and hover states, plus a Source dropdown to view the EllesmereUI skin.<br>- Made the skin picker's eye open the showroom itself and removed the Sample controls settings page.<br>- Fixed the showroom opening at opacity 0, its saved position after a drag, and a clash with another addon's /st command. |
 | 0.1.0 | 2026-10-26 | - The first version: the showroom window, the skin picker on the Appearance tab, the minimap button and the key binding. |
 
