@@ -296,7 +296,7 @@ is no absence check.
   Tester — Debug**; `/st perf` → the step panel reads **Skin Tester — Perf Run**. The brand stays where
   the addon sits beside others: the settings category, the key-binding header and the broker label still
   read *Ka0s Skin Tester*. Fail: any of these title bars reading *Ka0s Skin Tester*, or a Lua error.
-  Result:
+  Result: pass (owner-marked 2026-12-19)
 
 ## Degraded install
 
