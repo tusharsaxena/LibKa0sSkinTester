@@ -23,7 +23,7 @@ Total.
 - harness: the addon's AceTimer handles are the kit's, on the kit's queue
 - events: the [Init] summary carries no rejected clause when every name registered
 
-### test_libka0s.lua (57)
+### test_libka0s.lua (58)
 
 - libka0s: every vendored major registers under LibStub
 - libka0s: MODULES names every file of every major, at a positive integer minor
@@ -36,7 +36,8 @@ Total.
 - debuglog: the console is the library's instance, and the sink is bound bare
 - debuglog: the library is told the FOLDER name, not just the frame name
 - debuglog: the descriptor keeps the frame globals the old console used
-- debuglog: the composed window title is unchanged
+- debuglog: the composed window title is the bare name and the library's suffix (WT-ST)
+- perf: the panel's title is the bare name, never the Ka0s brand (WT-ST)
 - debuglog: the flag stays the addon's — the library never keeps a copy
 - debuglog: the [Init] summary is the addon's, reached through the descriptor
 - debuglog: the console's user-visible strings resolve to prose, not to their own keys
@@ -273,7 +274,7 @@ Total.
 - skin default: a fresh profile stores and wears the client's default skin
 - skin default: Reset puts the profile back on the client's default skin
 
-### test_showroom.lua (53)
+### test_showroom.lua (54)
 
 - showroom: a section build that raises leaves a captioned gap, and the rest of the window builds
 - showroom: the window is painted through the wrapper
@@ -328,6 +329,7 @@ Total.
 - LKST-16: at opacity 0 the showroom closes and refuses to open, so it is never invisible but mouse-live
 - LKST-20: a showroom drag clears the client's user-placed flag
 - LKST-20: a saved place keeps its screen point when the Master scale changes
+- showroom: the title bar reads Skin Tester — Skin showroom, never the Ka0s brand
 
 ### test_showroom_coverage.lua (6)
 
@@ -1200,7 +1202,7 @@ Total.
 | Suite | Cases |
 |-------|------:|
 | test_harness.lua | 12 |
-| test_libka0s.lua | 57 |
+| test_libka0s.lua | 58 |
 | test_surface_parity.lua | 9 |
 | test_mediasetup.lua | 13 |
 | test_envsetup.lua | 9 |
@@ -1210,7 +1212,7 @@ Total.
 | test_slash.lua | 24 |
 | test_selector.lua | 14 |
 | test_skin_default.lua | 2 |
-| test_showroom.lua | 53 |
+| test_showroom.lua | 54 |
 | test_showroom_coverage.lua | 6 |
 | test_showroom_dropdowns.lua | 10 |
 | test_showroom_values.lua | 16 |
@@ -1254,4 +1256,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1024** |
+| **Total** | **1026** |

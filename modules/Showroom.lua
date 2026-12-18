@@ -447,7 +447,7 @@ local function build()
     bar:SetScript("OnDragStop", function() onDragStop(f) end)
     bar.title = bar:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     bar.title:SetPoint("CENTER", bar, "CENTER", 0, 0)
-    bar.title:SetText(NS.BRAND_NAME .. " \226\128\148 " .. L["Skin showroom"])
+    bar.title:SetText(NS.BRAND_SHORT .. " \226\128\148 " .. L["Skin showroom"])
     f.titleBar = bar
 
     local close, right = buildMarks(f, bar)

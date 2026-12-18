@@ -32,7 +32,7 @@ NS.Perf = lib:New({
     name      = addonName,
     -- The FOLDER name the panel's close control builds its texture path from (performance-§4).
     addonName = addonName,
-    title     = NS.BRAND_NAME,
+    title     = NS.BRAND_SHORT,
     slash     = "/st",
     version   = NS.Version and NS.Version() or nil,
     sv        = addonName .. "PerfDB",

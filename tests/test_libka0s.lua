@@ -179,12 +179,18 @@ test("debuglog: the descriptor keeps the frame globals the old console used", fu
     assertTrue(mock.frames["LibKa0sSkinTesterDebugCopyScroll"] ~= nil, "and its scroll frame")
 end)
 
-test("debuglog: the composed window title is unchanged", function()
+test("debuglog: the composed window title is the bare name and the library's suffix (WT-ST)", function()
     -- The library appends its own " — Debug" to the descriptor's `title`, so this is the byte-level
     -- check that the two halves still compose to what the hand-written console rendered.
     local NS, _, mock = T.newAddon()
     NS.DebugLog:Show()
-    assertEqual(mock.frames["LibKa0sSkinTesterDebugWindow"].titleText, "Ka0s Skin Tester \226\128\148 Debug")
+    assertEqual(mock.frames["LibKa0sSkinTesterDebugWindow"].titleText, "Skin Tester \226\128\148 Debug")
+end)
+
+test("perf: the panel's title is the bare name, never the Ka0s brand (WT-ST)", function()
+    -- The library appends its own " — Perf Run" to the descriptor's `title`.
+    local NS = T.newAddon()
+    assertEqual(NS.Perf.title, "Skin Tester")
 end)
 
 test("debuglog: the flag stays the addon's — the library never keeps a copy", function()
