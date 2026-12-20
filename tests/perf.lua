@@ -11,6 +11,10 @@
 -- The scenarios are the showroom's paths: opening and closing it, a skin change repainting it (the
 -- `repaint` bucket's path, through the library's Skin:SetChoice), and the scale and opacity
 -- reapply a slider drag drives. The one-off build is not measured; it happens once per session.
+--
+-- Then the frame-budget checks (performance-§13, LibKa0s#149), through the kit's
+-- tests/_kit/perf_budget.lua: one `budget:` line each, and the run exits 1 on any breach as well as
+-- on a failed assertion. Their section, below the ceilings, says what they cover.
 
 local Kit  = dofile("tests/_kit/framework.lua")
 local mockf = dofile("tests/wow_mock.lua")
@@ -294,10 +298,20 @@ NS.Showroom.Hide()
 -- The fold itself is laid only for a window that is or was folded, so applyScale, applyAlpha and
 -- showroomToggle stay at their figures for an expanded showroom. Pinned as before.
 --
+-- Re-pinned 2026-12-20 (PL-R-LibKa0sSkinTester, the LibKa0s v1.137.0 re-vendor and the filled SearchBox
+-- sample) at 1593 calls and 256709.6 bytes under Retail and 1618.5 calls and 256709.3 bytes under
+-- Forever, the same over three runs each: -38 calls and -9967 bytes per switch on both profiles. The
+-- re-vendor alone measures 1585 / 255597.3 (Retail) and 1610.5 / 255597.0 (Forever), -46 calls and
+-- -11079 bytes: Skin minor 20 repaints only shown frames and marks a hidden one pending until it shows,
+-- and the Feed preview row re-snapshots once per paint (X-3 of the run's 01_AUDIT.md). The Controls
+-- section's second SearchBox sample, holding text so its clear mark shows, adds +8 calls and +1112
+-- bytes, its box and mark repainted. Pinned as before: the API count measured (Forever's rounded up),
+-- the bytes measured plus about 20, to the nearest 10.
+--
 -- Raise a ceiling only by re-measuring and saying why; a rise IS the finding. A LibKa0s re-vendor or a
 -- new sample moves the repaint's figures, so that is the moment to re-measure and re-pin them.
 local FOREVER = os.getenv("KA0S_KIT_CLIENT") == "forever"
-local REPAINT_MAX_BYTES, REPAINT_MAX_API = 266700, FOREVER and 1657 or 1631
+local REPAINT_MAX_BYTES, REPAINT_MAX_API = 256730, FOREVER and 1619 or 1593
 assert_(repaint.apiPerIter <= REPAINT_MAX_API,
     ("skinRepaint made %.1f API calls, over its pinned %d (%s profile)"):format(repaint.apiPerIter,
         REPAINT_MAX_API, FOREVER and "forever" or "retail"))
@@ -314,6 +328,233 @@ for _, r in ipairs(results) do
             ("%s allocated %.1f bytes/iter, over its %d-byte ceiling"):format(
                 r.name, r.bytesPerIter, ceiling))
     end
+end
+
+-- ── frame budgets (performance-§13, LibKa0s#149) ────────────────────────────────────────────
+--
+-- Every check below goes through the kit's tests/_kit/perf_budget.lua and prints one `budget:` line.
+-- Wall clock (`ms`, the largest iteration) is held to the owner's budgets times the kit's machine
+-- factor: first open 50 ms, a transition or repaint 16 ms, any other frame 16 ms. The deterministic
+-- figures are held strictly to BUDGET_CEIL: bytes allocated (gross, the collector stopped), client
+-- API calls (the kit's PB.countCalls over the mock's globals), frames created (`#mock.frames`, the
+-- mock's registry), AceGUI widgets acquired (`#mock.aceWidgets`), and per report the lines it wrote.
+-- The frame-method wraps above are taken off first, so no byte figure here is the shim's.
+--
+-- WHAT IS COVERED. The showroom, the addon's one window: a re-open of the built window, the open
+-- that runs a redraw left pending by a skin change while it was hidden (T2), the fold and unfold
+-- (T3), the Master scale and opacity reapply (T4), a wheel scroll (T5) and the Chrome section's
+-- sample tab click (T6). The library windows the addon configures, opened through its own seams:
+-- the debug console (first open and re-open) and the skin picker (`/st skin`, a re-open). The settings
+-- pages, though the library composes both (no host-built list, maker or custom widget): the landing
+-- page's first draw, the General page's first draw, re-show and each tab. The report verbs:
+-- `/st widths` (T7), `/st diagnostics`, `/st list` and `/st profile list`. The addon has no test or
+-- sim mode (by design, docs/test-sim/2026-12-14/) and nothing stepped, so there is no mode start
+-- and no B:stepped check.
+--
+-- NOT YET HERE, by the run's rule for rows the audit marks over budget (01_AUDIT, the runner has no
+-- expected-OVER mark): the showroom's first open (rank 1), the first-run picker's build inside
+-- OnEnable (rank 2) and the skin change through Selector.Pick (rank 3). They land with their fixes
+-- in the next step. skinRepaint above keeps the skin change's API and byte pins meanwhile.
+--
+-- THE CEILINGS: measured 2026-12-20 on both kit profiles, the larger of the two, plus about 2%,
+-- rounded up (a byte ceiling never below 200, a count ceiling at least the count plus 1 where it is
+-- not 0). A count that has to grow moves its row in the same commit, and the commit says why.
+local BUDGET_CEIL = {
+    showroomReopen             = { bytes = 200, api = 0, frames = 0, widgets = 0 },
+    reopenPendingRedraw        = { bytes = 57200, api = 498, frames = 3, widgets = 0 },
+    foldDown                   = { bytes = 1600, api = 0, frames = 0, widgets = 0 },
+    foldUp                     = { bytes = 2300, api = 0, frames = 0, widgets = 0 },
+    masterScale                = { bytes = 200, api = 0, frames = 0, widgets = 0 },
+    masterAlpha                = { bytes = 200, api = 0, frames = 0, widgets = 0 },
+    scrollWheel                = { bytes = 200, api = 0, frames = 0, widgets = 0 },
+    sampleTabClick             = { bytes = 20200, api = 14, frames = 2, widgets = 0 },
+    debugConsoleFirstOpen      = { bytes = 411200, api = 58, frames = 18, widgets = 0 },
+    debugConsoleReopen         = { bytes = 900, api = 0, frames = 0, widgets = 0 },
+    skinPickerReopen           = { bytes = 359700, api = 32, frames = 0, widgets = 6 },
+    landingPageFirstOpen       = { bytes = 712500, api = 147, frames = 0, widgets = 25 },
+    generalPageFirstOpen       = { bytes = 1133100, api = 78, frames = 9, widgets = 18 },
+    generalPageReshow          = { bytes = 1600, api = 10, frames = 0, widgets = 0 },
+    generalTabMastercontrols   = { bytes = 545700, api = 53, frames = 0, widgets = 16 },
+    generalTabWindow           = { bytes = 224100, api = 34, frames = 0, widgets = 8 },
+    generalTabSkin             = { bytes = 1682400, api = 172, frames = 2, widgets = 49 },
+    generalTabKeybindings      = { bytes = 369000, api = 58, frames = 2, widgets = 9 },
+    reportWidths               = { bytes = 23200, api = 13, frames = 0, widgets = 0, lines = 11 },
+    reportDiagnostics          = { bytes = 82900, api = 43, frames = 0, widgets = 0, lines = 33 },
+    reportList                 = { bytes = 13500, api = 21, frames = 0, widgets = 0, lines = 21 },
+    reportProfileList          = { bytes = 7000, api = 6, frames = 0, widgets = 0, lines = 5 },
+}
+
+local PB = dofile("tests/_kit/perf_budget.lua")
+local budgetOver
+do
+    countingEnabled(false)
+    mock.fireCTimers()
+
+    local D = NS.DebugLog
+    -- Report lines: every line a `D:Report` body writes (`/st widths`, `/st profile list`).
+    local reportLines = 0
+    do
+        local real = D.Report
+        D.Report = function(self, cat, title, fn, ...)
+            return real(self, cat, title, function(out, ...)
+                return fn(function(line, ...) reportLines = reportLines + 1; return out(line, ...) end, ...)
+            end, ...)
+        end
+    end
+    -- Chat lines: the schema CLI prints to the Lua global `print`, which the mock records.
+    local function chatLines() return #mock.prints end
+
+    local api = PB.countCalls(mock)
+    local B = PB.new{ counters = {
+        api     = api.count,
+        frames  = function() return #mock.frames end,
+        widgets = function() return #mock.aceWidgets end,
+    } }
+    local function spec(name, t)
+        t = t or {}
+        t.ceilings = BUDGET_CEIL[name]
+        return t
+    end
+    local function slash(line) NS.SlashHandler(line) end
+    local R = NS.Showroom
+    local f = mock.frames["LibKa0sSkinTesterShowroom"]
+
+    -- ── the showroom ──
+    R.Hide()
+    B:frame("showroomReopen", function() R.Show() end,
+        spec("showroomReopen", { iters = 20, setup = function() R.Hide() end }))
+
+    -- T2: a skin change while hidden leaves the redraw pending; the open runs it before drawing.
+    do
+        local flip = 0
+        B:transition("reopenPendingRedraw", function() R.Show() end, spec("reopenPendingRedraw", {
+            iters = 10,
+            setup = function()
+                R.Hide()
+                flip = flip + 1
+                NS.ApplySkinChoice("ka0s", SKINS[flip % 2 + 1])
+            end,
+        }))
+        R.Hide()
+        NS.ApplySkinChoice("ka0s", "ka0s")
+        R.Show()
+    end
+
+    -- T3: the minimize mark's write (`minimized` through the schema runtime), each way.
+    local S = NS.SchemaRuntime
+    B:transition("foldDown", function() S.Set("minimized", true) end,
+        spec("foldDown", { iters = 20, setup = function() S.Set("minimized", false) end }))
+    B:transition("foldUp", function() S.Set("minimized", false) end,
+        spec("foldUp", { iters = 20, setup = function() S.Set("minimized", true) end }))
+    S.Set("minimized", false)
+
+    -- T4: the Master scale and opacity rows' reapply, one slider step each.
+    do
+        local i = 0
+        B:frame("masterScale", function()
+            i = i + 1
+            p.scale = 0.8 + ((i % 40) / 100)
+            R.ApplyWindowSettings()
+        end, spec("masterScale", { iters = 50 }))
+        B:frame("masterAlpha", function()
+            i = i + 1
+            p.alpha = 0.6 + ((i % 40) / 100)
+            R.ApplyWindowSettings()
+        end, spec("masterAlpha", { iters = 50 }))
+        p.scale, p.alpha = 1, 1
+        R.ApplyWindowSettings()
+    end
+
+    -- T5: one wheel notch over the sections, down then up.
+    do
+        local wheel = f.scroll:GetScript("OnMouseWheel")
+        local dir = 1
+        B:frame("scrollWheel", function() dir = -dir; wheel(f.scroll, dir) end,
+            spec("scrollWheel", { iters = 50 }))
+    end
+
+    -- T6: the Chrome section's sample tabs, a click from the first to the third.
+    do
+        local tabs = R.Section("chrome").tabs
+        local click = function(t) t:GetScript("OnClick")(t, "LeftButton") end
+        B:transition("sampleTabClick", function() click(tabs[3]) end,
+            spec("sampleTabClick", { iters = 20, setup = function() click(tabs[1]) end }))
+        click(tabs[1])
+    end
+    R.Hide()
+
+    -- ── the library windows this addon configures ──
+    B:open("debugConsoleFirstOpen", function() D:Show() end, spec("debugConsoleFirstOpen"))
+    D:Hide()
+    B:frame("debugConsoleReopen", function() D:Show() end,
+        spec("debugConsoleReopen", { iters = 10, setup = function() D:Hide() end }))
+    D:Hide()
+
+    -- `/st skin`: the picker, whose preview opens the (built) showroom; taken down by the addon's
+    -- own seam, which marks nothing seen and closes the preview it opened. Its first open is not
+    -- here: on this harness's fresh profile OnEnable already showed it (the first-run path, rank 2,
+    -- which builds the showroom inside OnEnable; it lands with its fix).
+    NS.StandDownSkinPicker()
+    B:frame("skinPickerReopen", function() NS.RunSkinVerb() end,
+        spec("skinPickerReopen", { iters = 10, setup = function() NS.StandDownSkinPicker() end }))
+    NS.StandDownSkinPicker()
+    R.Hide()
+    mock.fireCTimers()
+
+    -- ── the settings pages ──
+    -- Opened the way the client does (tests/test_panel.lua): Show, which fires OnShow, then the next
+    -- frame, where the deferred hop builds. Both beats are timed as one, the worse case.
+    local function open(panel) panel:Show(); mock.fireCTimers() end
+    local function close(panel) panel:Hide(); mock.fireCTimers() end
+    local parent = mock.frames["LibKa0sSkinTesterParentPanel"]
+    local general = mock.frames["LibKa0sSkinTesterGeneralPanel"]
+    B:open("landingPageFirstOpen", function() open(parent) end, spec("landingPageFirstOpen"))
+    close(parent)
+    B:open("generalPageFirstOpen", function() open(general) end, spec("generalPageFirstOpen"))
+    close(general)
+    B:repaint("generalPageReshow", function() open(general) end,
+        spec("generalPageReshow", { iters = 10, setup = function() close(general) end }))
+    do
+        -- The strip's buttons live in mock.frames (the library builds them with CreateFrame); a
+        -- click rebuilds the strip, so the last match is the live one.
+        local function tabButton(label)
+            local found
+            for _, fr in ipairs(mock.frames) do
+                if fr.__kind == "Button" and fr.__text == label then found = fr end
+            end
+            return found
+        end
+        local function click(label) tabButton(label).__fire("OnClick") end
+        local LABELS = { "Master controls", "Window", "Skin", "Keybindings" }
+        for i, label in ipairs(LABELS) do
+            local from = LABELS[i == 1 and 2 or 1]
+            local name = "generalTab" .. label:gsub("%W", "")
+            B:transition(name, function() click(label) end,
+                spec(name, { iters = 10, setup = function() click(from) end }))
+        end
+        click("Master controls")
+    end
+    close(general)
+
+    -- ── report verbs ──
+    -- Each into an emptied console, so every iteration writes the same report.
+    B:frame("reportWidths", function() NS.Fonts.PrintWidths() end, spec("reportWidths", {
+        iters = 10, setup = function() D:Clear() end,
+        counters = { lines = function() return reportLines end } }))
+    local diagLines = 0
+    B:frame("reportDiagnostics", function()
+        diagLines = diagLines + (tonumber(D:RunDiagnostics()) or 0)
+    end, spec("reportDiagnostics", { iters = 10, setup = function() D:Clear() end,
+        counters = { lines = function() return diagLines end } }))
+    B:frame("reportList", function() slash("list") end, spec("reportList", { iters = 10,
+        counters = { lines = chatLines } }))
+    B:frame("reportProfileList", function() slash("profile list") end, spec("reportProfileList", {
+        iters = 10, setup = function() D:Clear() end,
+        counters = { lines = function() return reportLines + chatLines() end } }))
+    D:Hide()
+
+    api.restore()
+    budgetOver = B:finish(true)
 end
 
 -- ── report ──────────────────────────────────────────────────────────────────────────────────
@@ -360,4 +601,4 @@ end
 
 local _ = Kit   -- the kit is loaded for parity with the suite's environment, not called here
 
-os.exit(#failures == 0 and 0 or 1)
+os.exit((#failures == 0 and budgetOver == 0) and 0 or 1)
