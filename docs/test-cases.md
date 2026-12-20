@@ -499,6 +499,21 @@ Total.
 - fade: with the fade off the showroom shows and hides at once
 - fade: an opacity change while shown is the fader's resting alpha, kept through the next fade
 
+### test_showroom_stepped.lua (12)
+
+- stepped open: without C_Timer.NewTimer every section builds in the open (the degradation)
+- stepped open: the first open builds the first view's sections and leaves the rest pending
+- stepped open: a pending section shows its title and the library's loading state
+- stepped open: the stepper builds one section a frame until all are built, then stops
+- stepped open: the content height grows to the built sections' sum as they land
+- stepped open: a stand-down cancels the build; the next open goes on from where it stopped
+- stepped open: the open writes one TIMING line through the debug console's open timer
+- cull: after the open only the sections in the view are shown; the rest are hidden
+- cull: scrolling to the end shows the last section and hides the first
+- cull: a section holder is shown or hidden only when its state changes
+- cull: a section's redraw is owed while it is out of view and runs as it scrolls in
+- cull: R.SetCull(false) shows every section; on again culls to the view
+
 ### test_perf_buckets.lua (4)
 
 - perf buckets: with a capture recording, the first Show notes `build` once
@@ -554,7 +569,7 @@ Total.
 - skin verb: without LibKa0s the verb prints the library-absent line
 - skin verb: the showroom's Show the picker goes through O.SkinVerb
 
-### test_skin_picker.lua (30)
+### test_skin_picker.lua (34)
 
 - picker: a fresh profile shows it once the addon is enabled
 - picker: not before login
@@ -586,6 +601,10 @@ Total.
 - picker: a skin /st set stores under a pending preview stays on the close
 - picker: another addon's picker closed in combat does not bring this one up until combat ends
 - picker: a stand-down while it waits out combat leaves nothing to show after
+- picker idle: OnEnable shows no picker and builds no showroom; the picker is queued
+- picker idle: the idle moment after PLAYER_ENTERING_WORLD shows it and opens the showroom
+- picker idle: a returning player's login queues nothing
+- picker idle: an addon disabled before the idle moment shows nothing then
 
 ### test_skin_picker_preview.lua (14)
 
@@ -668,12 +687,14 @@ Total.
 - profile verb: a switch in combat is refused and nothing moves
 - profiles: the page hands the group to the skin after AceConfigDialog fills it
 
-### test_diagnostics.lua (10)
+### test_diagnostics.lua (12)
 
 - diagnostics: identity names schema, profile, enabled, stood-down and the holds
 - diagnostics: the always rows print at default, and a changed row prints with its default
 - diagnostics: the skin section names the engine, the stored and applied skin, and the skins
 - diagnostics: the showroom section reads the window and never builds it
+- diagnostics: the timing section lists the showroom's timed open (performance-§13)
+- diagnostics: the long-frame watch is asked for at setup, and arms only with logging on
 - diagnostics: the report reads and never acts: no registration, hold, timer or save
 - diagnostics: a raising section costs exactly one line, and the report still ends
 - diagnostics: an over-cap report ends `truncated`, then the end marker
@@ -1232,17 +1253,18 @@ Total.
 | test_showroom_widgets.lua | 33 |
 | test_showroom_fold.lua | 16 |
 | test_showroom_fade.lua | 9 |
+| test_showroom_stepped.lua | 12 |
 | test_perf_buckets.lua | 4 |
 | test_menu_selected.lua | 4 |
 | test_sample_names.lua | 4 |
 | test_skin_media.lua | 9 |
 | test_skin_outline.lua | 9 |
 | test_skin_verb.lua | 7 |
-| test_skin_picker.lua | 30 |
+| test_skin_picker.lua | 34 |
 | test_skin_picker_preview.lua | 14 |
 | test_panel.lua | 40 |
 | test_profiles.lua | 18 |
-| test_diagnostics.lua | 10 |
+| test_diagnostics.lua | 12 |
 | test_launcher.lua | 36 |
 | test_launcher_skin_entry.lua | 1 |
 | test_keybinds.lua | 9 |
@@ -1266,4 +1288,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1032** |
+| **Total** | **1050** |

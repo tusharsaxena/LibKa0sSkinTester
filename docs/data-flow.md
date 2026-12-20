@@ -13,7 +13,9 @@
 - `modules/Showroom.lua`'s `OnLooksChanged` handler, the showroom's only one, runs inside the
   `repaint` bracket: it moves the selector's selection to the applied skin, so all three routes keep
   it right, refreshes the footer, then runs every section's redraw, each registered through
-  `NS.Showroom.OnRedraw` rather than as a listener of its own. It redraws only a shown window on a
+  `NS.Showroom.OnRedraw(fn, key)` rather than as a listener of its own; a section scrolled out of view
+  (its holder hidden, THE CULL) only owes its redraw, run once as it scrolls in, and the library paints
+  its frames then too (Skin minor 20). It redraws only a shown window on a
   standing-up addon (slash-commands-§7, the one-way exception: the library offers no unregister);
   a change that lands while the window is hidden or the addon stood down marks the redraw pending,
   and `NS.Showroom.Show` runs it before the window is drawn.
@@ -53,8 +55,10 @@
 - At Master opacity 0 the toggle prints a line saying so and opens nothing, and moving the row to 0
   closes an open window (`NS.Showroom.ApplyWindowSettings`): an invisible window would still take the
   mouse over its whole rect (LKST-16).
-- On the first open the window is built (the `build` bracket), painted through the facade, and its
-  saved position restored.
+- On the first open the window is built (the `build` bracket and the console's `OpenTimer`), painted
+  through the facade, and its saved position restored. Only the sections in the first view build then;
+  the rest show the library's loading state and LibKa0s-Stepper-1.0 builds them one a frame after
+  (THE SECTIONS, `modules/Showroom.lua`). Every scroll culls the section holders to the view.
 - The window shows and hides through the library's fader (`modules/Showroom.lua`, THE FADE), at the
   Window tab's speed and ending at the Master opacity. `NS.Showroom.IsShown` answers the fader's logical
   state, so a toggle during a fade-out fades the window back in. Escape hides at once.
@@ -68,7 +72,9 @@
 - OnInitialize: AceDB, migrations, the profile callbacks, the stored skin, its Scope, its font
   and texture overrides and its Font outline applied (`NS.ApplySkinChoice` with no argument), the chat commands.
 - OnEnable: the settings category, the launcher, the `/st` collision check, the latch from the
-  stored `enabled`, then the first-run skin picker when `skin.pickerSeen` is false, the addon is
-  enabled and the player is out of combat (`NS.MaybeShowSkinPicker`). A profile switch, copy or reset
+  stored `enabled`, then the first-run skin picker: when `skin.pickerSeen` is false and the addon is
+  enabled, `NS.QueueSkinPicker` queues it on LibKa0s-Stepper-1.0's idle queue (about five seconds
+  after PLAYER_ENTERING_WORLD, out of combat), where `NS.MaybeShowSkinPicker` shows it; otherwise it
+  settles at once. Nothing is built in the login frame (performance-§13). A profile switch, copy or reset
   takes down a picker that is up or queued first (`NS.StandDownSkinPicker`, nothing written), applies
   the incoming skin, then asks again.

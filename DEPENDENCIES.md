@@ -14,6 +14,10 @@ Every entry says what needs it and how that is known.
   separate library addon is installed. `## OptionalDeps:` names the vendored libraries for load
   ordering, not as downloads.
   Ace3: WoWUIDev/Ace3@ac3d1225 (untagged master; LibKa0s#76).
+- **Large data: none** (performance-§14). No LoadOnDemand dependency, no `LoadAddOn`, no ForeverDB or
+  Questie use and no embedded data file; `media/` holds only the logos, of which the client reads the
+  64 KB TOC icon. Evidence: the perf run's audit, Ka0sAddonsCommonTasks
+  `docs/2026-12-19-PERF_LOADS_WINDOWS/inputs/audit/LibKa0sSkinTester.md`, *Large loads*.
 - **EllesmereUI, optional.** Named in `## OptionalDeps:` so it loads first when present; with it, the
   General -> Skin tab offers EllesmereUI as a skin source (the library's `SkinEUI.lua` checks
   for it). Without it the source is Ka0s skins only.
