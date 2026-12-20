@@ -26,8 +26,10 @@ local addonName, NS = ...
 --   R.Grid(body)                   a wrapping row layout of captioned cells, for a section's build;
 --                                  g:Break() starts a new row
 --   R.SampleButton(parent, w, h, text, template)   a Button with its label in .text
---   R.OnRedraw(fn)                 a section's redraw of the values it reads from the skin, run inside
---                                  the one `repaint` bracket on every skin change
+--   R.OnRedraw(fn, key)            a section's redraw of the values it reads from the skin, run inside
+--                                  the one `repaint` bracket on every skin change; owed while section
+--                                  `key` is out of view, run as it scrolls in (THE CULL)
+--   R.SetCull(on)                  the cull on (default) or off (every section shown and redrawn)
 
 NS.Showroom = NS.Showroom or {}
 local R = NS.Showroom
@@ -287,9 +289,12 @@ local function buildFooter(f)
     return foot
 end
 
+local cull   -- THE CULL, below the sections; syncBar runs it on every scroll
+local runOwed -- a section's owed redraws, run as it scrolls into view (beside the redraws, below)
+
 -- The scrollbar follows the scroll frame (ST-03): its range and knob match the sections' overflow,
 -- and it shows only while they overflow. `syncing` keeps the bar's own OnValueChanged from scrolling
--- back while the bar is being set.
+-- back while the bar is being set. Every pass also culls the sections to the view (THE CULL).
 local function syncBar()
     if not frame then return end
     local scroll, bar = frame.scroll, frame.scrollBar
@@ -304,6 +309,7 @@ local function syncBar()
         frame.thumb:SetHeight(math.max(MIN_THUMB, track * view / (view + range)))
     end
     bar:SetShown(range > 0)
+    cull()
 end
 
 -- Mouse-wheel scrolling over the sections or the bar, clamped to the scroll range.
@@ -361,11 +367,11 @@ local PLACEHOLDER_H = 40     -- a pending section's height: its loading line und
 local pending = {}           -- the section records still to build, in registration order
 local builder                -- the Stepper; false where none can be made
 
---- The sections' viewport height: the scroll frame's where the client has laid it out, else the
---- fixed window's arithmetic (the title bar, the footer, the gutters, the selector and its gap).
+--- The sections' viewport height, by the fixed window's arithmetic (the title bar, the footer, the
+--- gutters, the selector and its gap). Not the scroll frame's GetHeight: on the first build the
+--- client has not laid the frame out yet, and the answer would hang on that, where the window's
+--- size is fixed (960 x 640) and this is exact for it.
 local function viewHeight(f)
-    local h = tonumber(f.scroll and f.scroll:GetHeight())
-    if h and h > 0 then return h end
     local foot = tonumber(f.footer and f.footer:GetHeight()) or FOOTER_FALLBACK_H
     local sel = tonumber(f.selector and f.selector:GetHeight()) or 0
     return HEIGHT - TITLE_H - foot - 2 * BODY_INSET - sel - 12
@@ -415,6 +421,7 @@ local function buildNext()
     if sec and frame then
         buildSection(frame.content, sec)
         layoutSections(frame.content)
+        cull()
     end
     return #pending == 0
 end
@@ -450,6 +457,53 @@ local function stepPending()
     drainPending()
 end
 
+-- ── THE CULL (PL-R-LibKa0sSkinTester, F3) ────────────────────────────────────────────────────
+--
+-- The audit's rank 3: a skin change repainted every frame recorded in all twelve sections, most of
+-- them scrolled out of view (about 1,600 widget calls and 260 KB a change). LibKa0s-Skin-1.0 minor
+-- 20 (v1.137.0, X-3) repaints only frames visible now and paints a hidden one as it next shows. A
+-- scroll frame clips but does not hide, so the showroom hides each section holder that lies wholly
+-- outside the view (CULL_MARGIN px of slack either side) and shows it as it scrolls in: a skin change
+-- then repaints the sections on screen, and each other section paints once, when it comes into view,
+-- in the skin worn then. A holder is shown or hidden only when its state changes, so a scroll that
+-- moves no section across the edge costs one walk of twelve numbers. Titles stay: they are the
+-- scroll child's font strings, painted at once.
+
+local CULL_MARGIN = SECTION_GAP
+local cullOn = true   -- R.SetCull(false): every section shown and redrawn, as before the cull
+
+--- Turn the cull on (the default) or off. Off, every section holder shows and every redraw runs on
+--- each change: the headless suites that read a section's paint after a skin change use it, since
+--- this repo's mock has no scroll model to bring a section into view.
+function R.SetCull(on)
+    cullOn = on ~= false
+    if frame then cull() end
+end
+
+cull = function()
+    local content = frame and frame.content
+    if not (content and content.holders) then return end
+    local top = tonumber(frame.scroll:GetVerticalScroll()) or 0
+    local bottom = top + viewHeight(frame)
+    for _, sec in ipairs(sections) do
+        local holder = content.holders[sec.key]
+        if holder and holder.y then
+            local y0 = holder.y - CULL_MARGIN
+            local y1 = holder.y + SECTION_TITLE_H + (holder.h or PLACEHOLDER_H) + CULL_MARGIN
+            local inView = (not cullOn) or (y1 > top and y0 < bottom)
+            if holder.inView ~= inView then
+                holder.inView = inView
+                if inView then
+                    holder:Show()
+                    if holder.redrawOwed then runOwed(sec.key, holder) end
+                else
+                    holder:Hide()
+                end
+            end
+        end
+    end
+end
+
 -- The sections, stacked in a scroll child: each a title in the heading role over its body. The
 -- first view's sections build now; the rest wait for the stepper (THE SECTIONS above).
 local function buildSections(content, width, viewH)
@@ -478,6 +532,7 @@ local function buildSections(content, width, viewH)
         y = y + SECTION_TITLE_H + (holder.h or PLACEHOLDER_H) + SECTION_GAP
     end
     layoutSections(content)
+    cull()
 end
 
 -- The title marks (AD-86-ST, LibKa0s#86; standalone-windows' *Title-bar controls*): the library's
@@ -739,9 +794,18 @@ end
 -- the one listener below runs them all inside the `repaint` bracket (performance-§3).
 local redraws = {}
 
---- Registers a section's redraw, run on every skin change after the selector and the footer.
-function R.OnRedraw(fn)
-    redraws[#redraws + 1] = fn
+--- Registers a section's redraw, run on every skin change after the selector and the footer. With
+--- the section's `key`, a change while that section is out of view (THE CULL) only marks it owed,
+--- and the redraw runs once as the section scrolls in.
+function R.OnRedraw(fn, key)
+    redraws[#redraws + 1] = { fn = fn, key = key }
+end
+
+runOwed = function(key, holder)
+    holder.redrawOwed = nil
+    for i = 1, #redraws do
+        if redraws[i].key == key then redraws[i].fn() end
+    end
 end
 
 -- The showroom's redraw of what the skin's values feed: the selector, the footer and every section.
@@ -751,7 +815,12 @@ redrawShowroom = function()
     redrawPending = false
     NS.Selector.Refresh(frame.selector)
     refreshFooter()
-    for i = 1, #redraws do redraws[i]() end
+    local holders = frame.content.holders or {}
+    for i = 1, #redraws do
+        local r = redraws[i]
+        local holder = r.key and holders[r.key]
+        if holder and holder.inView == false then holder.redrawOwed = true else r.fn() end
+    end
     if t0 then Perf.Note("repaint", debugprofilestop() - t0) end
 end
 

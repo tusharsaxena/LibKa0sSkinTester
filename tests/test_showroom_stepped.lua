@@ -149,3 +149,87 @@ test("stepped open: the open writes one TIMING line through the debug console's 
     end
     assertTrue(found ~= nil, "a showroom (first) TIMING line was written")
 end)
+
+-- ── THE CULL (PL-R-LibKa0sSkinTester, F3) ────────────────────────────────────────────────────
+--
+-- The perf run's 01_AUDIT, SkinTester rank 3: a skin change repainted every recorded frame of all
+-- twelve sections, most of them scrolled out of view. LibKa0s v1.137.0 (Skin minor 20, X-3) repaints
+-- only frames visible now and paints a hidden one when it next shows, so the showroom hides each
+-- section holder that lies outside the scroll view and shows it as it scrolls in.
+
+--- Pin the scroll frame's offset and range (this repo's mock has no scroll model).
+local function scrollTo(f, y, range)
+    f.scroll.GetVerticalScroll = function() return y end
+    f.scroll.GetVerticalScrollRange = function() return range end
+    f.scroll:GetScript("OnVerticalScroll")(f.scroll, y)
+end
+
+test("cull: after the open only the sections in the view are shown; the rest are hidden", function()
+    -- red under: no cull (every holder shown, so a skin change repaints all twelve sections).
+    local NS, mock = (function() local a, _, c = T.enableSeen(); return a, c end)()
+    NS.Showroom.Show()
+    local keys = NS.Showroom.SectionKeys()
+    assertTrue(NS.Showroom.Holder(keys[1]):IsShown(), "the first section shows")
+    assertTrue(not NS.Showroom.Holder(keys[#keys]):IsShown(), "the last section, out of view, is hidden")
+    assertTrue(mock.frames[NAME].content:IsShown(), "the scroll child itself stays shown")
+end)
+
+test("cull: scrolling to the end shows the last section and hides the first", function()
+    local NS, _, mock = T.enableSeen()
+    NS.Showroom.Show()
+    local f = mock.frames[NAME]
+    local keys = NS.Showroom.SectionKeys()
+    local h = f.content:GetHeight()
+    scrollTo(f, h - 300, h - 300)
+    assertTrue(NS.Showroom.Holder(keys[#keys]):IsShown(), "the last section shows at the end")
+    assertTrue(not NS.Showroom.Holder(keys[1]):IsShown(), "the first, scrolled out, is hidden")
+    scrollTo(f, 0, h - 300)
+    assertTrue(NS.Showroom.Holder(keys[1]):IsShown(), "back at the top it shows again")
+end)
+
+test("cull: a section holder is shown or hidden only when its state changes", function()
+    local NS, _, mock = T.enableSeen()
+    NS.Showroom.Show()
+    local f = mock.frames[NAME]
+    local holder = NS.Showroom.Holder(NS.Showroom.SectionKeys()[1])
+    local shows = 0
+    local real = holder.Show
+    holder.Show = function(self, ...) shows = shows + 1; return real(self, ...) end
+    scrollTo(f, 0, 100)
+    scrollTo(f, 10, 100)
+    holder.Show = real
+    assertEqual(shows, 0, "a holder already shown is not shown again")
+end)
+
+test("cull: a section's redraw is owed while it is out of view and runs as it scrolls in", function()
+    -- red under: R.OnRedraw ignoring its key (every section's redraw on every skin change).
+    local NS, _, mock = T.enableSeen()
+    local ran = 0
+    local keys = NS.Showroom.SectionKeys()
+    local last = keys[#keys]
+    NS.Showroom.OnRedraw(function() ran = ran + 1 end, last)
+    NS.Showroom.Show()
+    local f = mock.frames[NAME]
+    assertTrue(not NS.Showroom.Holder(last):IsShown(), "the last section is out of view")
+    NS.ApplySkinChoice("ka0s", "obsidian")
+    assertEqual(ran, 0, "its redraw waits")
+    NS.ApplySkinChoice("ka0s", "ka0s")
+    assertEqual(ran, 0, "still waiting after a second change")
+    local h = f.content:GetHeight()
+    scrollTo(f, h - 300, h - 300)
+    assertEqual(ran, 1, "one redraw as it comes into view, however many changes it missed")
+    NS.ApplySkinChoice("ka0s", "obsidian")
+    assertEqual(ran, 2, "in view, it redraws with the change")
+end)
+
+test("cull: R.SetCull(false) shows every section; on again culls to the view", function()
+    local NS = T.enableSeen()
+    NS.Showroom.Show()
+    local keys = NS.Showroom.SectionKeys()
+    NS.Showroom.SetCull(false)
+    for _, key in ipairs(keys) do
+        assertTrue(NS.Showroom.Holder(key):IsShown(), key .. " shows with the cull off")
+    end
+    NS.Showroom.SetCull(true)
+    assertTrue(not NS.Showroom.Holder(keys[#keys]):IsShown(), "on again, the last section is culled")
+end)

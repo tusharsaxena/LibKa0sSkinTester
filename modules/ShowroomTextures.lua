@@ -138,4 +138,4 @@ R.AddSection("textures", L["Textures"], function(body)
     return g:Height()
 end)
 
-R.OnRedraw(redraw)
+R.OnRedraw(redraw, "textures")

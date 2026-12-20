@@ -268,4 +268,4 @@ end)
 
 R.OnRedraw(function()
     for _, w in ipairs(aceSamples) do R.Paint("PaintAce", w) end
-end)
+end, "controls")

@@ -287,4 +287,4 @@ R.AddSection("values", L["Values"], function(body)
     return g:Height()
 end)
 
-R.OnRedraw(redraw)
+R.OnRedraw(redraw, "values")

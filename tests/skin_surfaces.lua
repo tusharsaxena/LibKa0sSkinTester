@@ -88,6 +88,9 @@ return function(enableAddon)
     local NS, _, mock = enableAddon{ mock = function(m) installPaint(m) end }
     fakeLSM(mock)
     NS.Showroom.Show()
+    -- Every section in view: this mock has no scroll model, and these cases read the paint and redraws
+    -- of sections below the first view after a skin change (THE CULL, PL-R-LibKa0sSkinTester F3).
+    NS.Showroom.SetCull(false)
     local Skin = mock.LibStub("LibKa0s-Skin-1.0")
     local hold = {}
     for _, def in ipairs(Skin:Skins()) do

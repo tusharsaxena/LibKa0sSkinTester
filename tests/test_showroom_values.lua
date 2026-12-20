@@ -13,6 +13,9 @@ local GETTERS = { "GetAccentColor", "GetPanelColor", "GetFont", "GlowColor", "Ch
 local function opened()
     local NS, _, mock = T.enableAddon{ mock = function(m) installPaint(m) end }
     NS.Showroom.Show()
+    -- Every section in view: this mock has no scroll model, and these cases read the paint and redraws
+    -- of sections below the first view after a skin change (THE CULL, PL-R-LibKa0sSkinTester F3).
+    NS.Showroom.SetCull(false)
     return NS, mock
 end
 

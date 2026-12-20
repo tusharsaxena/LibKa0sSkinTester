@@ -50,6 +50,34 @@ mock.LibStub("LibKa0s-Stepper-1.0").RunIdle(NS.PICKER_IDLE_KEY)
 NS.Showroom.Show()            -- builds the window once, so no scenario measures the one-off build
 NS.Showroom.Hide()
 
+-- ── the client's visibility, for the skin-change checks ─────────────────────────────────────
+--
+-- tests/wow_mock.lua's IsVisible answers a frame's own shown flag. The client answers false under
+-- any hidden ancestor, and that is what LibKa0s-Skin-1.0 minor 20's repaint reads. faithfulVisible
+-- swaps every frame's IsVisible for the client's rule while on, and puts the mock's back when off.
+local visibleSaved = {}
+local function clientVisible(self)
+    local fr = self
+    while fr do
+        if not fr.__shown then return false end
+        fr = fr.__parent
+    end
+    return true
+end
+local function faithfulVisible(m, on)
+    if on then
+        for _, fr in ipairs(m.frames) do
+            if visibleSaved[fr] == nil then
+                visibleSaved[fr] = rawget(fr, "IsVisible") or false
+                rawset(fr, "IsVisible", clientVisible)
+            end
+        end
+    else
+        for fr, orig in pairs(visibleSaved) do rawset(fr, "IsVisible", orig or nil) end
+        visibleSaved = {}
+    end
+end
+
 -- ── the API counting layer ──────────────────────────────────────────────────────────────────
 --
 -- Counted on the addon's OWN frames and their regions: the calls this addon makes into the client
@@ -181,6 +209,19 @@ assert_(repaint.apiPerIter > 0,
     "a skin change made no API call on the showroom: the repaint scenario measured nothing")
 NS.ApplySkinChoice("ka0s", "ka0s")
 
+-- 2b. The same change through the selector's click (NS.Selector.Pick, the SV write included), with
+--     IsVisible answered the client's way (faithfulVisible above): what the client repaints, the
+--     sections in the view (THE CULL, F3). The first pass also makes the library's one show
+--     watcher per hidden recorded frame; the byte pass is the second, so it measures the steady
+--     state.
+faithfulVisible(mock, true)
+local pickInView = measure("selectorPickInView", 500, function(i)
+    NS.Selector.Pick(SKINS[i % 2 + 1])
+end)
+faithfulVisible(mock, false)
+NS.Selector.Pick("ka0s")
+mock.LibStub("LibKa0s-Skin-1.0"):PaintPending("LibKa0sSkinTester")
+
 -- 3. Settings writes, the path a player drags a slider along: scale and opacity, each a reapply.
 local p = NS.addon.db.profile
 local applyScale = measure("applyScale", N, function(i)
@@ -311,16 +352,33 @@ NS.Showroom.Hide()
 -- bytes, its box and mark repainted. Pinned as before: the API count measured (Forever's rounded up),
 -- the bytes measured plus about 20, to the nearest 10.
 --
+-- Re-pinned 2026-12-20 (PL-R-LibKa0sSkinTester F3, THE CULL) at 1184 calls and 234078.0 bytes under
+-- Retail and 1210.5 calls and 234830.0 bytes under Forever: -409 calls and -22626 bytes. Each
+-- section's redraw is keyed by its section (R.OnRedraw(fn, key)), and a change while that section is
+-- out of view only marks it owed; it runs once as the section scrolls in. The library's own walk is
+-- unmoved here because this mock's IsVisible answers a frame's own flag, so the culled holders do
+-- not hide their samples from it; selectorPickInView below answers IsVisible the client's way.
+-- Pinned as before.
+--
+-- selectorPickInView is pinned the same way: 827 calls and 168764.8 bytes (Retail), 864 and 169516.8
+-- (Forever). Measured before F3 at 1593 / 256704.2 and 1618.5 / 256704.2: the same as skinRepaint,
+-- every section repainted.
+--
 -- Raise a ceiling only by re-measuring and saying why; a rise IS the finding. A LibKa0s re-vendor or a
 -- new sample moves the repaint's figures, so that is the moment to re-measure and re-pin them.
 local FOREVER = os.getenv("KA0S_KIT_CLIENT") == "forever"
-local REPAINT_MAX_BYTES, REPAINT_MAX_API = 256730, FOREVER and 1619 or 1593
+local REPAINT_MAX_BYTES, REPAINT_MAX_API = 234850, FOREVER and 1211 or 1184
 assert_(repaint.apiPerIter <= REPAINT_MAX_API,
     ("skinRepaint made %.1f API calls, over its pinned %d (%s profile)"):format(repaint.apiPerIter,
         REPAINT_MAX_API, FOREVER and "forever" or "retail"))
+local PICK_MAX_BYTES, PICK_MAX_API = 169540, FOREVER and 864 or 827
+assert_(pickInView.apiPerIter <= PICK_MAX_API,
+    ("selectorPickInView made %.1f API calls, over its pinned %d (%s profile)"):format(
+        pickInView.apiPerIter, PICK_MAX_API, FOREVER and "forever" or "retail"))
 local CEILINGS = {
     showroomToggle = math.floor(mockFlipBytes + 0.5) + 24,
     skinRepaint    = REPAINT_MAX_BYTES,
+    selectorPickInView = PICK_MAX_BYTES,
     applyScale     = 24,
     applyAlpha     = 24,
 }
@@ -363,15 +421,24 @@ end
 -- now builds no picker and no showroom, and `firstRunIdlePicker`, the idle job that shows both.
 -- Measured before F2, OnEnable built both: 92 frames, 226 API calls, 3.3 MB, 6.7 ms (Retail; 95,
 -- 225, 3.4 MB, 8.5 ms under Forever).
--- NOT YET HERE: the skin change through Selector.Pick (rank 3), with its fix. skinRepaint above
--- keeps the skin change's pins meanwhile.
+-- The skin change (rank 3, F3) is `selectorPick`, a card click through NS.Selector.Pick with the
+-- SV write, and `scrollRevealAfterPick`, the culled sections painting as they scroll in; both answer
+-- IsVisible the client's way. Measured before F3: selectorPick 881 client calls and 261,706 bytes
+-- (both profiles), every section repainted; scrollRevealAfterPick 2 calls and 2,104 bytes, nothing
+-- left to paint. reopenPendingRedraw moved from 488 calls and 56,047 bytes to 6 and 16,451: the
+-- redraws of sections out of view are owed, not run, in the open's frame.
+--
+-- The first view is the fixed window's arithmetic since F3 (it read the scroll frame's height, which
+-- this mock answers 100 and the client 0 before its first layout): two sections build in the open,
+-- so showroomFirstOpen measures more than at F1 (114 frames, not 64) and the stepped rest fewer
+-- steps (10, not 11).
 --
 -- THE CEILINGS: measured 2026-12-20 on both kit profiles, the larger of the two, plus about 2%,
 -- rounded up (a byte ceiling never below 200, a count ceiling at least the count plus 1 where it is
 -- not 0). A count that has to grow moves its row in the same commit, and the commit says why.
 local BUDGET_CEIL = {
     showroomReopen             = { bytes = 200, api = 0, frames = 0, widgets = 0 },
-    reopenPendingRedraw        = { bytes = 57200, api = 498, frames = 3, widgets = 0 },
+    reopenPendingRedraw        = { bytes = 16800, api = 7, frames = 0, widgets = 0 },
     foldDown                   = { bytes = 1600, api = 0, frames = 0, widgets = 0 },
     foldUp                     = { bytes = 2300, api = 0, frames = 0, widgets = 0 },
     masterScale                = { bytes = 200, api = 0, frames = 0, widgets = 0 },
@@ -392,10 +459,12 @@ local BUDGET_CEIL = {
     reportDiagnostics          = { bytes = 82900, api = 43, frames = 0, widgets = 0, lines = 33 },
     reportList                 = { bytes = 13500, api = 21, frames = 0, widgets = 0, lines = 21 },
     reportProfileList          = { bytes = 7000, api = 6, frames = 0, widgets = 0, lines = 5 },
-    showroomFirstOpen          = { bytes = 2099500, api = 131, frames = 69, widgets = 0 },
-    showroomSectionsStepped    = { bytes = 9604200, api = 1065, frames = 300, widgets = 6, steps = 11 },
+    showroomFirstOpen          = { bytes = 3858600, api = 255, frames = 121, widgets = 4 },
+    showroomSectionsStepped    = { bytes = 7820400, api = 935, frames = 247, widgets = 3, steps = 10 },
     firstRunPickerEnable       = { bytes = 194400, api = 23, frames = 10, widgets = 0 },
-    firstRunIdlePicker         = { bytes = 3312300, api = 210, frames = 89, widgets = 6 },
+    firstRunIdlePicker         = { bytes = 5082500, api = 334, frames = 141, widgets = 9 },
+    selectorPick               = { bytes = 180700, api = 318, frames = 0, widgets = 0 },
+    scrollRevealAfterPick      = { bytes = 70700, api = 98, frames = 0, widgets = 0 },
 }
 
 local PB = dofile("tests/_kit/perf_budget.lua")
@@ -554,6 +623,45 @@ do
     end, spec("firstRunIdlePicker", { iters = 3, counters = freshCounters,
         setup = function() fresh(false).addon:OnEnable() end }))
     if cur.api then cur.api.restore() end
+
+    -- ── the skin change (F3): the selector's click path, with the client's visibility ──
+    -- The mock's IsVisible answers a frame's own flag; the client's answers false under any hidden
+    -- ancestor, and LibKa0s-Skin-1.0 minor 20 repaints only visible frames. These checks answer it
+    -- the client's way (faithfulVisible), so the cull's hidden section holders count: a click
+    -- through NS.Selector.Pick (the SV write included) repaints the sections in the view, and a
+    -- section scrolled into view afterwards paints once (Skin:PaintPending, the work the library's
+    -- show watcher does in the client; the mock fires no child's OnShow).
+    do
+        local Skin = mock.LibStub("LibKa0s-Skin-1.0")
+        local scroll = f.scroll
+        local realScroll, realRange = scroll.GetVerticalScroll, scroll.GetVerticalScrollRange
+        local function scrollTo(y)
+            scroll.GetVerticalScroll = function() return y end
+            scroll.GetVerticalScrollRange = function() return f.content:GetHeight() end
+            scroll:GetScript("OnVerticalScroll")(scroll, y)
+        end
+        R.Show()
+        faithfulVisible(mock, true)
+        local flip = 0
+        B:transition("selectorPick", function()
+            flip = flip + 1
+            NS.Selector.Pick(SKINS[flip % 2 + 1])
+        end, spec("selectorPick", { iters = 20 }))
+        B:frame("scrollRevealAfterPick", function()
+            scrollTo(f.content:GetHeight())
+            Skin:PaintPending("LibKa0sSkinTester")
+        end, spec("scrollRevealAfterPick", { iters = 10, setup = function()
+            scrollTo(0)
+            flip = flip + 1
+            NS.Selector.Pick(SKINS[flip % 2 + 1])
+        end }))
+        scrollTo(0)
+        Skin:PaintPending("LibKa0sSkinTester")
+        faithfulVisible(mock, false)
+        scroll.GetVerticalScroll, scroll.GetVerticalScrollRange = realScroll, realRange
+        NS.Selector.Pick("ka0s")
+        R.Hide()
+    end
 
     -- ── the library windows this addon configures ──
     B:open("debugConsoleFirstOpen", function() D:Show() end, spec("debugConsoleFirstOpen"))

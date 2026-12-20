@@ -241,4 +241,4 @@ end)
 R.OnRedraw(function()
     if drawMarkLine then drawMarkLine() end
     if drawFillBar then drawFillBar() end
-end)
+end, "overlays")

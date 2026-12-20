@@ -12,7 +12,11 @@ local OWNER = "LibKa0sSkinTester"
 local installPaint = dofile("tests/_kit/mock_paint.lua")
 
 local function painted()
-    return T.enableSeen{ mock = function(m) installPaint(m) end }
+    local NS, env, mock = T.enableSeen{ mock = function(m) installPaint(m) end }
+    -- Every section in view: this mock has no scroll model, and these cases read the paint and redraws
+    -- of sections below the first view after a skin change (THE CULL, PL-R-LibKa0sSkinTester F3).
+    NS.Showroom.SetCull(false)
+    return NS, env, mock
 end
 
 local function lib(mock) return mock.LibStub("LibKa0s-Skin-1.0") end

@@ -392,4 +392,4 @@ R.OnRedraw(function()
     local W = widgets()
     if R.IsShown() and W and W.CloseMenu then W.CloseMenu() end
     if widgetsBody then paintToast(widgetsBody) end
-end)
+end, "widgets")
