@@ -38,6 +38,7 @@ local function aceGUI() return LibStub and LibStub("AceGUI-3.0", true) end
 local function searchBox(cell)
     local W = widgets()
     if W and W.SearchBox then
+        -- No onChange: a sample filters nothing, so the box's typing debounce has nothing to defer.
         return W.SearchBox(cell, 180, { hint = "Search the showroom", owner = addonName })
     end
     local box = CreateFrame("EditBox", nil, cell, "InputBoxTemplate")
@@ -215,6 +216,15 @@ R.AddSection("controls", L["Controls"], function(body, paint)
     local box = searchBox(g:Add(180, 22, "EditBox (SearchBox, with its hint)"))
     box:SetPoint("TOPLEFT")
     paint("EditBox", box)
+    body.searchBox = box
+
+    -- The same box holding text, so its clear mark (LibKa0s#148, the "x" a window's search box shows
+    -- while it holds text) is on show beside the hint in every skin.
+    local filled = searchBox(g:Add(180, 22, "EditBox (SearchBox, with text and its clear mark)"))
+    filled:SetPoint("TOPLEFT")
+    filled:SetText("Prototype")
+    paint("EditBox", filled)
+    body.searchFilled = filled
 
     dropdownRow(g, body, paint)
 

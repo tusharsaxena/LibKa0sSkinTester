@@ -274,7 +274,7 @@ Total.
 - skin default: a fresh profile stores and wears the client's default skin
 - skin default: Reset puts the profile back on the client's default skin
 
-### test_showroom.lua (54)
+### test_showroom.lua (55)
 
 - showroom: a section build that raises leaves a captioned gap, and the rest of the window builds
 - showroom: the window is painted through the wrapper
@@ -326,6 +326,7 @@ Total.
 - AD-86-ST: the settings mark says Open settings, rests in icon.tint and lights text.link, in every skin
 - AD-86-ST: with no library widgets the close alone, on the bar's right
 - FB-ST-01: a disabled primary sample looks like the Disabled sample, in every skin
+- PL-R-ST: the SearchBox samples show the hint empty and the clear mark with text
 - LKST-16: at opacity 0 the showroom closes and refuses to open, so it is never invisible but mouse-live
 - LKST-20: a showroom drag clears the client's user-placed flag
 - LKST-20: a saved place keeps its screen point when the Master scale changes
@@ -936,7 +937,7 @@ Total.
 - skin values: no typed value outside the kit's categories and the host's rows
 - skin values: the check is falsifiable, a planted value of each shape is reported
 
-### test_skin_switch.lua (247)
+### test_skin_switch.lua (249)
 
 - skin switch: the check is falsifiable, a surface that redraws a literal is reported
 - skin switch: the check is falsifiable, a bar whose texture never moves is reported
@@ -976,6 +977,8 @@ Total.
 - skin switch: controls: Dropdown (click: MenuFrame) changes with the Scope ignored
 - skin switch: controls: EditBox (SearchBox, with its hint) changes
 - skin switch: controls: EditBox (SearchBox, with its hint) changes with the Scope ignored
+- skin switch: controls: EditBox (SearchBox, with text and its clear mark) changes
+- skin switch: controls: EditBox (SearchBox, with text and its clear mark) changes with the Scope ignored
 - skin switch: controls: PageButton (prev, next) changes
 - skin switch: controls: PageButton (prev, next) changes with the Scope ignored
 - skin switch: controls: Slider changes
@@ -1197,6 +1200,12 @@ Total.
 - toc paths: every core/modules/settings path a TOC comment names exists
 - toc paths: the check is falsifiable, a planted stale path fails and a live one passes
 
+### test_foreverdb_loads.lua (3)
+
+- foreverdb loads: no addon code loads ForeverDB, ForeverDB_Full or ForeverDB_Locales itself
+- foreverdb loads: every allowlist row has a path, a reason and a load to excuse
+- foreverdb loads: the check is falsifiable, a planted load is flagged and a comment is not
+
 ## Totals
 
 | Suite | Cases |
@@ -1212,7 +1221,7 @@ Total.
 | test_slash.lua | 24 |
 | test_selector.lua | 14 |
 | test_skin_default.lua | 2 |
-| test_showroom.lua | 54 |
+| test_showroom.lua | 55 |
 | test_showroom_coverage.lua | 6 |
 | test_showroom_dropdowns.lua | 10 |
 | test_showroom_values.lua | 16 |
@@ -1252,8 +1261,9 @@ Total.
 | test_diagnostics_contract.lua | 8 |
 | test_lizard_sighted.lua | 8 |
 | test_skin_values.lua | 3 |
-| test_skin_switch.lua | 247 |
+| test_skin_switch.lua | 249 |
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
+| test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1026** |
+| **Total** | **1032** |

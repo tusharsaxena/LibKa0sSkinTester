@@ -968,6 +968,28 @@ test("FB-ST-01: a disabled primary sample looks like the Disabled sample, in eve
     end
 end)
 
+test("PL-R-ST: the SearchBox samples show the hint empty and the clear mark with text", function()
+    -- LibKa0s#148 (WidgetsSearchBox minor 1): a window's search box carries an "x" while it holds
+    -- text. The showroom shows both states, so the mark is a surface on show under every skin.
+    -- red under: one empty SearchBox sample only (the mark never shows), or a box built off the
+    -- library (no `clear`).
+    local NS = painted()
+    NS.Showroom.Show()
+    local sec = NS.Showroom.Section("controls")
+    local empty, filled = sec.searchBox, sec.searchFilled
+    assertTrue(empty ~= nil and filled ~= nil, "both SearchBox samples are kept on the section")
+    assertTrue(empty.clear ~= nil and filled.clear ~= nil, "both are the library's box, with a clear mark")
+    assertEqual(empty.clear:IsShown(), false, "the empty sample hides its mark")
+    assertTrue((filled:GetText() or "") ~= "", "the filled sample holds text")
+    -- The client's SetText fires OnTextChanged (userInput false); this repo's mock SetText does not,
+    -- so the script is run here the way the client runs it.
+    filled:GetScript("OnTextChanged")(filled, false)
+    assertEqual(filled.clear:IsShown(), true, "the filled sample shows its mark")
+    NS.Selector.Pick("obsidian")
+    assertEqual(filled.clear:IsShown(), true, "the mark stays through a skin switch")
+    NS.Selector.Pick("ka0s")
+end)
+
 test("LKST-16: at opacity 0 the showroom closes and refuses to open, so it is never invisible but mouse-live",
 function()
     -- The Master Opacity row goes to 0 (OptionsComposeMaster's alpha min). A shown window at alpha 0
