@@ -499,7 +499,7 @@ Total.
 - fade: with the fade off the showroom shows and hides at once
 - fade: an opacity change while shown is the fader's resting alpha, kept through the next fade
 
-### test_showroom_stepped.lua (12)
+### test_showroom_stepped.lua (14)
 
 - stepped open: without C_Timer.NewTimer every section builds in the open (the degradation)
 - stepped open: the first open builds the first view's sections and leaves the rest pending
@@ -513,6 +513,8 @@ Total.
 - cull: a section holder is shown or hidden only when its state changes
 - cull: a section's redraw is owed while it is out of view and runs as it scrolls in
 - cull: R.SetCull(false) shows every section; on again culls to the view
+- stepped open: a hide cancels the build; the next open goes on from where it stopped
+- cull: the shared menu closes at the skin change, never later as Library widgets scrolls in
 
 ### test_perf_buckets.lua (4)
 
@@ -1253,7 +1255,7 @@ Total.
 | test_showroom_widgets.lua | 33 |
 | test_showroom_fold.lua | 16 |
 | test_showroom_fade.lua | 9 |
-| test_showroom_stepped.lua | 12 |
+| test_showroom_stepped.lua | 14 |
 | test_perf_buckets.lua | 4 |
 | test_menu_selected.lua | 4 |
 | test_sample_names.lua | 4 |
@@ -1288,4 +1290,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1050** |
+| **Total** | **1052** |

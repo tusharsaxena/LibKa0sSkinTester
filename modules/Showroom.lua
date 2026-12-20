@@ -759,7 +759,10 @@ function R.Show()
     NS.Debug("Showroom", "shown")
 end
 
+--- Closes the window. A stepped build still under way is canceled with it (stepped work stops on
+--- hide, performance-§13); the next R.Show resumes it from the next pending section.
 function R.Hide()
+    if builder then builder:Cancel() end
     if R.IsShown() then
         if frame.fader then frame.fader:Hide() else frame:Hide() end
         NS.Debug("Showroom", "hidden")

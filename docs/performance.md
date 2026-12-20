@@ -90,9 +90,14 @@ chrome and Controls. Every other section gets its holder and title with the libr
 (combat `run`, the lifecycle latch, canceled at the stand-down and resumed by the next open), re-laying
 the stack as each lands. Where no stepper can arm (no `C_Timer.NewTimer`, as this repo's mock) the rest
 builds at once. One section is one step; the largest measures 2.5-4.9 ms
-offline against the 5 ms step budget, so the client may run a step past it: the stepper's own TIMING
-line names any step over twice the budget, and a section split into two steps is the next move if one
-does.
+offline against the 5 ms step budget. The offline check passes under the raw budget, but the audit's
+offline-to-client ratio for this build is about 2.4x, so the heaviest steps (Library widgets, Values)
+may run past 5 ms in the client. Neither check below catches a step of 5-10 ms: the offline
+`showroomSectionsStepped` limit carries the runner's factor of 2 (10 ms), and the stepper's own TIMING
+line names only a step over twice the budget. The check is an in-game perf capture
+(`/dev-copilot:wow-perf-analysis`) of `/st show` after `/reload`; if a step reads over 5 ms there, the
+next move is to split that section's build into two steps. Open, for the owner: this is not a ratified
+deviation (docs/ARCHITECTURE.md, Documented deviations), only a measurement owed.
 
 #### The first-run picker at the idle moment (F2)
 

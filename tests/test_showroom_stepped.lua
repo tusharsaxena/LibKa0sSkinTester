@@ -233,3 +233,41 @@ test("cull: R.SetCull(false) shows every section; on again culls to the view", f
     NS.Showroom.SetCull(true)
     assertTrue(not NS.Showroom.Holder(keys[#keys]):IsShown(), "on again, the last section is culled")
 end)
+
+-- ── Review fixes (PL-R-LibKa0sSkinTester review) ─────────────────────────────────────────────
+
+test("stepped open: a hide cancels the build; the next open goes on from where it stopped", function()
+    -- red under: R.Hide leaving the stepper armed (the sections build into a closed window).
+    local NS, _, frame, live = stepped()
+    NS.Showroom.Show()
+    frame()
+    local before = builtCount(NS)
+    assertTrue(before < #NS.Showroom.SectionKeys(), "sections are still pending")
+    NS.Showroom.Hide()
+    assertEqual(live(), 0, "nothing is left armed while hidden")
+    frame()
+    assertEqual(builtCount(NS), before, "nothing builds while hidden")
+    NS.Showroom.Show()
+    for _ = 1, 20 do frame() end
+    assertEqual(builtCount(NS), #NS.Showroom.SectionKeys(), "the next open finishes the build")
+    assertEqual(NS.Showroom.Snapshot().pending, 0, "nothing pending")
+end)
+
+test("cull: the shared menu closes at the skin change, never later as Library widgets scrolls in", function()
+    -- red under: W.CloseMenu inside the widgets section's keyed redraw, owed while the section is out
+    -- of view and run on a later scroll, closing a menu the player opened after the change.
+    local NS, _, mock = T.enableSeen()
+    NS.Showroom.Show()
+    local f = mock.frames[NAME]
+    assertTrue(not NS.Showroom.Holder("widgets"):IsShown(), "Library widgets is out of view")
+    local W = mock.LibStub("LibKa0s-Widgets-1.0")
+    local real, closes = W.CloseMenu, 0
+    W.CloseMenu = function(...) closes = closes + 1; return real(...) end
+    NS.ApplySkinChoice("ka0s", "obsidian")
+    local atChange = closes
+    local h = f.content:GetHeight()
+    scrollTo(f, h - 300, h - 300)
+    W.CloseMenu = real
+    assertEqual(atChange, 1, "the change closes an open menu (drawn in the old skin) at once")
+    assertEqual(closes, 1, "the scroll that brings Library widgets in closes nothing")
+end)

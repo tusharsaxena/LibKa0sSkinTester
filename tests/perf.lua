@@ -409,8 +409,8 @@ end
 -- pages, though the library composes both (no host-built list, maker or custom widget): the landing
 -- page's first draw, the General page's first draw, re-show and each tab. The report verbs:
 -- `/st widths` (T7), `/st diagnostics`, `/st list` and `/st profile list`. The addon has no test or
--- sim mode (by design, docs/test-sim/2026-12-14/) and nothing stepped, so there is no mode start
--- and no B:stepped check.
+-- sim mode (by design, docs/test-sim/2026-12-14/), so there is no mode start. Its one stepped job,
+-- the showroom's section build, is the B:stepped check `showroomSectionsStepped` below.
 --
 -- The audit's over-budget rows land with their fixes (01_AUDIT, the runner has no expected-OVER
 -- mark). The showroom's first open (rank 1, F1) is `showroomFirstOpen` on a fresh instance, with the
