@@ -1,0 +1,5 @@
+PL-R-LibKa0sSkinTester review (lenses: stepped-work lifecycle, cull/redraw correctness, budget evidence).
+1. modules/Showroom.lua R.Hide does not cancel the section stepper - CONFIRMED (test showed a timer left armed after Hide). Fix: R.Hide calls builder:Cancel(); R.Show's stepPending resumes.
+2. modules/ShowroomWidgets.lua W.CloseMenu in the keyed widgets redraw runs on a later scroll and closes the shared menu - CONFIRMED (spy: 0 closes at the change, 1 on scroll). Fix: CloseMenu in its own unkeyed redraw; the toast repaint stays keyed.
+3. docs/performance.md step budget may break 5 ms in the client, stale perf.lua comment - PARTLY CONFIRMED: comment stale (fixed); doc overstated TIMING coverage (reworded, in-game capture named, owner open item). Client overrun not constructible offline (largest step 3.4 ms < 5 ms raw); no section split made.
+Gate: 1052/0/1 both profiles, luacheck 0/0 (90 files), perf.lua exit 0 both profiles (28 checks, 0 over), largest authored file 1293 lines.
