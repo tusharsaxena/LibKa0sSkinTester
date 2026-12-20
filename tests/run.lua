@@ -204,6 +204,7 @@ Kit.run{
         "test_showroom_widgets",
         "test_showroom_fold",
         "test_showroom_fade",
+        "test_showroom_stepped",
         "test_perf_buckets",
         "test_menu_selected",
         "test_sample_names",

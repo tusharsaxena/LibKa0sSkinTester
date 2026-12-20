@@ -71,6 +71,8 @@ test("diagnostics: the showroom section reads the window and never builds it", f
     NS.Showroom.Show()
     lines = report(NS)
     assertTrue(has(lines, "showroom: built=true shown=true"), "a shown window reads as such")
+    -- PL-R-LibKa0sSkinTester (F1): the sections the stepper has still to build; 0 once built.
+    assertTrue(has(lines, "pending=0"), "the pending sections are counted")
 end)
 
 test("diagnostics: the report reads and never acts: no registration, hold, timer or save", function()

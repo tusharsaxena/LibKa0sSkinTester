@@ -58,8 +58,8 @@ local function showroom(out)
         out:add(TAG, "showroom: not loaded")
         return
     end
-    out:add(TAG, "showroom: built=%s shown=%s sections=%s primitives=%s",
-        snap.built, snap.shown, snap.sections, snap.primitives)
+    out:add(TAG, "showroom: built=%s shown=%s sections=%s pending=%s primitives=%s",
+        snap.built, snap.shown, snap.sections, snap.pending or 0, snap.primitives)
 end
 
 local function rejected(out)

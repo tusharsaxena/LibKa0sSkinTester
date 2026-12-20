@@ -351,10 +351,13 @@ end
 -- sim mode (by design, docs/test-sim/2026-12-14/) and nothing stepped, so there is no mode start
 -- and no B:stepped check.
 --
--- NOT YET HERE, by the run's rule for rows the audit marks over budget (01_AUDIT, the runner has no
--- expected-OVER mark): the showroom's first open (rank 1), the first-run picker's build inside
--- OnEnable (rank 2) and the skin change through Selector.Pick (rank 3). They land with their fixes
--- in the next step. skinRepaint above keeps the skin change's API and byte pins meanwhile.
+-- The audit's over-budget rows land with their fixes (01_AUDIT, the runner has no expected-OVER
+-- mark). The showroom's first open (rank 1, F1) is `showroomFirstOpen` on a fresh instance, with the
+-- sections the first view does not show built by the stepper after it, `showroomSectionsStepped`
+-- (one section a step). Measured before F1, the open built every section: 345 frames, 1101 API
+-- calls and 11.0 MB (Retail; 350, 1110 and 11.2 MB under Forever), 15.9-22.4 ms offline.
+-- NOT YET HERE: the first-run picker's build inside OnEnable (rank 2) and the skin change through
+-- Selector.Pick (rank 3), with their fixes. skinRepaint above keeps the skin change's pins meanwhile.
 --
 -- THE CEILINGS: measured 2026-12-20 on both kit profiles, the larger of the two, plus about 2%,
 -- rounded up (a byte ceiling never below 200, a count ceiling at least the count plus 1 where it is
@@ -382,6 +385,8 @@ local BUDGET_CEIL = {
     reportDiagnostics          = { bytes = 82900, api = 43, frames = 0, widgets = 0, lines = 33 },
     reportList                 = { bytes = 13500, api = 21, frames = 0, widgets = 0, lines = 21 },
     reportProfileList          = { bytes = 7000, api = 6, frames = 0, widgets = 0, lines = 5 },
+    showroomFirstOpen          = { bytes = 2099500, api = 131, frames = 69, widgets = 0 },
+    showroomSectionsStepped    = { bytes = 9604200, api = 1065, frames = 300, widgets = 6, steps = 11 },
 }
 
 local PB = dofile("tests/_kit/perf_budget.lua")
@@ -482,6 +487,51 @@ do
         click(tabs[1])
     end
     R.Hide()
+
+    -- ── the showroom's first open, on a fresh instance each iteration (F1) ──
+    -- A fresh addon (tests/loader.lua) through OnInitialize and OnEnable on a profile that has seen
+    -- the first-run picker, with a C_Timer.NewTimer queue installed so LibKa0s-Stepper-1.0 can arm:
+    -- the open builds the first view's sections and the stepper the rest, one a frame. Its own mock
+    -- carries its own API counter; the run's counters are swapped for that instance's.
+    local cur = {}
+    local function fresh(seen)
+        if cur.api then cur.api.restore() end
+        local NS2, _, m2 = loadAddon({})
+        NS2.addon:OnInitialize()
+        if seen then NS2.addon.db.profile.skin.pickerSeen = true end
+        local queue = {}
+        m2.C_Timer.NewTimer = function(_, fn)
+            local t = { fn = fn }
+            t.Cancel = function() t.off = true end
+            queue[#queue + 1] = t
+            return t
+        end
+        cur = { NS = NS2, mock = m2, api = PB.countCalls(m2) }
+        cur.frame = function()
+            local due = queue
+            queue = {}
+            for _, t in ipairs(due) do if not t.off then t.fn() end end
+        end
+        return NS2
+    end
+    local freshCounters = {
+        api     = function() return cur.api and cur.api.count() or 0 end,
+        frames  = function() return cur.mock and #cur.mock.frames or 0 end,
+        widgets = function() return cur.mock and #cur.mock.aceWidgets or 0 end,
+    }
+    local function pendingNow() return tonumber(cur.NS.Showroom.Snapshot().pending) or 0 end
+    B:open("showroomFirstOpen", function() cur.NS.Showroom.Show() end, spec("showroomFirstOpen", {
+        iters = 3, counters = freshCounters,
+        setup = function() fresh(true).addon:OnEnable() end,
+    }))
+    B:stepped("showroomSectionsStepped", function()
+        cur.frame()
+        return pendingNow() == 0
+    end, spec("showroomSectionsStepped", { counters = freshCounters, start = function()
+        fresh(true).addon:OnEnable()
+        cur.NS.Showroom.Show()
+    end }))
+    if cur.api then cur.api.restore() end
 
     -- ── the library windows this addon configures ──
     B:open("debugConsoleFirstOpen", function() D:Show() end, spec("debugConsoleFirstOpen"))
