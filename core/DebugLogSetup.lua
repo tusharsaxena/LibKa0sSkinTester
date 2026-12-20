@@ -87,6 +87,21 @@ if not lib then
         Serialize       = function(_, v)
             return { NS.SafeToString(type(v) == "table" and "<table>" or v) }, false
         end,
+        -- A stepped report's cancel (LibKa0s v1.137.0, DebugLogDiagnostics minor 18): nothing is ever
+        -- queued on this path, so nothing is dropped.
+        CancelReport    = function() return 0 end,
+        -- The open/transition timing seam (LibKa0s v1.137.0, DebugLogTiming minor 1). No console to
+        -- log to: a timer measures nothing and answers no time, the watch never arms, the list is
+        -- empty and the diagnostics section says so.
+        OpenTimer       = function()
+            return { Mark = noop, Done = function() return nil end }
+        end,
+        TimingNote      = noop,
+        Timings         = function() return {} end,
+        TimingSection   = function(out)
+            if out and out.add then out:add("Timing", "no timed opens this session") end
+        end,
+        WatchLongFrames = noop,
         -- The host's own routing of the debug words (the live DebugVerb's contract): `diagnostics`
         -- first, then `on` / `off`; any other word answers false and the caller toggles the window.
         DebugVerb       = function(self, rest)

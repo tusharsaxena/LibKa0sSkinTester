@@ -256,5 +256,8 @@ Kit.run{
         -- The TOC comment-path gate (toc-file-§5), new in kit revision 68: every path a TOC comment
         -- names must resolve on disk.
         { name = "test_toc_paths", dir = "tests/_kit/" },
+        -- The ForeverDB load gate (performance-§14), new in kit revision 77: no addon file calls
+        -- LoadAddOn on a ForeverDB package itself; the library's scheduler owns every load.
+        { name = "test_foreverdb_loads", dir = "tests/_kit/" },
     },
 }

@@ -18,6 +18,21 @@ end
 local function lib(mock) return mock.LibStub("LibKa0s-Skin-1.0") end
 local function window(mock) return mock.frames["LibKa0sSkinTesterShowroom"] end
 
+--- Fires the library's show watcher of every waiting frame now visible, as the client does when a
+--- frame (or its hidden parent) comes on screen. Since LibKa0s v1.137.0 (Skin minor 20) a repaint
+--- paints only shown frames and marks a hidden one pending, painted by that watcher's OnShow; the
+--- kit's Show fires no child's OnShow. Answers how many watchers fired.
+local function revealed(mock)
+    local Skin, n = lib(mock), 0
+    for frame, w in pairs(Skin.__showWatch) do
+        if Skin.__pending[frame] and frame:IsVisible() then
+            w.__fire("OnShow")   -- this repo's mock (tests/wow_mock.lua) takes the dot form
+            n = n + 1
+        end
+    end
+    return n
+end
+
 local function near(a, b) return type(a) == "number" and type(b) == "number" and math.abs(a - b) < 1e-6 end
 
 --- The recorded color `got` (a { r, g, b, a } table) against the owner's token `name`.
@@ -132,6 +147,7 @@ function()
     NS.Selector.Pick("contrast")
     assertEqual(redrawn, 0, "a hidden showroom runs no section redraw")
     NS.Showroom.Show()
+    assertTrue(revealed(mock) > 0, "the hidden change left the showroom's frames waiting for the open")
     assertEqual(redrawn, 1, "the open runs the pending redraw once")
     assertTrue(window(mock).footer.left:GetText():find("High Contrast", 1, true) ~= nil,
         "the footer names the skin worn")
@@ -226,6 +242,9 @@ test("showroom scrollbar: the corridor and the knob are the skin's", function()
     local f = window(mock)
     assertToken(mock, mock.__paint(f.track).color, "scroll.track", "the corridor")
     NS.Selector.Pick("contrast")
+    -- No overflow here, so the bar is hidden and its paint waits for its next show (Skin minor 20);
+    -- PaintPending stands in for that show.
+    lib(mock):PaintPending(OWNER)
     assertToken(mock, mock.__paint(f.track).color, "scroll.track", "the corridor under contrast")
     assertTrue(mock.__paint(f.thumb).shown ~= false, "the knob is drawn")
 end)
@@ -254,10 +273,13 @@ test("a5: the hover tooltip is a frame of this addon's, in tooltip.* and gtip.*"
     local Skin = mock.LibStub("LibKa0s-Skin-1.0")
     local t = Skin:ResolveSkin("obsidian")
     NS.Selector.Pick("obsidian")
-    local bd = { tip:GetBackdropColor() }
-    assertEqual(bd[1], t["tooltip.bg"][1], "the frame wears tooltip.bg")
     local title, line = shadowed(tip.title, "SetTextColor"), shadowed(tip.line, "SetTextColor")
     NS.Showroom.Section("overlays").tipButton:GetScript("OnEnter")(NS.Showroom.Section("overlays").tipButton)
+    -- The tooltip was hidden at the skin change, so its paint waited for this hover's show (Skin
+    -- minor 20).
+    revealed(mock)
+    local bd = { tip:GetBackdropColor() }
+    assertEqual(bd[1], t["tooltip.bg"][1], "the frame wears tooltip.bg")
     assertToken(mock, title[#title], "gtip.title", "the title")
     assertToken(mock, line[#line], "gtip.value", "the line")
 end)
