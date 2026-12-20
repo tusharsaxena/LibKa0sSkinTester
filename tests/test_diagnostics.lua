@@ -75,6 +75,28 @@ test("diagnostics: the showroom section reads the window and never builds it", f
     assertTrue(has(lines, "pending=0"), "the pending sections are counted")
 end)
 
+test("diagnostics: the timing section lists the showroom's timed open (performance-§13)", function()
+    -- red under: no { "timing", D.TimingSection } in NS.Diagnostics.Sections (PL-R-LibKa0sSkinTester).
+    local NS = T.enableSeen()
+    local lines = report(NS)
+    assertTrue(has(lines, "no timed opens this session"), "before any open the section says so")
+    NS.Showroom.Show()
+    lines = report(NS)
+    assertTrue(has(lines, "showroom: 1x"), "the showroom's first open is counted")
+end)
+
+test("diagnostics: the long-frame watch is asked for at setup, and arms only with logging on", function()
+    -- red under: no D:WatchLongFrames(true) in core/DebugLogSetup.lua.
+    local NS = T.enableSeen()
+    local D = NS.DebugLog
+    assertTrue(D:__longFrameWatcher() == nil, "no frame while logging is off")
+    D:SetEnabled(true)
+    local w = D:__longFrameWatcher()
+    assertTrue(w ~= nil and w:GetScript("OnUpdate") ~= nil, "logging on arms the watch")
+    D:SetEnabled(false)
+    assertTrue(w:GetScript("OnUpdate") == nil, "logging off takes it down")
+end)
+
 test("diagnostics: the report reads and never acts: no registration, hold, timer or save", function()
     local NS, _, mock = T.enableAddon()
     NS.addon.Settings.Helpers.Set("enabled", false)

@@ -73,6 +73,9 @@ function NS.Diagnostics.Sections()
         { "settings", settings },
         { "skin",     skin },
         { "showroom", showroom },
+        -- The timed opens (performance-§13, LibKa0s#149): the showroom's first open, from the debug
+        -- console's OpenTimer. The addon has no large load (performance-§14), so no load line.
+        { "timing",   function(out) return NS.DebugLog.TimingSection(out) end },
         { "rejected", rejected },
     }
 end

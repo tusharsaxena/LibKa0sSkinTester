@@ -159,6 +159,10 @@ NS.DebugLog = lib:New({
     },
 })
 
+-- The long-frame watch (LibKa0s#149, performance-§13): a frame over 100 ms writes one [TIMING] line
+-- naming the last timed work. It runs only while logging is on, so it costs nothing otherwise.
+if NS.DebugLog.WatchLongFrames then NS.DebugLog:WatchLongFrames(true) end
+
 -- The gated sink and the console's gates, bound bare (debug-logging-§1, §8, §9).
 NS.Debug         = NS.DebugLog.Debug
 NS.DebugOnce     = NS.DebugLog.DebugOnce

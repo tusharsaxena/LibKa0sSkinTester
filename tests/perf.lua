@@ -456,7 +456,9 @@ local BUDGET_CEIL = {
     generalTabSkin             = { bytes = 1682400, api = 172, frames = 2, widgets = 49 },
     generalTabKeybindings      = { bytes = 369000, api = 58, frames = 2, widgets = 9 },
     reportWidths               = { bytes = 23200, api = 13, frames = 0, widgets = 0, lines = 11 },
-    reportDiagnostics          = { bytes = 82900, api = 43, frames = 0, widgets = 0, lines = 33 },
+    -- PL-R-LibKa0sSkinTester TIMING: +1 line (the timing section), +2 calls and about +10.7 KB, and
+    -- the long-frame watch's one frame, made the first time the report turns logging on.
+    reportDiagnostics          = { bytes = 93800, api = 45, frames = 1, widgets = 0, lines = 34 },
     reportList                 = { bytes = 13500, api = 21, frames = 0, widgets = 0, lines = 21 },
     reportProfileList          = { bytes = 7000, api = 6, frames = 0, widgets = 0, lines = 5 },
     showroomFirstOpen          = { bytes = 3858600, api = 255, frames = 121, widgets = 4 },
