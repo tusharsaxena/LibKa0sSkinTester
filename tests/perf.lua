@@ -43,6 +43,9 @@ local loadAddon = dofile("tests/loader.lua")(".", mockf)
 local NS, _, mock = loadAddon({})
 NS.addon:OnInitialize()
 NS.addon:OnEnable()
+-- The idle moment (PL-R-LibKa0sSkinTester F2): the first-run picker OnEnable queued shows now, as in
+-- the client a few seconds after PLAYER_ENTERING_WORLD, so the scenarios below start where they did.
+mock.LibStub("LibKa0s-Stepper-1.0").RunIdle(NS.PICKER_IDLE_KEY)
 
 NS.Showroom.Show()            -- builds the window once, so no scenario measures the one-off build
 NS.Showroom.Hide()
@@ -356,8 +359,12 @@ end
 -- sections the first view does not show built by the stepper after it, `showroomSectionsStepped`
 -- (one section a step). Measured before F1, the open built every section: 345 frames, 1101 API
 -- calls and 11.0 MB (Retail; 350, 1110 and 11.2 MB under Forever), 15.9-22.4 ms offline.
--- NOT YET HERE: the first-run picker's build inside OnEnable (rank 2) and the skin change through
--- Selector.Pick (rank 3), with their fixes. skinRepaint above keeps the skin change's pins meanwhile.
+-- The first-run login (rank 2, F2) is `firstRunPickerEnable`, OnEnable on a fresh profile, which
+-- now builds no picker and no showroom, and `firstRunIdlePicker`, the idle job that shows both.
+-- Measured before F2, OnEnable built both: 92 frames, 226 API calls, 3.3 MB, 6.7 ms (Retail; 95,
+-- 225, 3.4 MB, 8.5 ms under Forever).
+-- NOT YET HERE: the skin change through Selector.Pick (rank 3), with its fix. skinRepaint above
+-- keeps the skin change's pins meanwhile.
 --
 -- THE CEILINGS: measured 2026-12-20 on both kit profiles, the larger of the two, plus about 2%,
 -- rounded up (a byte ceiling never below 200, a count ceiling at least the count plus 1 where it is
@@ -387,6 +394,8 @@ local BUDGET_CEIL = {
     reportProfileList          = { bytes = 7000, api = 6, frames = 0, widgets = 0, lines = 5 },
     showroomFirstOpen          = { bytes = 2099500, api = 131, frames = 69, widgets = 0 },
     showroomSectionsStepped    = { bytes = 9604200, api = 1065, frames = 300, widgets = 6, steps = 11 },
+    firstRunPickerEnable       = { bytes = 194400, api = 23, frames = 10, widgets = 0 },
+    firstRunIdlePicker         = { bytes = 3312300, api = 210, frames = 89, widgets = 6 },
 }
 
 local PB = dofile("tests/_kit/perf_budget.lua")
@@ -531,6 +540,19 @@ do
         fresh(true).addon:OnEnable()
         cur.NS.Showroom.Show()
     end }))
+
+    -- ── the first-run login (F2): OnEnable on a fresh profile, then the idle moment ──
+    -- OnEnable must leave the picker and the showroom to LibKa0s-Stepper-1.0's idle queue, so the
+    -- login frame builds neither; the idle job then shows the picker, whose preview opens the
+    -- showroom (its first view; the stepper builds the rest after it).
+    B:frame("firstRunPickerEnable", function() cur.NS.addon:OnEnable() end,
+        spec("firstRunPickerEnable", { iters = 3, counters = freshCounters,
+            setup = function() fresh(false) end }))
+    B:open("firstRunIdlePicker", function()
+        local St = cur.mock.LibStub("LibKa0s-Stepper-1.0", true)
+        if St and cur.NS.PICKER_IDLE_KEY then St.RunIdle(cur.NS.PICKER_IDLE_KEY) end
+    end, spec("firstRunIdlePicker", { iters = 3, counters = freshCounters,
+        setup = function() fresh(false).addon:OnEnable() end }))
     if cur.api then cur.api.restore() end
 
     -- ── the library windows this addon configures ──

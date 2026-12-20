@@ -152,6 +152,7 @@ test("picker preview: over a folded profile the showroom opens folded, the eye l
     local NS, _, mock = T.bootAddon()
     NS.addon.db.profile.minimized = true
     NS.addon:OnEnable()
+    T.idleMoment(NS, mock)   -- the first-run picker shows at the idle moment (F2)
     assertTrue(up(mock), "the first-run picker is up")
     assertTrue(NS.Showroom.IsShown(), "the showroom opened with it")
     local f = NS.Showroom.Frame()

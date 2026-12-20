@@ -67,11 +67,12 @@ test("skin verb: /st skin shows the picker on a profile that has closed it", fun
 end)
 
 test("skin verb: NS.RunSkinVerb hands O.SkinVerb this addon's first-run spec", function()
-    local NS = T.bootAddon()
+    local NS, _, mock = T.bootAddon()
     local H = NS.addon.Settings.Helpers
     local livePicker, first = H.SkinPicker, nil
     H.SkinPicker = function(spec) first = spec; return livePicker(spec) end
     NS.addon:OnEnable()
+    T.idleMoment(NS, mock)   -- the first-run start runs at the idle moment (F2)
     H.SkinPicker = livePicker
     local live, seen = H.SkinVerb, nil
     H.SkinVerb = function(spec) seen = spec; return nil, "queued" end

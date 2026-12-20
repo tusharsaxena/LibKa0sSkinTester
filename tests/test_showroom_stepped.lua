@@ -23,7 +23,6 @@ local function withTimers(mock)
     mock.C_Timer.NewTimer = function(_, fn)
         local t = { fn = fn }
         t.Cancel = function() t.off = true end
-        t.IsCancelled = function() return t.off == true end
         queue[#queue + 1] = t
         return t
     end
