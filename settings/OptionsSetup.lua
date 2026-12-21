@@ -80,6 +80,8 @@ if not lib then
     -- ViewSwitch still runs the host's switch, ForgetTabs has nothing to forget.
     H.ViewSwitch           = function(ctx, fn) if type(fn) == "function" then fn(ctx) end end
     H.ForgetTabs           = function() end
+    -- A kept body's probe (LibKa0s v1.138.0, OptionsTabbed minor 5). No body is kept on this path.
+    H.KeepProbe            = function() end
     -- The chrome band's own arithmetic. Library-internal, reached only from the makers above, and
     -- absent from anything this addon calls.
     --

@@ -364,14 +364,24 @@ NS.Showroom.Hide()
 -- (Forever). Measured before F3 at 1593 / 256704.2 and 1618.5 / 256704.2: the same as skinRepaint,
 -- every section repainted.
 --
+-- Re-pinned 2026-12-22 (IR-RV-LibKa0sSkinTester, the LibKa0s v1.138.0 re-vendor) at 235038.0 bytes
+-- (Retail) and 235822.0 (Forever) for skinRepaint, 169724.8 and 170508.8 for selectorPickInView, the
+-- same over three runs each: +960 bytes (Retail) and +992 (Forever) per switch, calls unmoved.
+-- Bisected in a scratch copy: v1.137.0's SkinPaintExtras.lua (minor 19) put back alone measures
+-- 234078.0, the old figure, and leaving SkinPaintTitle.lua out changes nothing. Minor 20 records one
+-- more replay argument on every S.Font (its role, LibKa0s#143) and routes S.Header's placed title
+-- through a lay that answers the alignment taken. Delivered by the re-vendor, no host change. The
+-- ceilings are one constant over both profiles, so they take Forever's figure plus about 20, to the
+-- nearest 10.
+--
 -- Raise a ceiling only by re-measuring and saying why; a rise IS the finding. A LibKa0s re-vendor or a
 -- new sample moves the repaint's figures, so that is the moment to re-measure and re-pin them.
 local FOREVER = os.getenv("KA0S_KIT_CLIENT") == "forever"
-local REPAINT_MAX_BYTES, REPAINT_MAX_API = 234850, FOREVER and 1211 or 1184
+local REPAINT_MAX_BYTES, REPAINT_MAX_API = 235840, FOREVER and 1211 or 1184
 assert_(repaint.apiPerIter <= REPAINT_MAX_API,
     ("skinRepaint made %.1f API calls, over its pinned %d (%s profile)"):format(repaint.apiPerIter,
         REPAINT_MAX_API, FOREVER and "forever" or "retail"))
-local PICK_MAX_BYTES, PICK_MAX_API = 169540, FOREVER and 864 or 827
+local PICK_MAX_BYTES, PICK_MAX_API = 170530, FOREVER and 864 or 827
 assert_(pickInView.apiPerIter <= PICK_MAX_API,
     ("selectorPickInView made %.1f API calls, over its pinned %d (%s profile)"):format(
         pickInView.apiPerIter, PICK_MAX_API, FOREVER and "forever" or "retail"))

@@ -701,7 +701,18 @@ test("R5-WIN: the confirm popup's one band carries its question on its middle, i
         local band = NS.Skin.Band(pop)
         assertTrue(band ~= nil, def.key .. ": a band frame")
         assertOnBand(pop.text, band, def.key .. ": the question")
-        assertEqual(select(1, pop.text:GetPoint(1)), "CENTER", def.key .. ": centered")
+        -- Since LibKa0s v1.138.0 (SkinPaintTitle minor 1, LibKa0s#140) a CENTER title that fits on a laid
+        -- band spans symmetric bounds (LEFT and RIGHT, equal insets) and is justified CENTER; one on a
+        -- band with no width yet keeps its one CENTER point.
+        local p1, _, _, x1 = pop.text:GetPoint(1)
+        if p1 == "CENTER" then
+            assertEqual(pop.text:GetNumPoints(), 1, def.key .. ": centered on one point")
+        else
+            local p2, _, _, x2 = pop.text:GetPoint(2)
+            assertEqual(p1 .. p2, "LEFTRIGHT", def.key .. ": spans the band")
+            assertEqual(x1, -x2, def.key .. ": symmetric bounds")
+            assertEqual(pop.text:GetJustifyH(), "CENTER", def.key .. ": centered")
+        end
         local top = lib(mock).painted[pop].regions.top
         assertTrue(top ~= nil and top:IsShown(), def.key .. ": Shell's band is drawn, once (the popup has no bar)")
     end
