@@ -72,7 +72,13 @@ direct call (`NS.Showroom.AddSection`), below the `architecture-§4` threshold. 
 the showroom (which moves the selector's selection) through the skin engine's own `OnLooksChanged`
 notification, not a bus message, and the showroom's one listener runs the Controls, Overlays, Addon
 surfaces, Library widgets, Values, Textures, Faces and widths and HUD faces sections' redraws, each
-registered by direct call (`NS.Showroom.OnRedraw`).
+registered by direct call (`NS.Showroom.OnRedraw(fn, key)`, keyed by its section, so a section out of
+view owes its redraw until it scrolls in: THE CULL, docs/performance.md).
+
+The showroom's first open builds only the sections in its first view; LibKa0s-Stepper-1.0 builds the
+rest one a frame after it, each holder showing the library's loading state meanwhile, and the first-run
+skin picker waits for the Stepper's idle moment rather than opening in the login frame
+(PL-R-LibKa0sSkinTester; docs/performance.md, *Frame budgets*).
 
 ## Slash Commands
 

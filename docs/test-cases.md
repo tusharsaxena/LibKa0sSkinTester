@@ -274,7 +274,7 @@ Total.
 - skin default: a fresh profile stores and wears the client's default skin
 - skin default: Reset puts the profile back on the client's default skin
 
-### test_showroom.lua (54)
+### test_showroom.lua (55)
 
 - showroom: a section build that raises leaves a captioned gap, and the rest of the window builds
 - showroom: the window is painted through the wrapper
@@ -326,6 +326,7 @@ Total.
 - AD-86-ST: the settings mark says Open settings, rests in icon.tint and lights text.link, in every skin
 - AD-86-ST: with no library widgets the close alone, on the bar's right
 - FB-ST-01: a disabled primary sample looks like the Disabled sample, in every skin
+- PL-R-ST: the SearchBox samples show the hint empty and the clear mark with text
 - LKST-16: at opacity 0 the showroom closes and refuses to open, so it is never invisible but mouse-live
 - LKST-20: a showroom drag clears the client's user-placed flag
 - LKST-20: a saved place keeps its screen point when the Master scale changes
@@ -498,6 +499,23 @@ Total.
 - fade: with the fade off the showroom shows and hides at once
 - fade: an opacity change while shown is the fader's resting alpha, kept through the next fade
 
+### test_showroom_stepped.lua (14)
+
+- stepped open: without C_Timer.NewTimer every section builds in the open (the degradation)
+- stepped open: the first open builds the first view's sections and leaves the rest pending
+- stepped open: a pending section shows its title and the library's loading state
+- stepped open: the stepper builds one section a frame until all are built, then stops
+- stepped open: the content height grows to the built sections' sum as they land
+- stepped open: a stand-down cancels the build; the next open goes on from where it stopped
+- stepped open: the open writes one TIMING line through the debug console's open timer
+- cull: after the open only the sections in the view are shown; the rest are hidden
+- cull: scrolling to the end shows the last section and hides the first
+- cull: a section holder is shown or hidden only when its state changes
+- cull: a section's redraw is owed while it is out of view and runs as it scrolls in
+- cull: R.SetCull(false) shows every section; on again culls to the view
+- stepped open: a hide cancels the build; the next open goes on from where it stopped
+- cull: the shared menu closes at the skin change, never later as Library widgets scrolls in
+
 ### test_perf_buckets.lua (4)
 
 - perf buckets: with a capture recording, the first Show notes `build` once
@@ -553,7 +571,7 @@ Total.
 - skin verb: without LibKa0s the verb prints the library-absent line
 - skin verb: the showroom's Show the picker goes through O.SkinVerb
 
-### test_skin_picker.lua (30)
+### test_skin_picker.lua (34)
 
 - picker: a fresh profile shows it once the addon is enabled
 - picker: not before login
@@ -585,6 +603,10 @@ Total.
 - picker: a skin /st set stores under a pending preview stays on the close
 - picker: another addon's picker closed in combat does not bring this one up until combat ends
 - picker: a stand-down while it waits out combat leaves nothing to show after
+- picker idle: OnEnable shows no picker and builds no showroom; the picker is queued
+- picker idle: the idle moment after PLAYER_ENTERING_WORLD shows it and opens the showroom
+- picker idle: a returning player's login queues nothing
+- picker idle: an addon disabled before the idle moment shows nothing then
 
 ### test_skin_picker_preview.lua (14)
 
@@ -667,12 +689,14 @@ Total.
 - profile verb: a switch in combat is refused and nothing moves
 - profiles: the page hands the group to the skin after AceConfigDialog fills it
 
-### test_diagnostics.lua (10)
+### test_diagnostics.lua (12)
 
 - diagnostics: identity names schema, profile, enabled, stood-down and the holds
 - diagnostics: the always rows print at default, and a changed row prints with its default
 - diagnostics: the skin section names the engine, the stored and applied skin, and the skins
 - diagnostics: the showroom section reads the window and never builds it
+- diagnostics: the timing section lists the showroom's timed open (performance-§13)
+- diagnostics: the long-frame watch is asked for at setup, and arms only with logging on
 - diagnostics: the report reads and never acts: no registration, hold, timer or save
 - diagnostics: a raising section costs exactly one line, and the report still ends
 - diagnostics: an over-cap report ends `truncated`, then the end marker
@@ -936,7 +960,7 @@ Total.
 - skin values: no typed value outside the kit's categories and the host's rows
 - skin values: the check is falsifiable, a planted value of each shape is reported
 
-### test_skin_switch.lua (247)
+### test_skin_switch.lua (249)
 
 - skin switch: the check is falsifiable, a surface that redraws a literal is reported
 - skin switch: the check is falsifiable, a bar whose texture never moves is reported
@@ -976,6 +1000,8 @@ Total.
 - skin switch: controls: Dropdown (click: MenuFrame) changes with the Scope ignored
 - skin switch: controls: EditBox (SearchBox, with its hint) changes
 - skin switch: controls: EditBox (SearchBox, with its hint) changes with the Scope ignored
+- skin switch: controls: EditBox (SearchBox, with text and its clear mark) changes
+- skin switch: controls: EditBox (SearchBox, with text and its clear mark) changes with the Scope ignored
 - skin switch: controls: PageButton (prev, next) changes
 - skin switch: controls: PageButton (prev, next) changes with the Scope ignored
 - skin switch: controls: Slider changes
@@ -1197,6 +1223,12 @@ Total.
 - toc paths: every core/modules/settings path a TOC comment names exists
 - toc paths: the check is falsifiable, a planted stale path fails and a live one passes
 
+### test_foreverdb_loads.lua (3)
+
+- foreverdb loads: no addon code loads ForeverDB, ForeverDB_Full or ForeverDB_Locales itself
+- foreverdb loads: every allowlist row has a path, a reason and a load to excuse
+- foreverdb loads: the check is falsifiable, a planted load is flagged and a comment is not
+
 ## Totals
 
 | Suite | Cases |
@@ -1212,7 +1244,7 @@ Total.
 | test_slash.lua | 24 |
 | test_selector.lua | 14 |
 | test_skin_default.lua | 2 |
-| test_showroom.lua | 54 |
+| test_showroom.lua | 55 |
 | test_showroom_coverage.lua | 6 |
 | test_showroom_dropdowns.lua | 10 |
 | test_showroom_values.lua | 16 |
@@ -1223,17 +1255,18 @@ Total.
 | test_showroom_widgets.lua | 33 |
 | test_showroom_fold.lua | 16 |
 | test_showroom_fade.lua | 9 |
+| test_showroom_stepped.lua | 14 |
 | test_perf_buckets.lua | 4 |
 | test_menu_selected.lua | 4 |
 | test_sample_names.lua | 4 |
 | test_skin_media.lua | 9 |
 | test_skin_outline.lua | 9 |
 | test_skin_verb.lua | 7 |
-| test_skin_picker.lua | 30 |
+| test_skin_picker.lua | 34 |
 | test_skin_picker_preview.lua | 14 |
 | test_panel.lua | 40 |
 | test_profiles.lua | 18 |
-| test_diagnostics.lua | 10 |
+| test_diagnostics.lua | 12 |
 | test_launcher.lua | 36 |
 | test_launcher_skin_entry.lua | 1 |
 | test_keybinds.lua | 9 |
@@ -1252,8 +1285,9 @@ Total.
 | test_diagnostics_contract.lua | 8 |
 | test_lizard_sighted.lua | 8 |
 | test_skin_values.lua | 3 |
-| test_skin_switch.lua | 247 |
+| test_skin_switch.lua | 249 |
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
+| test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1026** |
+| **Total** | **1052** |

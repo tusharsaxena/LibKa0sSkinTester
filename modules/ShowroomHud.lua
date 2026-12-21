@@ -145,4 +145,4 @@ R.AddSection("hud", L["HUD faces"], function(body)
     return g:Height()
 end)
 
-R.OnRedraw(redraw)
+R.OnRedraw(redraw, "hud")

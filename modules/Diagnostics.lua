@@ -58,8 +58,8 @@ local function showroom(out)
         out:add(TAG, "showroom: not loaded")
         return
     end
-    out:add(TAG, "showroom: built=%s shown=%s sections=%s primitives=%s",
-        snap.built, snap.shown, snap.sections, snap.primitives)
+    out:add(TAG, "showroom: built=%s shown=%s sections=%s pending=%s primitives=%s",
+        snap.built, snap.shown, snap.sections, snap.pending or 0, snap.primitives)
 end
 
 local function rejected(out)
@@ -73,6 +73,9 @@ function NS.Diagnostics.Sections()
         { "settings", settings },
         { "skin",     skin },
         { "showroom", showroom },
+        -- The timed opens (performance-§13, LibKa0s#149): the showroom's first open, from the debug
+        -- console's OpenTimer. The addon has no large load (performance-§14), so no load line.
+        { "timing",   function(out) return NS.DebugLog.TimingSection(out) end },
         { "rejected", rejected },
     }
 end

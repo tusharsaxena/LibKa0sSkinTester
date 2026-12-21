@@ -152,4 +152,4 @@ end)
 
 R.OnRedraw(function()
     if tree then R.Paint("PaintAce", tree) end
-end)
+end, "addon")

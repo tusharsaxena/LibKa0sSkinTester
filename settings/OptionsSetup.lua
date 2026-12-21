@@ -76,6 +76,10 @@ if not lib then
     H.PageHeader           = function() end
     H.SubTabStrip          = function() end
     H.SetChromeHeight      = function() end
+    -- The kept-tabs seam (LibKa0s v1.137.0, OptionsTabbed minor 4). No page is drawn on this path:
+    -- ViewSwitch still runs the host's switch, ForgetTabs has nothing to forget.
+    H.ViewSwitch           = function(ctx, fn) if type(fn) == "function" then fn(ctx) end end
+    H.ForgetTabs           = function() end
     -- The chrome band's own arithmetic. Library-internal, reached only from the makers above, and
     -- absent from anything this addon calls.
     --

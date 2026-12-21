@@ -12,11 +12,30 @@ local OWNER = "LibKa0sSkinTester"
 local installPaint = dofile("tests/_kit/mock_paint.lua")
 
 local function painted()
-    return T.enableSeen{ mock = function(m) installPaint(m) end }
+    local NS, env, mock = T.enableSeen{ mock = function(m) installPaint(m) end }
+    -- Every section in view: this mock has no scroll model, and these cases read the paint and redraws
+    -- of sections below the first view after a skin change (THE CULL, PL-R-LibKa0sSkinTester F3).
+    NS.Showroom.SetCull(false)
+    return NS, env, mock
 end
 
 local function lib(mock) return mock.LibStub("LibKa0s-Skin-1.0") end
 local function window(mock) return mock.frames["LibKa0sSkinTesterShowroom"] end
+
+--- Fires the library's show watcher of every waiting frame now visible, as the client does when a
+--- frame (or its hidden parent) comes on screen. Since LibKa0s v1.137.0 (Skin minor 20) a repaint
+--- paints only shown frames and marks a hidden one pending, painted by that watcher's OnShow; the
+--- kit's Show fires no child's OnShow. Answers how many watchers fired.
+local function revealed(mock)
+    local Skin, n = lib(mock), 0
+    for frame, w in pairs(Skin.__showWatch) do
+        if Skin.__pending[frame] and frame:IsVisible() then
+            w.__fire("OnShow")   -- this repo's mock (tests/wow_mock.lua) takes the dot form
+            n = n + 1
+        end
+    end
+    return n
+end
 
 local function near(a, b) return type(a) == "number" and type(b) == "number" and math.abs(a - b) < 1e-6 end
 
@@ -132,6 +151,7 @@ function()
     NS.Selector.Pick("contrast")
     assertEqual(redrawn, 0, "a hidden showroom runs no section redraw")
     NS.Showroom.Show()
+    assertTrue(revealed(mock) > 0, "the hidden change left the showroom's frames waiting for the open")
     assertEqual(redrawn, 1, "the open runs the pending redraw once")
     assertTrue(window(mock).footer.left:GetText():find("High Contrast", 1, true) ~= nil,
         "the footer names the skin worn")
@@ -226,6 +246,9 @@ test("showroom scrollbar: the corridor and the knob are the skin's", function()
     local f = window(mock)
     assertToken(mock, mock.__paint(f.track).color, "scroll.track", "the corridor")
     NS.Selector.Pick("contrast")
+    -- No overflow here, so the bar is hidden and its paint waits for its next show (Skin minor 20);
+    -- PaintPending stands in for that show.
+    lib(mock):PaintPending(OWNER)
     assertToken(mock, mock.__paint(f.track).color, "scroll.track", "the corridor under contrast")
     assertTrue(mock.__paint(f.thumb).shown ~= false, "the knob is drawn")
 end)
@@ -254,10 +277,13 @@ test("a5: the hover tooltip is a frame of this addon's, in tooltip.* and gtip.*"
     local Skin = mock.LibStub("LibKa0s-Skin-1.0")
     local t = Skin:ResolveSkin("obsidian")
     NS.Selector.Pick("obsidian")
-    local bd = { tip:GetBackdropColor() }
-    assertEqual(bd[1], t["tooltip.bg"][1], "the frame wears tooltip.bg")
     local title, line = shadowed(tip.title, "SetTextColor"), shadowed(tip.line, "SetTextColor")
     NS.Showroom.Section("overlays").tipButton:GetScript("OnEnter")(NS.Showroom.Section("overlays").tipButton)
+    -- The tooltip was hidden at the skin change, so its paint waited for this hover's show (Skin
+    -- minor 20).
+    revealed(mock)
+    local bd = { tip:GetBackdropColor() }
+    assertEqual(bd[1], t["tooltip.bg"][1], "the frame wears tooltip.bg")
     assertToken(mock, title[#title], "gtip.title", "the title")
     assertToken(mock, line[#line], "gtip.value", "the line")
 end)
@@ -944,6 +970,28 @@ test("FB-ST-01: a disabled primary sample looks like the Disabled sample, in eve
         local a, b = mock.__paint(pd).backdropColor, mock.__paint(dis).backdropColor
         assertTrue(near(a[1], b[1]) and near(a[2], b[2]) and near(a[3], b[3]), what .. " matches Disabled")
     end
+end)
+
+test("PL-R-ST: the SearchBox samples show the hint empty and the clear mark with text", function()
+    -- LibKa0s#148 (WidgetsSearchBox minor 1): a window's search box carries an "x" while it holds
+    -- text. The showroom shows both states, so the mark is a surface on show under every skin.
+    -- red under: one empty SearchBox sample only (the mark never shows), or a box built off the
+    -- library (no `clear`).
+    local NS = painted()
+    NS.Showroom.Show()
+    local sec = NS.Showroom.Section("controls")
+    local empty, filled = sec.searchBox, sec.searchFilled
+    assertTrue(empty ~= nil and filled ~= nil, "both SearchBox samples are kept on the section")
+    assertTrue(empty.clear ~= nil and filled.clear ~= nil, "both are the library's box, with a clear mark")
+    assertEqual(empty.clear:IsShown(), false, "the empty sample hides its mark")
+    assertTrue((filled:GetText() or "") ~= "", "the filled sample holds text")
+    -- The client's SetText fires OnTextChanged (userInput false); this repo's mock SetText does not,
+    -- so the script is run here the way the client runs it.
+    filled:GetScript("OnTextChanged")(filled, false)
+    assertEqual(filled.clear:IsShown(), true, "the filled sample shows its mark")
+    NS.Selector.Pick("obsidian")
+    assertEqual(filled.clear:IsShown(), true, "the mark stays through a skin switch")
+    NS.Selector.Pick("ka0s")
 end)
 
 test("LKST-16: at opacity 0 the showroom closes and refuses to open, so it is never invisible but mouse-live",

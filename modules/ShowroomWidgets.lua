@@ -386,10 +386,16 @@ end)
 
 -- An open menu wears the skin it opened in, so a switch closes the sample's cascade: the next open
 -- draws the new one. Only while the showroom is up, which is when the sample's menu can be open.
--- The toast row registers with no feed, so nothing repaints it but this: it holds a row only while
--- shown.
+-- Registered with no key, so it runs in the change itself whether or not this section is in view:
+-- the menu is the library's one shared menu, and a close owed to a later scroll (THE CULL) would
+-- shut a menu the player opened after the change, already drawn in the new skin.
 R.OnRedraw(function()
     local W = widgets()
     if R.IsShown() and W and W.CloseMenu then W.CloseMenu() end
-    if widgetsBody then paintToast(widgetsBody) end
 end)
+
+-- The toast row registers with no feed, so nothing repaints it but this: it holds a row only while
+-- shown. Keyed: owed while the section is out of view, run as it scrolls in.
+R.OnRedraw(function()
+    if widgetsBody then paintToast(widgetsBody) end
+end, "widgets")

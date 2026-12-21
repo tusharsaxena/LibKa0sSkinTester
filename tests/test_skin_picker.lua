@@ -346,6 +346,7 @@ local function behindOther()
     local O, store, spec = otherAddon(mock)
     local other = O.SkinPicker(spec)
     NS.addon:OnEnable()
+    T.idleMoment(NS, mock)   -- the picker waits for the idle moment (F2)
     return NS, mock, other, store
 end
 
@@ -392,6 +393,7 @@ test("picker: this addon's Apply to all saves here and gives the other addon the
     local NS, _, mock = T.bootAddon()
     local _, store = otherAddon(mock)
     NS.addon:OnEnable()
+    T.idleMoment(NS, mock)
     local f = picker(mock)
     assertTrue(f.applyAll:IsShown(), "offered while another owner is registered")
     pickRow(mock, f, "glass")
@@ -471,4 +473,69 @@ test("picker: a stand-down while it waits out combat leaves nothing to show afte
     endCombat(mock)
     assertFalse(shown(mock), "a disabled addon shows no picker when combat ends")
     assertFalse(seen(NS))
+end)
+
+-- ── the idle moment (PL-R-LibKa0sSkinTester, F2) ────────────────────────────────────────────
+--
+-- The perf run's 01_AUDIT, SkinTester rank 2: the first-run picker showed inside OnEnable, and its
+-- preview opened the showroom there, stacking the window's build on the login frame
+-- (performance-§13: never in the login, PLAYER_ENTERING_WORLD or regen frame). It now waits for
+-- LibKa0s-Stepper-1.0's idle moment, a few seconds after PLAYER_ENTERING_WORLD and out of combat.
+
+local IDLE_KEY = "LibKa0sSkinTester:skinPicker"
+local function stepperOf(mock) return mock.LibStub("LibKa0s-Stepper-1.0") end
+
+--- A C_Timer.NewTimer queue on `mock`; answers a function that runs the handles due.
+local function newTimers(mock)
+    local due0 = {}
+    mock.C_Timer.NewTimer = function(_, fn)
+        local t = { fn = fn }
+        t.Cancel = function() t.off = true end
+        due0[#due0 + 1] = t
+        return t
+    end
+    return function()
+        local due = due0
+        due0 = {}
+        for _, t in ipairs(due) do if not t.off then t.fn() end end
+    end
+end
+
+test("picker idle: OnEnable shows no picker and builds no showroom; the picker is queued", function()
+    -- red under: OnEnable calling NS.MaybeShowSkinPicker itself (the picker up and the showroom
+    -- built in the login frame).
+    local NS, _, mock = T.bootAddon()
+    local framesBefore = #mock.frames
+    NS.addon:OnEnable()
+    assertFalse(shown(mock), "no picker in the login frame")
+    assertTrue(mock.frames["LibKa0sSkinTesterShowroom"] == nil, "no showroom built in the login frame")
+    assertEqual(stepperOf(mock).IdleState(IDLE_KEY), "queued", "the picker waits for the idle moment")
+    assertTrue(#mock.frames - framesBefore < 40, "OnEnable built no window's worth of frames")
+end)
+
+test("picker idle: the idle moment after PLAYER_ENTERING_WORLD shows it and opens the showroom", function()
+    local NS, _, mock = T.bootAddon()
+    local frame = newTimers(mock)
+    NS.addon:OnEnable()
+    local St = stepperOf(mock)
+    St.__idleFrame.__fire("OnEvent", "PLAYER_ENTERING_WORLD")
+    assertFalse(shown(mock), "not in the PLAYER_ENTERING_WORLD frame either")
+    frame()
+    assertTrue(shown(mock), "the picker is up at the idle moment")
+    assertTrue(NS.Showroom.IsShown(), "and its preview opened the showroom")
+    assertEqual(St.IdleState(IDLE_KEY), "done")
+end)
+
+test("picker idle: a returning player's login queues nothing", function()
+    local _, _, mock = T.enableSeen()
+    assertTrue(stepperOf(mock).IdleState(IDLE_KEY) == nil, "a profile that closed it queues no idle job")
+end)
+
+test("picker idle: an addon disabled before the idle moment shows nothing then", function()
+    local NS, _, mock = T.bootAddon()
+    NS.addon:OnEnable()
+    NS.addon.Settings.Helpers.Set("enabled", false)
+    stepperOf(mock).RunIdle(IDLE_KEY)
+    assertFalse(shown(mock), "a disabled addon's idle job shows no picker")
+    assertFalse(seen(NS), "and marks nothing seen")
 end)

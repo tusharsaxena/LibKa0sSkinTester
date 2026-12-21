@@ -49,9 +49,20 @@ end
 -- (PLAYER_LOGIN). OnEnable is what registers the events and the Settings canvas category, so suites
 -- that exercise the panel or the event wiring start here rather than calling Settings.Register by
 -- hand — that way the test drives the same entry point the client does.
+--
+-- Then the idle moment (PL-R-LibKa0sSkinTester F2): OnEnable queues the first-run skin picker on
+-- LibKa0s-Stepper-1.0's idle queue rather than showing it in the login frame, and this runs that job
+-- the way the client does a few seconds after PLAYER_ENTERING_WORLD. A case about the login frame
+-- itself (tests/test_skin_picker.lua's "picker idle" cases) boots and calls OnEnable by hand.
+local function idleMoment(NS, m)
+    local St = m.LibStub and m.LibStub("LibKa0s-Stepper-1.0", true)
+    if St and NS.PICKER_IDLE_KEY then St.RunIdle(NS.PICKER_IDLE_KEY) end
+end
+
 local function enableAddon(opts)
     local NS, env, m = bootAddon(opts)
     NS.addon:OnEnable()
+    idleMoment(NS, m)
     return NS, env, m
 end
 
@@ -63,6 +74,7 @@ local function enableSeen(opts)
     local NS, env, m = bootAddon(opts)
     NS.addon.db.profile.skin.pickerSeen = true
     NS.addon:OnEnable()
+    idleMoment(NS, m)
     return NS, env, m
 end
 
@@ -116,6 +128,7 @@ _G.SKINTESTER_TEST = Kit.expose{
     bootAddon   = bootAddon,
     enableAddon = enableAddon,
     enableSeen  = enableSeen,
+    idleMoment  = idleMoment,
     loadAddon   = loadAddon,
     root        = root,
     LibStub     = surfaceMock.LibStub,
@@ -204,6 +217,7 @@ Kit.run{
         "test_showroom_widgets",
         "test_showroom_fold",
         "test_showroom_fade",
+        "test_showroom_stepped",
         "test_perf_buckets",
         "test_menu_selected",
         "test_sample_names",
@@ -256,5 +270,8 @@ Kit.run{
         -- The TOC comment-path gate (toc-file-§5), new in kit revision 68: every path a TOC comment
         -- names must resolve on disk.
         { name = "test_toc_paths", dir = "tests/_kit/" },
+        -- The ForeverDB load gate (performance-§14), new in kit revision 77: no addon file calls
+        -- LoadAddOn on a ForeverDB package itself; the library's scheduler owns every load.
+        { name = "test_foreverdb_loads", dir = "tests/_kit/" },
     },
 }

@@ -223,6 +223,30 @@ function NS.MaybeShowSkinPicker()
     return false, state
 end
 
+-- THE IDLE MOMENT (PL-R-LibKa0sSkinTester, F2; the perf run's 01_AUDIT, SkinTester rank 2). The
+-- first-run picker showed inside OnEnable, and its preview opened the showroom there: the window's
+-- build stacked on the login frame (performance-§13: nothing unasked in the PLAYER_LOGIN,
+-- PLAYER_ENTERING_WORLD or PLAYER_REGEN_ENABLED frames). It now waits for LibKa0s-Stepper-1.0's idle
+-- queue: a few seconds after PLAYER_ENTERING_WORLD, out of combat, once a session. A profile that
+-- has seen it, or a disabled addon, queues nothing and takes down one that is up, at once (cheap,
+-- builds nothing). Without the Stepper the picker is asked for at once, as before.
+
+NS.PICKER_IDLE_KEY = addonName .. ":skinPicker"
+
+--- OnEnable's call: queue the first-run picker for the idle moment, or settle it now when it
+--- would not show. Answers true when queued.
+function NS.QueueSkinPicker()
+    local S, db = NS.SchemaRuntime, Tester.db
+    local wanted = S and db and db.profile and S.Get(PICKER_SEEN_PATH) ~= true and db.profile.enabled
+    local Stepper = LibStub and LibStub("LibKa0s-Stepper-1.0", true)
+    if wanted and Stepper and type(Stepper.WhenIdle) == "function" then
+        Stepper.WhenIdle(NS.PICKER_IDLE_KEY, function() NS.MaybeShowSkinPicker() end)
+        return true
+    end
+    NS.MaybeShowSkinPicker()
+    return false
+end
+
 --- The reserved `/st skin` verb's act (LibKa0s v1.82.0, OptionsSkinPicker minor 3, ruling D-16):
 --- O.SkinVerb with the spec the first-run start builds, so it shows the picker a new profile shows
 --- whatever skin.pickerSeen says. The library prints its own lines (combat on every call, queued,

@@ -139,8 +139,10 @@ function Tester:OnEnable()
     end
 
     -- The first-run skin picker, once the stored skin is on (OnInitialize applied it) and the latch
-    -- has its answer: it skips a disabled addon and a login in combat (settings/Panel.lua).
-    if NS.MaybeShowSkinPicker then NS.MaybeShowSkinPicker() end
+    -- has its answer: it skips a disabled addon and a login in combat (settings/Panel.lua). Queued for
+    -- the library's idle moment, never shown here: its preview opens the showroom, and that build
+    -- must not stack on the login frame (performance-§13; PL-R-LibKa0sSkinTester F2).
+    if NS.QueueSkinPicker then NS.QueueSkinPicker() end
 end
 
 -- ── the stand-down (slash-commands-§7) ───────────────────────────────────────────────────────

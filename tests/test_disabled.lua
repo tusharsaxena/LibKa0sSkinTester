@@ -32,13 +32,22 @@ local PERF_LINE = "Not available during a performance capture."
 --- (`lib.__euiEventFrame`, SkinEUI.lua), which the LIBRARY makes at RegisterOwner to hand owners to
 --- EllesmereUI. It is skin-owner setup, which survives a stand-down like the launcher's
 --- registration does, and it is the library's to tear down, not this addon's.
+--- Since LibKa0s v1.137.0 two more library frames are excluded the same way: LibKa0s-ForeverDB-1.0's
+--- load scheduler frame (`lib.__loadFrame`, ForeverDBLoad.lua, made at file load and listening for
+--- PLAYER_ENTERING_WORLD) and LibKa0s-Stepper-1.0's idle frame (`lib.__idleFrame`, Stepper.lua).
+--- Both are made by the library for every copy, whatever the host does, and are the library's.
 local function regNames(mock)
     local out = {}
     for _, r in ipairs(mock.__registrations()) do out[#out + 1] = r.kind .. ":" .. r.event end
+    local libFrames = {}
     local Skin = mock.LibStub("LibKa0s-Skin-1.0", true)
-    local libFrame = Skin and Skin.__euiEventFrame
+    local FDB = mock.LibStub("LibKa0s-ForeverDB-1.0", true)
+    local Stepper = mock.LibStub("LibKa0s-Stepper-1.0", true)
+    if Skin and Skin.__euiEventFrame then libFrames[Skin.__euiEventFrame] = true end
+    if FDB and FDB.__loadFrame then libFrames[FDB.__loadFrame] = true end
+    if Stepper and Stepper.__idleFrame then libFrames[Stepper.__idleFrame] = true end
     for _, f in ipairs(mock.frames) do
-        if f ~= libFrame then
+        if not libFrames[f] then
             for event in pairs(f.__events or {}) do out[#out + 1] = "frame:" .. event end
         end
     end

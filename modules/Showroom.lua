@@ -1,5 +1,6 @@
 local addonName, NS = ...
--- modules/Showroom.lua — the skin showroom window: built on first open, painted through the owner's
+-- modules/Showroom.lua — the skin showroom window: built on first open (the first view's sections at
+-- once, the rest one a frame after, THE SECTIONS below), painted through the owner's
 -- skin facade, toggled by `/st show`, the launcher's Show window entry and the key binding.
 --
 -- A plain non-secure frame (standalone-windows): toplevel in the window tier, closed by Escape,
@@ -20,11 +21,15 @@ local addonName, NS = ...
 --                                  its height, where paint(name, ...) is R.Paint
 --   R.Caption(parent, text)        a FontString in the skin's muted text: a sample's label
 --   R.Section(key)                 a built section's frame (with .title); nil before the first open
+--   R.Holder(key)                  a section's holder, built or pending (.loading); nil before the open
+--   R.SectionKeys()                the registered keys, in layout order
 --   R.Grid(body)                   a wrapping row layout of captioned cells, for a section's build;
 --                                  g:Break() starts a new row
 --   R.SampleButton(parent, w, h, text, template)   a Button with its label in .text
---   R.OnRedraw(fn)                 a section's redraw of the values it reads from the skin, run inside
---                                  the one `repaint` bracket on every skin change
+--   R.OnRedraw(fn, key)            a section's redraw of the values it reads from the skin, run inside
+--                                  the one `repaint` bracket on every skin change; owed while section
+--                                  `key` is out of view, run as it scrolls in (THE CULL)
+--   R.SetCull(on)                  the cull on (default) or off (every section shown and redrawn)
 
 NS.Showroom = NS.Showroom or {}
 local R = NS.Showroom
@@ -284,9 +289,12 @@ local function buildFooter(f)
     return foot
 end
 
+local cull   -- THE CULL, below the sections; syncBar runs it on every scroll
+local runOwed -- a section's owed redraws, run as it scrolls into view (beside the redraws, below)
+
 -- The scrollbar follows the scroll frame (ST-03): its range and knob match the sections' overflow,
 -- and it shows only while they overflow. `syncing` keeps the bar's own OnValueChanged from scrolling
--- back while the bar is being set.
+-- back while the bar is being set. Every pass also culls the sections to the view (THE CULL).
 local function syncBar()
     if not frame then return end
     local scroll, bar = frame.scroll, frame.scrollBar
@@ -301,6 +309,7 @@ local function syncBar()
         frame.thumb:SetHeight(math.max(MIN_THUMB, track * view / (view + range)))
     end
     bar:SetShown(range > 0)
+    cull()
 end
 
 -- Mouse-wheel scrolling over the sections or the bar, clamped to the scroll range.
@@ -341,38 +350,189 @@ local function buildScrollBar(f, body)
     f.scrollBar, f.track, f.thumb = bar, track, thumb
 end
 
--- The sections, stacked in a scroll child: each a title in the heading role over a rule, then the
--- body its build filled.
-local function buildSections(content, width)
+-- ── THE SECTIONS, FIRST VIEW FIRST (PL-R-LibKa0sSkinTester, F1) ─────────────────────────────
+--
+-- The perf run's audit (Ka0sAddonsCommonTasks docs/2026-12-19-PERF_LOADS_WINDOWS/01_AUDIT.md,
+-- SkinTester rank 1): building all twelve sections in the open's frame was some 340 frames, about
+-- 25-60 ms in the client against the owner's 50 ms first-open budget (performance-§13). Now every
+-- section gets its holder and its title at once, but only the sections the first view shows build
+-- in the open's frame. Each other holder shows the library's loading state (W.LoadingState) at a
+-- placeholder height, and LibKa0s-Stepper-1.0 builds them one a frame after the open, in order,
+-- re-laying the stack as each lands. The stepper runs in combat too (the showroom is plain frames)
+-- and is canceled at the stand-down; the next open starts it again from where it stopped. Where it
+-- cannot arm (no Stepper, or a client with no C_Timer.NewTimer, as this repo's mock) the rest
+-- builds at once, as before.
+
+local PLACEHOLDER_H = 40     -- a pending section's height: its loading line under its title
+local pending = {}           -- the section records still to build, in registration order
+local builder                -- the Stepper; false where none can be made
+
+--- The sections' viewport height, by the fixed window's arithmetic (the title bar, the footer, the
+--- gutters, the selector and its gap). Not the scroll frame's GetHeight: on the first build the
+--- client has not laid the frame out yet, and the answer would hang on that, where the window's
+--- size is fixed (960 x 640) and this is exact for it.
+local function viewHeight(f)
+    local foot = tonumber(f.footer and f.footer:GetHeight()) or FOOTER_FALLBACK_H
+    local sel = tonumber(f.selector and f.selector:GetHeight()) or 0
+    return HEIGHT - TITLE_H - foot - 2 * BODY_INSET - sel - 12
+end
+
+--- Lay the stack out: each holder under the last, at its built height or the placeholder's, and the
+--- scroll child's height their sum. Run once a holder lands, so the scrollbar follows.
+local function layoutSections(content)
     local y = 0
-    content.sections = {}
+    for _, sec in ipairs(sections) do
+        local holder = content.holders[sec.key]
+        if holder then
+            holder.y = y
+            holder:ClearAllPoints()
+            holder:SetPoint("TOPLEFT", content, "TOPLEFT", 0, -(y + SECTION_TITLE_H))
+            y = y + SECTION_TITLE_H + (holder.h or PLACEHOLDER_H) + SECTION_GAP
+        end
+    end
+    content:SetHeight(math.max(1, y))
+end
+
+--- Build one section into its holder. Protected: a section that raises must not leave a half-built
+--- window cached for the session. Its holder keeps a caption saying so, the error is said once, and
+--- the sections after it build as usual.
+local function buildSection(content, sec)
+    local holder = content.holders[sec.key]
+    local ok, built = pcall(sec.build, holder, paint)
+    local h
+    if ok then
+        h = tonumber(built) or 0
+    else
+        NS.DebugErrorOnce("Showroom", "section " .. tostring(sec.key), built)
+        local note = R.Caption(holder, L["This section could not be built. /st debug on, then /reload, says why."])
+        note:SetPoint("TOPLEFT", holder, "TOPLEFT", 0, 0)
+        h = SECTION_TITLE_H
+    end
+    if holder.loading then holder.loading:Hide() end
+    holder.h = h
+    holder:SetHeight(h)
+    content.sections[sec.key] = holder
+end
+
+--- The next pending section, built, and the stack re-laid. Answers true when none is left (the
+--- stepper's step: one section is one step).
+local function buildNext()
+    local sec = table.remove(pending, 1)
+    if sec and frame then
+        buildSection(frame.content, sec)
+        layoutSections(frame.content)
+        cull()
+    end
+    return #pending == 0
+end
+
+--- Every pending section now, in the caller's frame: the fallback where no stepper can arm.
+local function drainPending()
+    while #pending > 0 do buildNext() end
+end
+
+local function stepper()
+    if builder ~= nil then return builder or nil end
+    local Stepper = LibStub and LibStub("LibKa0s-Stepper-1.0", true)
+    if not (Stepper and type(Stepper.New) == "function") then
+        builder = false
+        return nil
+    end
+    builder = Stepper:New({
+        name      = "showroom sections",
+        step      = function() return buildNext() end,
+        combat    = "run",
+        lifecycle = NS.Lifecycle,
+        debug     = function(tag, msg) NS.Debug("Showroom", "%s: %s", tostring(tag), tostring(msg)) end,
+        onDone    = function() if frame then syncBar() end end,
+    })
+    return builder
+end
+
+--- Start (or resume) the stepped build of what is pending; builds it all now where no stepper arms.
+local function stepPending()
+    if #pending == 0 then return end
+    local st = stepper()
+    if st and (st:IsRunning() or st:Start()) then return end
+    drainPending()
+end
+
+-- ── THE CULL (PL-R-LibKa0sSkinTester, F3) ────────────────────────────────────────────────────
+--
+-- The audit's rank 3: a skin change repainted every frame recorded in all twelve sections, most of
+-- them scrolled out of view (about 1,600 widget calls and 260 KB a change). LibKa0s-Skin-1.0 minor
+-- 20 (v1.137.0, X-3) repaints only frames visible now and paints a hidden one as it next shows. A
+-- scroll frame clips but does not hide, so the showroom hides each section holder that lies wholly
+-- outside the view (CULL_MARGIN px of slack either side) and shows it as it scrolls in: a skin change
+-- then repaints the sections on screen, and each other section paints once, when it comes into view,
+-- in the skin worn then. A holder is shown or hidden only when its state changes, so a scroll that
+-- moves no section across the edge costs one walk of twelve numbers. Titles stay: they are the
+-- scroll child's font strings, painted at once.
+
+local CULL_MARGIN = SECTION_GAP
+local cullOn = true   -- R.SetCull(false): every section shown and redrawn, as before the cull
+
+--- Turn the cull on (the default) or off. Off, every section holder shows and every redraw runs on
+--- each change: the headless suites that read a section's paint after a skin change use it, since
+--- this repo's mock has no scroll model to bring a section into view.
+function R.SetCull(on)
+    cullOn = on ~= false
+    if frame then cull() end
+end
+
+cull = function()
+    local content = frame and frame.content
+    if not (content and content.holders) then return end
+    local top = tonumber(frame.scroll:GetVerticalScroll()) or 0
+    local bottom = top + viewHeight(frame)
+    for _, sec in ipairs(sections) do
+        local holder = content.holders[sec.key]
+        if holder and holder.y then
+            local y0 = holder.y - CULL_MARGIN
+            local y1 = holder.y + SECTION_TITLE_H + (holder.h or PLACEHOLDER_H) + CULL_MARGIN
+            local inView = (not cullOn) or (y1 > top and y0 < bottom)
+            if holder.inView ~= inView then
+                holder.inView = inView
+                if inView then
+                    holder:Show()
+                    if holder.redrawOwed then runOwed(sec.key, holder) end
+                else
+                    holder:Hide()
+                end
+            end
+        end
+    end
+end
+
+-- The sections, stacked in a scroll child: each a title in the heading role over its body. The
+-- first view's sections build now; the rest wait for the stepper (THE SECTIONS above).
+local function buildSections(content, width, viewH)
+    content.sections, content.holders = {}, {}
+    local W = widgets()
+    local y = 0
     for _, sec in ipairs(sections) do
         local holder = CreateFrame("Frame", nil, content)
         holder:SetWidth(width)
-        holder:SetPoint("TOPLEFT", content, "TOPLEFT", 0, -(y + SECTION_TITLE_H))
         local title = content:CreateFontString(nil, "OVERLAY", "GameFontNormal")
         title:SetPoint("BOTTOMLEFT", holder, "TOPLEFT", 0, 6)
         title:SetText(sec.title)
         R.Paint("Text", title, "heading")
         holder.title = title
-        -- Protected: a section that raises must not leave a half-built window cached for the
-        -- session. Its holder keeps a caption saying so, the error is said once, and the sections
-        -- after it build as usual.
-        local ok, built = pcall(sec.build, holder, paint)
-        local h
-        if ok then
-            h = tonumber(built) or 0
+        content.holders[sec.key] = holder
+        if y == 0 or y < viewH then
+            buildSection(content, sec)
         else
-            NS.DebugErrorOnce("Showroom", "section " .. tostring(sec.key), built)
-            local note = R.Caption(holder, L["This section could not be built. /st debug on, then /reload, says why."])
-            note:SetPoint("TOPLEFT", holder, "TOPLEFT", 0, 0)
-            h = SECTION_TITLE_H
+            if W and type(W.LoadingState) == "function" then
+                holder.loading = W.LoadingState(holder, { owner = addonName, anchor = "TOP" })
+                holder.loading:Show()
+            end
+            holder:SetHeight(PLACEHOLDER_H)
+            pending[#pending + 1] = sec
         end
-        holder:SetHeight(h)
-        content.sections[sec.key] = holder
-        y = y + SECTION_TITLE_H + h + SECTION_GAP
+        y = y + SECTION_TITLE_H + (holder.h or PLACEHOLDER_H) + SECTION_GAP
     end
-    content:SetHeight(math.max(1, y))
+    layoutSections(content)
+    cull()
 end
 
 -- The title marks (AD-86-ST, LibKa0s#86; standalone-windows' *Title-bar controls*): the library's
@@ -493,7 +653,7 @@ local function build()
     -- Cached only once the chrome is up: a raise above leaves `frame` nil, so the next open builds
     -- afresh instead of showing a broken window for the session. The sections below are protected.
     frame = f
-    buildSections(content, SECTIONS_W)
+    buildSections(content, SECTIONS_W, viewHeight(f))
     refreshFooter()
     R.ApplyWindowSettings()
     if t0 then Perf.Note("build", debugprofilestop() - t0) end
@@ -546,8 +706,21 @@ function R.Selector()
     return frame and frame.selector
 end
 
+--- A built section's holder; nil before the first open and while the section is pending.
 function R.Section(key)
     return frame and frame.content.sections[key]
+end
+
+--- A section's holder, built or pending (a pending one carries .loading); nil before the first open.
+function R.Holder(key)
+    return frame and frame.content.holders[key]
+end
+
+--- The registered sections' keys, in layout order.
+function R.SectionKeys()
+    local keys = {}
+    for i, sec in ipairs(sections) do keys[i] = sec.key end
+    return keys
 end
 
 --- Whether the window is open: the fader's LOGICAL state (false while it fades out), THE FADE.
@@ -565,7 +738,14 @@ function R.Show()
     if opacity() <= 0 then
         return NS.Print(NS.L["The skin showroom's opacity is 0: raise Opacity on the General page to open it."])
     end
+    local timer
+    if not frame then timer = NS.DebugLog and NS.DebugLog.OpenTimer and NS.DebugLog:OpenTimer("showroom", "open") end
     local f = frame or build()
+    if timer then
+        timer:Mark("build")
+        timer:Done(("%d of %d sections, %d stepped"):format(#sections - #pending, #sections, #pending))
+    end
+    stepPending()
     if redrawPending then redrawShowroom() end
     if not escListed and type(UISpecialFrames) == "table" then
         escListed = true
@@ -579,7 +759,10 @@ function R.Show()
     NS.Debug("Showroom", "shown")
 end
 
+--- Closes the window. A stepped build still under way is canceled with it (stepped work stops on
+--- hide, performance-§13); the next R.Show resumes it from the next pending section.
 function R.Hide()
+    if builder then builder:Cancel() end
     if R.IsShown() then
         if frame.fader then frame.fader:Hide() else frame:Hide() end
         NS.Debug("Showroom", "hidden")
@@ -593,7 +776,10 @@ function R.Toggle()
 end
 
 --- The latch's teardown: the window closes and stays closed until the addon stands up again.
-function R.StandDown() R.Hide() end
+function R.StandDown()
+    if builder then builder:Cancel() end
+    R.Hide()
+end
 
 --- Nothing reopens on stand-up; the window opens only when the player asks.
 function R.StandUp() end
@@ -602,7 +788,8 @@ function R.StandUp() end
 function R.Snapshot()
     local used = 0
     for _ in pairs(R.used) do used = used + 1 end
-    return { built = frame ~= nil, shown = R.IsShown(), sections = #sections, primitives = used }
+    return { built = frame ~= nil, shown = R.IsShown(), sections = #sections, primitives = used,
+        pending = #pending }
 end
 
 -- The sections' redraws: the values a section reads from the skin rather than paint the library
@@ -610,9 +797,18 @@ end
 -- the one listener below runs them all inside the `repaint` bracket (performance-§3).
 local redraws = {}
 
---- Registers a section's redraw, run on every skin change after the selector and the footer.
-function R.OnRedraw(fn)
-    redraws[#redraws + 1] = fn
+--- Registers a section's redraw, run on every skin change after the selector and the footer. With
+--- the section's `key`, a change while that section is out of view (THE CULL) only marks it owed,
+--- and the redraw runs once as the section scrolls in.
+function R.OnRedraw(fn, key)
+    redraws[#redraws + 1] = { fn = fn, key = key }
+end
+
+runOwed = function(key, holder)
+    holder.redrawOwed = nil
+    for i = 1, #redraws do
+        if redraws[i].key == key then redraws[i].fn() end
+    end
 end
 
 -- The showroom's redraw of what the skin's values feed: the selector, the footer and every section.
@@ -622,7 +818,12 @@ redrawShowroom = function()
     redrawPending = false
     NS.Selector.Refresh(frame.selector)
     refreshFooter()
-    for i = 1, #redraws do redraws[i]() end
+    local holders = frame.content.holders or {}
+    for i = 1, #redraws do
+        local r = redraws[i]
+        local holder = r.key and holders[r.key]
+        if holder and holder.inView == false then holder.redrawOwed = true else r.fn() end
+    end
     if t0 then Perf.Note("repaint", debugprofilestop() - t0) end
 end
 

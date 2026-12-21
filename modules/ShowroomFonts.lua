@@ -270,4 +270,4 @@ R.AddSection("fonts", L["Faces and widths"], function(body)
     return g:Height()
 end)
 
-R.OnRedraw(redraw)
+R.OnRedraw(redraw, "fonts")
