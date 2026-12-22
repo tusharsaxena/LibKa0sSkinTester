@@ -1,0 +1,1 @@
+IR-R-LibKa0sSkinTester review: lenses = correctness, standard compliance (v2.137.0 skinning-11 icon crop), library contract (LibKa0s v1.138.0 docs/api), tests and gate. Findings: 0 reported. Verdicts: none to verify. Fixes: none. Gate: tests 1057/0/1 on default and forever profiles, luacheck 0/0, perf exit 0, 1500-line cap held.
