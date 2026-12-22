@@ -207,10 +207,11 @@ R.AddSection("controls", L["Controls"], function(body, paint)
     square:SetPoint("TOPLEFT")
     square.icon = square:CreateTexture(nil, "ARTWORK")
     square.icon:SetAllPoints(square)
-    square.icon:SetTexture(ICON)
+    NS.SetIcon(square.icon, ICON)   -- Core's crop, 0.08 a side (skinning-§11)
     paint("SquareIcon", square, { crop = true })
-    -- S.SquareIcon crops to 0.08; IconBorder's 0.07 zoom only tightens, so the 0.08 crop stands, and it
-    -- draws its 1 px outline in icon.outline, in every skin (LibKa0s R3-L3, R3-FIX, R4-L3).
+    -- S.SquareIcon crops to Core's ICON_CROP (0.08); IconBorder's zoom (the same 0.08 since LibKa0s
+    -- v1.138.0) only tightens, so the crop stands, and it draws its 1 px outline in icon.outline, in
+    -- every skin (LibKa0s R3-L3, R3-FIX, R4-L3).
     paint("IconBorder", square, { fromSkin = true })
 
     local box = searchBox(g:Add(180, 22, "EditBox (SearchBox, with its hint)"))

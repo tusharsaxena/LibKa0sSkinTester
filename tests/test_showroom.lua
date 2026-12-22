@@ -530,7 +530,7 @@ test("R4-L4: every IconBorder sample sits in a window, so none asks for the HUD'
     for i, c in ipairs(asked) do assertTrue(c.opts.hud == nil, "sample " .. i .. " keeps the window outline") end
 end)
 
-test("R3-L3: every IconBorder sample names its icon, so the library's 0.07 zoom reaches it", function()
+test("R3-L3: every IconBorder sample names its icon, so the library's 0.08 zoom reaches it", function()
     -- red under: an icon texture only a local held, which S.IconBorder does not search for (LibKa0s
     -- R3-L3 zooms the Texture handed in, opts.icon, else frame.icon / frame.Icon).
     local NS = painted()
@@ -542,8 +542,8 @@ test("R3-L3: every IconBorder sample names its icon, so the library's 0.07 zoom 
     end
 end)
 
-test("R3-FIX: Controls' square keeps S.SquareIcon's 0.08 crop through IconBorder's 0.07 zoom and a switch", function()
-    -- red under: a zoom that set 0.07 outright, loosening the host's tighter crop (LibKa0s R3-FIX).
+test("R3-FIX: Controls' square keeps S.SquareIcon's 0.08 crop through IconBorder's zoom (0.08 since v1.138.0) and a switch", function()
+    -- red under: a zoom that set a looser crop outright (0.07 before v1.138.0), loosening the host's tighter crop (LibKa0s R3-FIX).
     local NS = painted()
     local real, squares = NS.Skin.SquareIcon, {}
     NS.Skin.SquareIcon = function(frame, ...)
@@ -564,6 +564,55 @@ test("R3-FIX: Controls' square keeps S.SquareIcon's 0.08 crop through IconBorder
     crop("after a switch to Obsidian")
     NS.Selector.Pick("ka0s")
     crop("after a switch back")
+end)
+
+-- ── the icon crop through the library (IR-R-LibKa0sSkinTester, skinning-§11, the owner's R10/R18) ──
+
+test("IR-R icon: both game-icon samples set their art through Core.SetIcon (NS.SetIcon)", function()
+    -- red under: a sample that calls icon:SetTexture(ICON) itself, leaving the crop to whichever
+    -- primitive happens to follow (anti-patterns #140: game icon art cropped by hand or not at all).
+    local NS = painted()
+    local real, set = NS.SetIcon, {}
+    assertTrue(type(real) == "function", "the Core seam publishes NS.SetIcon")
+    NS.SetIcon = function(tex, icon, z)
+        set[#set + 1] = icon
+        return real(tex, icon, z)
+    end
+    NS.Showroom.Show()
+    NS.SetIcon = real
+    assertEqual(#set, 2, "Controls' square and Overlays' framed icon")
+    for i, icon in ipairs(set) do
+        assertTrue(type(icon) == "string" and icon:lower():find("interface\\icons\\", 1, true) == 1,
+            "sample " .. i .. " is game icon art")
+    end
+end)
+
+test("IR-R icon: Overlays' framed icon is cropped exactly Core's ICON_CROP (0.08), before and after a switch", function()
+    -- red under: an IconBorder at the old 0.07 default (LibKa0s before v1.138.0), or a hand constant.
+    local NS, _, mock = painted()
+    NS.Showroom.Show()
+    local crop = mock.LibStub("LibKa0s-Core-1.0").ICON_CROP
+    assertTrue(near(crop, 0.08), "Core's ICON_CROP is 0.08")
+    local icon = rawget(NS.Showroom.Section("overlays").framed, "icon")
+    local function check(what)
+        local ulx, uly, _, _, _, _, lrx, lry = icon:GetTexCoord()
+        assertTrue(near(ulx, crop) and near(uly, crop) and near(lrx, 1 - crop) and near(lry, 1 - crop),
+            what .. ": cropped 0.08 a side")
+    end
+    check("after the show")
+    NS.Selector.Pick("obsidian")
+    check("after a switch to Obsidian")
+end)
+
+test("IR-R icon: the IconText line draws game icon markup cropped 8..92 on a 100 grid", function()
+    -- red under: no IconText sample, or markup cropped by a hand-written 4:60 / 5:59.
+    local NS = painted()
+    NS.Showroom.Show()
+    local line = NS.Showroom.Section("overlays").iconText
+    assertTrue(line ~= nil and type(line.GetText) == "function", "Overlays carries an IconText line")
+    local text = line:GetText() or ""
+    assertTrue(text:find(":0:0:100:100:8:92:8:92|t", 1, true) ~= nil, "W.IconText's 0.08 crop: " .. text)
+    assertTrue(text:lower():find("|tinterface\\icons\\", 1, true) ~= nil, "on game icon art")
 end)
 
 test("a5: the slider's own track is handed over and a selected nav entry has a fill to tint", function()

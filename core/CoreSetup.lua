@@ -51,6 +51,12 @@ if not lib then
     NS.SKIN            = {}
     NS.ApplySkin       = function() end
     NS.MakeCloseButton = function() return nil end
+    -- The icon seam degrades to the texture alone: the crop is Core's (skinning-§11), and a host
+    -- constant standing in for it is anti-patterns #140.
+    NS.SetIcon         = function(tex, icon)
+        if tex and tex.SetTexture then tex:SetTexture(icon) end
+        return false
+    end
 
     -- The pcalled registration as a one-rung body (the Core API document's Degradation section):
     -- the pcall and the once-only rejected-list append.
@@ -78,6 +84,11 @@ NS.SafeRegisterEvent = lib.SafeRegisterEvent
 -- The window chrome seam (standalone-windows): the library's table, not a copy.
 NS.SKIN      = lib.SKIN
 NS.ApplySkin = lib.ApplySkin
+
+-- Game icon art (a file id or an Interface\Icons\ path) is drawn cropped Core's ICON_CROP (0.08) a
+-- side, through the library's call, never a host constant (skinning-§11, CoreIcon minor 1). The
+-- showroom's icon samples set their art here; a glyph or atlas path is drawn whole.
+NS.SetIcon = lib.SetIcon
 
 -- WRAPPED, TO SAY WHO IS ASKING (a MUST, standalone-windows). Core draws the catalog's `close` mark
 -- only when it is told the addon FOLDER to build the texture path from, and a vendored copy cannot

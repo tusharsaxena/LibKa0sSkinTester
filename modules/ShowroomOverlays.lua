@@ -2,7 +2,8 @@ local addonName, NS = ...
 -- modules/ShowroomOverlays.lua — the Overlays section: a tooltip on hover (a frame of this addon's,
 -- never GameTooltip, in tooltip.* with its lines in gtip.*), a standing menu, a confirm popup as a miniature (a plain frame painted
 -- Shell and Button, never a StaticPopup), the library's test strip, the fades beside an unfaded twin,
--- an icon border and a bar fill, a small mark on a texture (S.Mark) and in a line (S.MarkText), and the
+-- an icon border and a bar fill, a small mark on a texture (S.Mark) and in a line (S.MarkText), game
+-- icon art in a line (W.IconText, cropped 0.08), and the
 -- hot state: marks at rest and hot, by a heading, and the list washes striped, hovered and both.
 
 local R, L = NS.Showroom, NS.L
@@ -147,6 +148,19 @@ local function marks(cell, paint)
     return mark, good, line
 end
 
+-- Game icon art inside a line: W.IconText's markup, cropped Core's ICON_CROP on a 100 grid
+-- (0:0:100:100:8:92:8:92), never a hand-written 4:60 or 5:59 (skinning-§11). Markup takes no
+-- color, so the string is written once; only its font follows the skin.
+local function iconText(cell, paint)
+    local W = widgets()
+    local line = cell:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    line:SetPoint("LEFT")
+    paint("Text", line, "body")
+    local markup = (W and W.IconText) and W.IconText(ICON, 16) or ""
+    line:SetText(("%s Game icon in a line"):format(markup))
+    return line
+end
+
 -- The hot state in one row (ST-82; LibKa0s#82 and #84): a mark at rest beside it hot, a mark resting
 -- at the heading color beside a heading and beside it hot, then a striped row, a hovered row and a
 -- striped row under the pointer. Every piece is a recorded primitive, so a skin change repaints it.
@@ -212,10 +226,11 @@ R.AddSection("overlays", L["Overlays"], function(body, paint)
 
     local framed = boxed(g:Add(36, 36, "IconBorder, fromSkin"), 36, 36)
     framed:SetPoint("TOPLEFT")
-    -- Named `icon`, so the library's default zoom reaches it (LibKa0s R3-L3).
+    -- Named `icon`, so the library's default zoom reaches it (LibKa0s R3-L3); set through Core.SetIcon,
+    -- so it is cropped ICON_CROP (0.08) a side before the border is drawn (skinning-§11).
     framed.icon = framed:CreateTexture(nil, "ARTWORK")
     framed.icon:SetAllPoints(framed)
-    framed.icon:SetTexture(ICON)
+    NS.SetIcon(framed.icon, ICON)
     paint("IconBorder", framed, { fromSkin = true })
     body.framed = framed
 
@@ -232,6 +247,7 @@ R.AddSection("overlays", L["Overlays"], function(body, paint)
     drawFillBar()
 
     body.mark, body.markGood, body.markLine = marks(g:Add(160, 16, "Mark (tint, sem.good), MarkText"), paint)
+    body.iconText = iconText(g:Add(180, 16, "IconText (game icon art, 0.08 crop)"), paint)
     body.hot = hotRow(g:Add(HOT_ROW_W * 3 + 12, 42,
         "Hot: mark rest, hot; at text.heading, hot; ListRow stripe, hover, both"))
 
