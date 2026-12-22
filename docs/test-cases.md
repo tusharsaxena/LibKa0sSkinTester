@@ -274,7 +274,7 @@ Total.
 - skin default: a fresh profile stores and wears the client's default skin
 - skin default: Reset puts the profile back on the client's default skin
 
-### test_showroom.lua (55)
+### test_showroom.lua (58)
 
 - showroom: a section build that raises leaves a captioned gap, and the rest of the window builds
 - showroom: the window is painted through the wrapper
@@ -302,8 +302,11 @@ Total.
 - a5: the fade's label and the icon border follow the skin
 - a5: every IconBorder sample asks for the skin's own edge
 - R4-L4: every IconBorder sample sits in a window, so none asks for the HUD's icon.border edge
-- R3-L3: every IconBorder sample names its icon, so the library's 0.07 zoom reaches it
-- R3-FIX: Controls' square keeps S.SquareIcon's 0.08 crop through IconBorder's 0.07 zoom and a switch
+- R3-L3: every IconBorder sample names its icon, so the library's 0.08 zoom reaches it
+- R3-FIX: Controls' square keeps S.SquareIcon's 0.08 crop through IconBorder's zoom (0.08 since v1.138.0) and a switch
+- IR-R icon: both game-icon samples set their art through Core.SetIcon (NS.SetIcon)
+- IR-R icon: Overlays' framed icon is cropped exactly Core's ICON_CROP (0.08), before and after a switch
+- IR-R icon: the IconText line draws game icon markup cropped 8..92 on a 100 grid
 - a5: the slider's own track is handed over and a selected nav entry has a fill to tint
 - a5: the window's title bar stands at title.height
 - R4-ST4: title.bg is one layer, the bar's, and stays one through a skin switch
@@ -960,7 +963,7 @@ Total.
 - skin values: no typed value outside the kit's categories and the host's rows
 - skin values: the check is falsifiable, a planted value of each shape is reported
 
-### test_skin_switch.lua (249)
+### test_skin_switch.lua (251)
 
 - skin switch: the check is falsifiable, a surface that redraws a literal is reported
 - skin switch: the check is falsifiable, a bar whose texture never moves is reported
@@ -1083,6 +1086,8 @@ Total.
 - skin switch: overlays: Hot: mark rest, hot; at text.heading, hot; ListRow stripe, hover, both changes with the Scope ignored
 - skin switch: overlays: IconBorder, fromSkin changes
 - skin switch: overlays: IconBorder, fromSkin changes with the Scope ignored
+- skin switch: overlays: IconText (game icon art, 0.08 crop) changes
+- skin switch: overlays: IconText (game icon art, 0.08 crop) changes with the Scope ignored
 - skin switch: overlays: Mark (tint, sem.good), MarkText changes
 - skin switch: overlays: Mark (tint, sem.good), MarkText changes with the Scope ignored
 - skin switch: overlays: MenuFrame changes
@@ -1244,7 +1249,7 @@ Total.
 | test_slash.lua | 24 |
 | test_selector.lua | 14 |
 | test_skin_default.lua | 2 |
-| test_showroom.lua | 55 |
+| test_showroom.lua | 58 |
 | test_showroom_coverage.lua | 6 |
 | test_showroom_dropdowns.lua | 10 |
 | test_showroom_values.lua | 16 |
@@ -1285,9 +1290,9 @@ Total.
 | test_diagnostics_contract.lua | 8 |
 | test_lizard_sighted.lua | 8 |
 | test_skin_values.lua | 3 |
-| test_skin_switch.lua | 249 |
+| test_skin_switch.lua | 251 |
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1052** |
+| **Total** | **1057** |
