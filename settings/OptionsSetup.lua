@@ -82,6 +82,12 @@ if not lib then
     H.ForgetTabs           = function() end
     -- A kept body's probe (LibKa0s v1.138.0, OptionsTabbed minor 5). No body is kept on this path.
     H.KeepProbe            = function() end
+    -- A kept body's own objects and later fill (LibKa0s v1.139.0, OptionsTabbed minor 6). No body is
+    -- recorded on this path: KeepOwn records nothing and KeepDefer's part just runs its fill.
+    H.KeepOwn              = function() return false end
+    H.KeepDefer            = function()
+        return function(fn) if type(fn) == "function" then fn() end return true end, function() end, false
+    end
     -- The chrome band's own arithmetic. Library-internal, reached only from the makers above, and
     -- absent from anything this addon calls.
     --

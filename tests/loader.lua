@@ -100,6 +100,7 @@ local LIBKA0S = {
     "libs/LibKa0s/WidgetsVirtualBand.lua",
     "libs/LibKa0s/Export.lua",
     "libs/LibKa0s/ExportWindow.lua",
+    "libs/LibKa0s/ExportChat.lua",
     "libs/LibKa0s/DebugLog.lua",
     "libs/LibKa0s/DebugLogDiagnostics.lua",
     "libs/LibKa0s/DebugLogGates.lua",
