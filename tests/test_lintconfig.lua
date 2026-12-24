@@ -23,7 +23,7 @@
 -- re-parked in a narrower suppression, and the nine that remained were eight receivers a calling
 -- convention forces plus one deliberately empty branch (which WhatGroup#1 filled, leaving eight). The measurement that says the difference
 -- is real: a dead second parameter added to
--- `LibKa0sSkinTester:RunTest` reports under the config this gate guards, and reported nothing under the
+-- `Tester:SlashEnabled` (settings/Slash.lua) reports under the config this gate guards, and reported nothing under the
 -- blanket.
 --
 -- Removing the line is one afternoon's work. Keeping it removed is what this file is for.
