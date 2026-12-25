@@ -31,7 +31,7 @@ base mock. The kit's own suites (`test_eol`, `test_prose`, `test_layout_cap`,
 word for `test_prose`, per file: the library's icon key for the minimize mark, in `CLAUDE.md` and
 `tests/test_mediasetup.lua`.
 
-The vendored kit is revision 81 (`Kit.VERSION` in `tests/_kit/framework.lua`), from LibKa0s v1.141.0, the tag `CLAUDE.md` names. Its `mock_base` sets
+The vendored kit is revision 81 (`Kit.VERSION` in `tests/_kit/framework.lua`), from LibKa0s v1.142.0, the tag `CLAUDE.md` names. Its `mock_base` sets
 `LIBKA0S_FADE_MODE = "instant"`, so every window fade completes inside its show or hide call; a case that
 watches the ramp sets `W.FadeMode("live")` and steps it with `W.FadeStep(seconds)`, as
 `tests/test_showroom_fade.lua` does for the showroom, restoring with an explicit `W.FadeMode(nil)`.
