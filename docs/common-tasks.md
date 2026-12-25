@@ -3,7 +3,7 @@
 ## Re-vendor LibKa0s after a skin fix
 
 Run `/dev-copilot:wow-revendor-libka0s` in this repo. It copies both payloads from the library's tag,
-prunes `media/icons/` to the `LibKa0s icons:` line in `CLAUDE.md`, and records the bundle under
+prunes `libs/LibKa0s/media/icons/` to the `LibKa0s icons:` line in `CLAUDE.md`, and records the bundle under
 `docs/revendor/`. Then run the gate.
 
 ## Add a setting
