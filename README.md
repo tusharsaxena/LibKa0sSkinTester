@@ -15,19 +15,33 @@ Supports Retail and WoW Forever.
 
 ## Usage
 
+### Getting started
+
 `/st show` opens or closes the showroom, and `/st` on its own opens the settings; `/skintester` works the same way. A left-click on the minimap button opens the settings, and its right-click menu has Show window and Open skin selector. You can bind a key to the showroom in the game's Keybindings menu (its Ka0s Skin Tester header) or on the General page's Keybindings tab. If another addon already answers to `/st`, the tester tells you once when you log in and leaves `/st` to that addon.
 
+### The skin picker
+
+The first time a profile runs, a small "Choose a skin" window opens high on the screen, and `/st skin` opens the same skin picker whenever you want it. Picking a skin there, or changing the Font, Texture, Font outline and Ignore boxes under the list, previews it on the showroom, which the picker opens if it was closed (the eye closes and reopens it). Press **Apply** to keep your choice, or the gear to keep it and go to the Skin tab; the close button and Escape put back what you had, showroom included. With another Ka0s addon loaded, "Apply to all Ka0s addons" gives every one of them the same skin, font, texture, font outline and Ignore boxes. When several Ka0s addons start on new profiles at once, their pickers come one at a time, and that button answers all of them. Once closed, the picker stays away on that profile until you make a new one or reset it.
+
+### The showroom
+
 Across the top of the showroom is a row of nine cards, one per Ka0s skin, each with four color swatches. Click one and the window repaints in it. The choice, also on the General page's Skin tab, is saved with your profile. The Source menu under the cards takes the look from EllesmereUI instead, when it is installed. Below the cards the window scrolls through everything a skin can paint: window chrome, controls, lists, text, panels and overlays, the extras an addon can ask a skin for, the widgets every Ka0s addon shares, the skin's colors, the bar textures, and every skin's body, title and HUD fonts with how wide its text measures against Ka0s Default (`/st widths` writes the same numbers to the debug window). A small label under each sample names the part it shows; the full list is in [docs/scope.md](docs/scope.md).
+
+### Fade and minimize
 
 The showroom fades in when it opens and out when it closes, and so do the tester's debug, copy and perf windows. The General page's Window tab sets how: untick "Fade windows and displays" to have them appear and vanish at once, or set the fade-in and fade-out durations (0.2 seconds each by default, 0 for no fade). Pressing the showroom's toggle again while it fades out brings it back.
 
 The minimize mark on the showroom's title bar, beside the gear, folds the window to its title bar, and the same mark expands it again. The window keeps its place and size, and it opens folded or expanded as you left it on that profile.
 
-The first time a profile runs, a small "Choose a skin" window opens high on the screen, and `/st skin` opens the same skin picker whenever you want it. Picking a skin there, or changing the Font, Texture, Font outline and Ignore boxes under the list, previews it on the showroom, which the picker opens if it was closed (the eye closes and reopens it). Press **Apply** to keep your choice, or the gear to keep it and go to the Skin tab; the close button and Escape put back what you had, showroom included. With another Ka0s addon loaded, "Apply to all Ka0s addons" gives every one of them the same skin, font, texture, font outline and Ignore boxes. When several Ka0s addons start on new profiles at once, their pickers come one at a time, and that button answers all of them. Once closed, the picker stays away on that profile until you make a new one or reset it.
+### The Skin tab
 
 The Skin tab's Font and Texture menus put a font or a bar texture of your choice over the skin's own, from every font and bar texture your addons have registered, so a media pack adds to them. A Reset button under each, or choosing another skin, goes back to the skin's own. Font outline says where the skin outlines text: on HUD text only (the default), on all of it, or nowhere. Ignore fonts gives the tester's text back the game's font (the showroom's per-skin face lines, which exist to show each skin's fonts, keep theirs), leaves the skin's colors on it, and wins over both a chosen font and the outline. Unlike the other Ka0s addons, the tester starts with Ignore settings panel unticked, so its own settings pages and the showroom's settings-panel samples wear the skin from the first run; tick it to see them in the game's look.
 
-The General page's Master controls tab turns the addon on and off, sets the showroom's scale and opacity (at 0 the showroom closes and will not open), resets its position, and shows or hides the minimap button and the debug console. Everything else is on the addon's page in Settings → AddOns, and `/st help` (or `/skintester help`) lists every command.
+### Master controls
+
+The General page's Master controls tab turns the addon on and off, sets the showroom's scale and opacity (at 0 the showroom closes and will not open), resets its position, and shows or hides the minimap button and the debug console. From chat, `/st disable` turns the addon off and `/st enable` turns it back on.
+
+Everything else is on the addon's page in Settings → AddOns, and `/st help` (or `/skintester help`) lists every command.
 
 ## How the showroom works
 
