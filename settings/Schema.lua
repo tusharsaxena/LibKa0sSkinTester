@@ -75,6 +75,9 @@ end
 --
 --   --- Master controls ---   options-ui-§15's canonical block, composed by settings/Panel.lua and
 --                             spliced at the head of this array
+--   --- Window ---            the library's O.FadeRows{ base = "general" }, composed by
+--                             settings/Panel.lua and spliced after Master controls: the fade
+--                             toggle and its two durations
 --   --- Skin ---              the library's O.AppearanceTab (keyed "Appearance", labeled "Skin"):
 --                             the skin, its font and texture, the Scope
 --   --- Keybindings ---       the library's host tab, last (options-ui-§20)
