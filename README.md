@@ -39,7 +39,7 @@ The Skin tab's Font and Texture menus put a font or a bar texture of your choice
 
 ### Master controls
 
-The General page's Master controls tab turns the addon on and off, sets the showroom's scale and opacity (at 0 the showroom closes and will not open), resets its position, and shows or hides the minimap button and the debug console. From chat, `/st disable` turns the addon off and `/st enable` turns it back on.
+The General page's Master controls tab turns the addon on and off, sets the showroom's scale and opacity (at 0 the showroom closes and will not open), resets its position, and shows or hides the minimap button and the debug console. From chat, `/st disable` turns the addon off and `/st enable` turns it back on. `/st profile` lists your profiles, and `/st profile Name` switches to one without opening the panel.
 
 Everything else is on the addon's page in Settings → AddOns, and `/st help` (or `/skintester help`) lists every command.
 
