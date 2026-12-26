@@ -1,0 +1,40 @@
+budget: showroomReopen frame ok ms=0.144/32 bytes=64/200 api=0/0 frames=0/0 widgets=0/0
+budget: reopenPendingRedraw transition ok ms=3.311/32 bytes=16451/16800 api=6/7 frames=0/0 widgets=0/0
+budget: foldDown transition ok ms=0.243/32 bytes=1524/1600 api=0/0 frames=0/0 widgets=0/0
+budget: foldUp transition ok ms=0.314/32 bytes=2236/2300 api=0/0 frames=0/0 widgets=0/0
+budget: masterScale frame ok ms=0.094/32 bytes=0/200 api=0/0 frames=0/0 widgets=0/0
+budget: masterAlpha frame ok ms=0.055/32 bytes=0/200 api=0/0 frames=0/0 widgets=0/0
+budget: scrollWheel frame ok ms=0.057/32 bytes=48/200 api=0/0 frames=0/0 widgets=0/0
+budget: sampleTabClick transition ok ms=0.585/32 bytes=19803/20200 api=13/14 frames=1/2 widgets=0/0
+budget: showroomFirstOpen open ok ms=6.937/100 bytes=3623687/3858600 api=250/255 frames=114/121 widgets=3/4
+budget: showroomSectionsStepped step ok ms=4.629/10 bytes=7686199/7820400 api=906/935 steps=10/10 frames=242/247 widgets=2/3
+budget: firstRunPickerEnable frame ok ms=0.783/32 bytes=173092/194400 api=22/23 frames=9/10 widgets=0/0
+budget: firstRunIdlePicker open ok ms=11.754/100 bytes=4840138/5082500 api=327/334 frames=134/141 widgets=8/9
+budget: selectorPick transition ok ms=5.992/32 bytes=177360/180700 api=307/318 frames=0/0 widgets=0/0
+budget: scrollRevealAfterPick frame ok ms=2.257/32 bytes=69251/70700 api=96/98 frames=0/0 widgets=0/0
+budget: debugConsoleFirstOpen open ok ms=0.892/100 bytes=402815/411200 api=56/58 frames=17/18 widgets=0/0
+budget: debugConsoleReopen frame ok ms=0.079/32 bytes=788/900 api=0/0 frames=0/0 widgets=0/0
+budget: skinPickerReopen frame ok ms=1.161/32 bytes=353970/359700 api=31/32 frames=0/0 widgets=5/6
+budget: landingPageFirstOpen open ok ms=1.497/100 bytes=698812/712500 api=144/147 frames=0/0 widgets=24/25
+budget: generalPageFirstOpen open ok ms=1.961/100 bytes=1112800/1133100 api=76/78 frames=8/9 widgets=17/18
+budget: generalPageReshow repaint ok ms=0.146/32 bytes=1472/1600 api=9/10 frames=0/0 widgets=0/0
+budget: generalTabMastercontrols transition ok ms=1.876/32 bytes=536148/545700 api=51/53 frames=0/0 widgets=15/16
+budget: generalTabWindow transition ok ms=1.847/32 bytes=220816/224100 api=33/34 frames=0/0 widgets=7/8
+budget: generalTabSkin transition ok ms=4.503/32 bytes=1649289/1682400 api=168/172 frames=1/2 widgets=48/49
+budget: generalTabKeybindings transition ok ms=2.183/32 bytes=357109/369000 api=56/58 frames=1/2 widgets=8/9
+budget: reportWidths frame ok ms=0.549/32 bytes=22786/23200 api=12/13 frames=0/0 lines=10/11 widgets=0/0
+budget: reportDiagnostics frame ok ms=2.415/32 bytes=89529/93800 api=43/45 frames=1/1 lines=32/34 widgets=0/0
+budget: reportList frame ok ms=0.336/32 bytes=13147/13500 api=20/21 frames=0/0 lines=20/21 widgets=0/0
+budget: reportProfileList frame ok ms=0.369/32 bytes=6796/7000 api=5/6 frames=0/0 lines=4/5 widgets=0/0
+budget: 28 checks, 0 over (factor 2)
+Ka0s Skin Tester — offline perf  (v2.1.0, label 'offline')
+
+scenario                iters     ms/iter  api/iter  bytes/iter
+showroomToggle           2000     0.01337       2.0        64.0
+skinRepaint               500     6.17244    1184.0    235038.0
+selectorPickInView        500     4.47730     827.0    169724.8
+applyScale               2000     0.00620       2.0         0.0
+applyAlpha               2000     0.00510       2.0         0.0
+
+timings are for orientation only — compare scenarios within a run, never across machines
+wrote docs/automated-tests/20261226-114613/perf.json
