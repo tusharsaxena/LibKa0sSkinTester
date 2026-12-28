@@ -42,8 +42,8 @@ tracked source against both clients' API sets.
 One schema (`settings/Schema.lua`) drives the panel, the `/st list|get|set|reset` CLI and the
 defaults, over one write seam, `NS.SchemaRuntime.Set` (LibKa0s-Schema-1.0, or the host stub in
 `settings/SchemaSetup.lua`). Rows: the composed Master controls (`enabled`, `scale`, `alpha`, the
-session-only `state.debugConsole`, the global `global.minimap.shown`), the Window tab's composed fade rows
-(`general.fade`, `general.fadeIn`, `general.fadeOut`, FF-2), the eight Skin tab rows
+session-only `state.debugConsole`, the global `global.minimap.shown`), the Window tab's composed rows
+(`general.fade`, `general.fadeIn`, `general.fadeOut`, FF-2, and `general.toolScale`, LibKa0s#167), the eight Skin tab rows
 (`skin.source`, `skin.skin`, the overrides `skin.font` and `skin.texture`, the font outline `skin.outline`, the Scope's `skin.ignorePanel`,
 `skin.ignoreFonts`, and the picker's `skin.pickerSeen`), and the showroom's folded state `minimized` (MIN-ST, skip-render,
 written by its minimize mark). The one piece of state outside the seam is the showroom window's

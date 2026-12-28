@@ -13,6 +13,7 @@ capture ring, outside AceDB, written only by the harness).
 | `general.fade` | bool | `true` | Window (composed, `O.FadeRows`) | Fade windows and displays: the showroom and the library's own windows fade in and out (FF-2, LibKa0s#98) |
 | `general.fadeIn` | number | `0.2` | Window (composed) | Fade-in duration in seconds, 0 to 1 in 0.05 steps; `0` shows at once |
 | `general.fadeOut` | number | `0.2` | Window (composed) | Fade-out duration in seconds, 0 to 1 in 0.05 steps; `0` hides at once |
+| `general.toolScale` | number | `1` | Window (composed) | Tool window scale, 0.5 to 2 in 0.05 steps: the size of the library's own windows (debug console, copy, perf panel, skin picker), resized at once when it changes; the showroom keeps `scale` (RV-ST, LibKa0s#167) |
 | `minimized` | bool | `false` | none (skip-render) | The showroom folded to its title bar (MIN-ST), stored like a Lock and set by the minimize mark on its title bar or `/st set minimized`; a profile from before it has no key and opens expanded. A fold never writes the window's place or size |
 | `skin.source` | string | `ka0s` | Skin | `ka0s` or `eui` |
 | `skin.skin` | string | `NS.DEFAULT_SKIN`: `forever` on WoW Forever, `ka0s` on Retail (LibKa0s v1.94.0, skinning-§2) | Skin | Any registered Ka0s skin key; an unregistered one applies the client's default |
@@ -23,8 +24,8 @@ capture ring, outside AceDB, written only by the harness).
 | `skin.ignoreFonts` | bool | `false` | Skin (Scope) | Leave every font the client's; the skin still colors text, and a font override has no effect |
 | `skin.pickerSeen` | bool | `false` | none (skip-render) | The first-run skin picker was closed on this profile (Apply, the gear, the close control, Escape, or another addon's Apply to all); set by its `onClose` |
 
-Defaults live in `defaults/Profile.lua` (`NS.C`); each row reads its default from there. The three `general.*`
-rows are the library's (`O.FadeRows{ base = "general" }`, OptionsAppearance minor 9), spliced in after the
+Defaults live in `defaults/Profile.lua` (`NS.C`); each row reads its default from there. The four `general.*`
+rows are the library's (`O.FadeRows{ base = "general", toolScale = true }`, OptionsAppearance minor 9), spliced in after the
 Master controls block; `NS.C.general` carries the same values as literals so a library-absent load stores the
 same shape. They were added with defaults, so no migration step. `core/LibKa0sSkinTester.lua` registers the
 table with `W.RegisterFade`, which reads it at every show and hide. `minimized` sits in the

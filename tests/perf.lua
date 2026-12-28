@@ -446,6 +446,12 @@ end
 -- THE CEILINGS: measured 2026-12-20 on both kit profiles, the larger of the two, plus about 2%,
 -- rounded up (a byte ceiling never below 200, a count ceiling at least the count plus 1 where it is
 -- not 0). A count that has to grow moves its row in the same commit, and the commit says why.
+--
+-- LibKa0s v1.148.0 (RV-ST, 2026-12-28): the Window tab draws a fourth row, Tool window scale
+-- (generalTabWindow 220816 -> 262672 bytes, 33 -> 36 calls, 7 -> 8 widgets), `/st list` prints it
+-- (reportList 13147 -> 13700, 20 -> 21 lines), showing the console applies the scale
+-- (debugConsoleReopen 788 -> 932) and the library's diagnostics report is about 4.4 KB larger
+-- (reportDiagnostics 89529 -> 93923, the same 32 lines).
 local BUDGET_CEIL = {
     showroomReopen             = { bytes = 200, api = 0, frames = 0, widgets = 0 },
     reopenPendingRedraw        = { bytes = 16800, api = 7, frames = 0, widgets = 0 },
@@ -456,20 +462,20 @@ local BUDGET_CEIL = {
     scrollWheel                = { bytes = 200, api = 0, frames = 0, widgets = 0 },
     sampleTabClick             = { bytes = 20200, api = 14, frames = 2, widgets = 0 },
     debugConsoleFirstOpen      = { bytes = 411200, api = 58, frames = 18, widgets = 0 },
-    debugConsoleReopen         = { bytes = 900, api = 0, frames = 0, widgets = 0 },
+    debugConsoleReopen         = { bytes = 960, api = 0, frames = 0, widgets = 0 },
     skinPickerReopen           = { bytes = 359700, api = 32, frames = 0, widgets = 6 },
     landingPageFirstOpen       = { bytes = 712500, api = 147, frames = 0, widgets = 25 },
     generalPageFirstOpen       = { bytes = 1133100, api = 78, frames = 9, widgets = 18 },
     generalPageReshow          = { bytes = 1600, api = 10, frames = 0, widgets = 0 },
     generalTabMastercontrols   = { bytes = 545700, api = 53, frames = 0, widgets = 16 },
-    generalTabWindow           = { bytes = 224100, api = 34, frames = 0, widgets = 8 },
+    generalTabWindow           = { bytes = 268000, api = 37, frames = 0, widgets = 9 },
     generalTabSkin             = { bytes = 1682400, api = 172, frames = 2, widgets = 49 },
     generalTabKeybindings      = { bytes = 369000, api = 58, frames = 2, widgets = 9 },
     reportWidths               = { bytes = 23200, api = 13, frames = 0, widgets = 0, lines = 11 },
     -- PL-R-LibKa0sSkinTester TIMING: +1 line (the timing section), +2 calls and about +10.7 KB, and
     -- the long-frame watch's one frame, made the first time the report turns logging on.
-    reportDiagnostics          = { bytes = 93800, api = 45, frames = 1, widgets = 0, lines = 34 },
-    reportList                 = { bytes = 13500, api = 21, frames = 0, widgets = 0, lines = 21 },
+    reportDiagnostics          = { bytes = 95900, api = 45, frames = 1, widgets = 0, lines = 34 },
+    reportList                 = { bytes = 14000, api = 22, frames = 0, widgets = 0, lines = 22 },
     reportProfileList          = { bytes = 7000, api = 6, frames = 0, widgets = 0, lines = 5 },
     showroomFirstOpen          = { bytes = 3858600, api = 255, frames = 121, widgets = 4 },
     showroomSectionsStepped    = { bytes = 7820400, api = 935, frames = 247, widgets = 3, steps = 10 },

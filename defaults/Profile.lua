@@ -19,6 +19,7 @@ NS.C = {
         fade    = true,      -- Fade windows and displays
         fadeIn  = 0.2,       -- Fade-in duration, seconds (0 .. 1; 0 is no fade)
         fadeOut = 0.2,       -- Fade-out duration, seconds (0 .. 1; 0 is no fade)
+        toolScale = 1,       -- Tool window scale (0.5 .. 2): the library's own windows (LibKa0s#167)
     },
     skin = {
         source = "ka0s",     -- where the look comes from: Ka0s skins, or EllesmereUI
