@@ -247,12 +247,12 @@ is no absence check.
   performance panel (`/st perf`) and the skin picker (`/st skin`) → each is larger, and each opens where it
   did before. The showroom does not change size (its own is Master scale). Set the row back to 1 → every
   open window returns to its size. Fail: a window that jumps, one that opens somewhere else or off screen,
-  the showroom changing size, or a Lua error. Result:
+  the showroom changing size, or a Lua error. Result: pass (owner-marked 2026-12-29)
 - **PANEL-26. A composed row's tooltip says its default (RV-ST; LibKa0s v1.148.0, LibKa0s#168).** Both
   clients. Hover General -> Master controls → "Master scale", then General -> Window → "Fade-in duration
   (s)" and "Tool window scale". → Each tooltip gives the default once ("Default: 1.", "Default: 0.2
   seconds." and "Default: 1."), before any "Needs ..." line. Fail: no default, the default twice, or a Lua
-  error. Result:
+  error. Result: pass (owner-marked 2026-12-29)
 
 ## Profiles
 
