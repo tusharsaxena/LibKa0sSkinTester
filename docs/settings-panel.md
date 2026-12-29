@@ -21,12 +21,14 @@ login; each page's body builds on its first show.
     for a host that passes `isSimMode` and `toggleSim` (OptionsCompose minor 19), and this addon
     has no simulation (PANEL-19).
   - **Window** (options-ui-§24; FF-2, LibKa0s#98), the library's rows from `O.FadeRows{ base =
-    "general", toolScale = true }`: "Fade windows and displays" (on), "Fade-in duration (s)" and "Fade-out duration (s)"
+    "general", toolScale = { windows, masterScale } }`: "Fade windows and displays" (on), "Fade-in duration (s)" and "Fade-out duration (s)"
     (0.2 each, 0 to 1 in 0.05 steps, 0 is no fade; both gray while the fade is off). They set how the
     showroom and the library's own windows (the debug console, the copy window, the perf panel; the skin
     picker fades in only) fade, read at every show and hide. The fourth, "Tool window scale" (1, 0.5 to 2 in
     0.05 steps, LibKa0s#167), sizes those library windows, not the showroom, which has Master scale; a
-    change resizes the open ones at once, each around its own center.
+    change resizes the open ones at once, each around its own center. Its tooltip is the library's, composed
+    from the windows `settings/Panel.lua`'s `TOOL_SCALE` names (LibKa0s#179): "Scales this addon's debug
+    console, copy, performance and skin picker windows. Separate from Master scale."
   - **Skin** (the library's own tab, keyed `Appearance` and labeled "Skin"): the skin source;
     "Look", with the library's note and the nine skins (the tab's own name is not repeated); "Font
     and texture" (two preview pickers, each row in its face or beside its bar, each list led by

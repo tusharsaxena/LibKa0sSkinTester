@@ -25,7 +25,7 @@ capture ring, outside AceDB, written only by the harness).
 | `skin.pickerSeen` | bool | `false` | none (skip-render) | The first-run skin picker was closed on this profile (Apply, the gear, the close control, Escape, or another addon's Apply to all); set by its `onClose` |
 
 Defaults live in `defaults/Profile.lua` (`NS.C`); each row reads its default from there. The four `general.*`
-rows are the library's (`O.FadeRows{ base = "general", toolScale = true }`, OptionsAppearance minor 9), spliced in after the
+rows are the library's (`O.FadeRows{ base = "general", toolScale = TOOL_SCALE }`, OptionsWindowTab minor 2), spliced in after the
 Master controls block; `NS.C.general` carries the same values as literals so a library-absent load stores the
 same shape. They were added with defaults, so no migration step. `core/LibKa0sSkinTester.lua` registers the
 table with `W.RegisterFade`, which reads it at every show and hide. `minimized` sits in the

@@ -97,7 +97,15 @@ NS.SchemaRuntime.AddRows(MASTER_ROWS, 1)
 -- library's onChange, which resizes the open ones. The rows go
 -- straight after Master controls, so the tab sits before Skin and Keybindings (the strip follows
 -- the schema's group order). With LibKa0s absent the stub's FadeRows answers no rows.
-local FADE_ROWS = Helpers.FadeRows{ base = "general", toolScale = true }
+--
+-- The scale row's tooltip names what TOOL_SCALE lists (LibKa0s#179): the library windows this addon opens and
+-- no others, so one added here one day joins the list. masterScale because Master controls hold a Master
+-- scale row.
+local TOOL_SCALE = {
+    windows = { "debugConsole", "copy", "performance", "skinPicker" },
+    masterScale = true,
+}
+local FADE_ROWS = Helpers.FadeRows{ base = "general", toolScale = TOOL_SCALE }
 for _, row in ipairs(FADE_ROWS) do row.section = "general" end
 NS.SchemaRuntime.AddRows(FADE_ROWS, #MASTER_ROWS + 1)
 

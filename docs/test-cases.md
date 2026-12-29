@@ -490,11 +490,12 @@ Total.
 - MIN-ST: Reset position while folded centers the expanded window's place and stays folded
 - MIN-ST: a Widgets without Fold builds the showroom with no mark and no fold, as before
 
-### test_showroom_fade.lua (12)
+### test_showroom_fade.lua (13)
 
 - fade: the General page carries the Window tab's library rows, in order
 - window tab: Tool window scale is the fourth row, 0.5 to 2, default 1
 - window tab: a new Tool window scale reaches the open debug console at once
+- window tab: Tool window scale's tooltip names this addon's own tool windows and Master scale
 - window tab: a composed row's tooltip says its default once
 - fade: a new profile stores the fade on, 0.2 s in and 0.2 s out
 - fade: the fader reads this addon's profile, so a setting write takes at once
@@ -1263,7 +1264,7 @@ Total.
 | test_showroom_hud.lua | 12 |
 | test_showroom_widgets.lua | 33 |
 | test_showroom_fold.lua | 16 |
-| test_showroom_fade.lua | 12 |
+| test_showroom_fade.lua | 13 |
 | test_showroom_stepped.lua | 14 |
 | test_perf_buckets.lua | 4 |
 | test_menu_selected.lua | 4 |
@@ -1299,4 +1300,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1061** |
+| **Total** | **1062** |
