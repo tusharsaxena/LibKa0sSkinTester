@@ -536,8 +536,9 @@ end)
 local PARTITION = {
     -- Appearance's 9 include the two skip-render state rows it carries, skin.pickerSeen and the
     -- showroom's `minimized` (MIN-ST); no tab draws either.
-    -- Window's 3 are the library's fade rows (O.FadeRows, FF-2, options-ui-§24).
-    general = { { "Master controls", 5 }, { "Window", 3 }, { "Appearance", 9 } },
+    -- Window's 4 are the library's fade rows and Tool window scale (O.FadeRows, FF-2, options-ui-§24;
+    -- RV-ST, LibKa0s#167).
+    general = { { "Master controls", 5 }, { "Window", 4 }, { "Appearance", 9 } },
 }
 
 test("settings: the page's tabs are the designed ones, in order, at the designed size",
@@ -762,6 +763,7 @@ local STORED_SETTINGS = {
     "general.fade = bool|true|nil|nil|nil|general|false",
     "general.fadeIn = number|0.2|0|1|0.05|general|false",
     "general.fadeOut = number|0.2|0|1|0.05|general|false",
+    "general.toolScale = number|1|0.5|2|0.05|general|false",
     "global.minimap.shown = bool|true|nil|nil|nil|general|false",
     "minimized = bool|false|nil|nil|nil|general|false",
     "scale = number|1|0.5|2|0.05|general|false",

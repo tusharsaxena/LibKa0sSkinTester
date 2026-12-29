@@ -241,6 +241,18 @@ is no absence check.
   row missing or worded otherwise, a slider that stays live with the fade off, a value lost across
   `/reload`, a setting that follows one profile into another, or a Lua error. Result: pass (owner-marked 2026-12-16)
 - **PANEL-24. General's tabs draw above the fold first and keep their rows through a skin change (IR-R-LibKa0sSkinTester; LibKa0s v1.138.0, OptionsTabbed minor 5, LibKa0s#160).** `/reload`, then Settings -> AddOns -> Ka0s Skin Tester -> General and click each tab in turn (Master controls, Window, Skin, Keybindings). → Each tab's first visit shows the rows in view at once and the rest land within a frame or two as you scroll, never a blank page and never rows in the wrong order; scroll straight down on a first visit → the rows under the view are drawn, with no gap. Go back to a tab already visited → its rows are there at once, scrolled where you left them. On the Skin tab pick Obsidian, then Ka0s Default → the page repaints in place, no row missing or doubled. Fail: an empty page, a row drawn twice or out of order, a gap left after a quick scroll, a row lost after a skin change, or a Lua error. Result: owner reported pass (2026-12-25)
+- **PANEL-25. Tool window scale (RV-ST; LibKa0s v1.148.0, LibKa0s#167).** Both clients. General -> Window
+  → a fourth row, "Tool window scale", 0.5 to 2, at 1. Set it to 1.5 with the debug console open (`/st
+  debug`) → the console grows around its own center. Open the copy window (the console's Copy), the
+  performance panel (`/st perf`) and the skin picker (`/st skin`) → each is larger, and each opens where it
+  did before. The showroom does not change size (its own is Master scale). Set the row back to 1 → every
+  open window returns to its size. Fail: a window that jumps, one that opens somewhere else or off screen,
+  the showroom changing size, or a Lua error. Result:
+- **PANEL-26. A composed row's tooltip says its default (RV-ST; LibKa0s v1.148.0, LibKa0s#168).** Both
+  clients. Hover General -> Master controls → "Master scale", then General -> Window → "Fade-in duration
+  (s)" and "Tool window scale". → Each tooltip gives the default once ("Default: 1.", "Default: 0.2
+  seconds." and "Default: 1."), before any "Needs ..." line. Fail: no default, the default twice, or a Lua
+  error. Result:
 
 ## Profiles
 
@@ -997,6 +1009,8 @@ PL-R-LibKa0sSkinTester's fixes of the same run (2026-12-20, the run's 01_AUDIT S
 PL-R-LibKa0sSkinTester's review fixes (2026-12-20): closing the showroom cancels its stepped section build, which the next open resumes, and a skin change closes the library's shared menu in the change itself, never on a later scroll that brings Library widgets into view. It adds SHOW-82, whose `Result:` line is empty until the owner runs it. No other check moves.
 
 IR-R-LibKa0sSkinTester of the Item Search redesign and LibKa0s #140+ run (Ka0sAddonsCommonTasks `docs/2026-12-21-IS_REDESIGN_LK140/`, 2026-12-22) re-vendors LibKa0s v1.138.0 and draws game icon art cropped Core's `ICON_CROP` (0.08 a side, was 0.07) through the library: the showroom's two icon samples set their art through `NS.SetIcon` (Core.SetIcon), and Overlays gains an IconText line (`W.IconText`). The library's header-title bounding (#140) and its first-visit stepping and kept tab bodies (#160) reach the showroom's titles and the General page with no host change. It adds SHOW-83, SHOW-84, SHOW-85 and PANEL-24, whose `Result:` lines are empty until the owner runs them. SHOW-39 and SHOW-41 keep their wording: the samples still zoom past the art's edge inside a 1 px outline, now 0.08 a side (SHOW-83).
+
+RV-ST of the 2026-12-28 issue batch (Ka0sAddonsCommonTasks `docs/2026-12-28-ISSUE_BATCH/`, `docs/revendor/2026-12-28-v1.148.0/`) re-vendors LibKa0s v1.148.0 and adds the Window tab's fourth row, Tool window scale (LibKa0s#167); the library's composed rows now say their default in the tooltip (LibKa0s#168). It adds PANEL-25 and PANEL-26, whose `Result:` lines are empty until the owner runs them. PANEL-23 and FOREVER-15 keep their wording and their passes: their three rows are as they were, with the fourth below them.
 
 ## Release load check
 

@@ -40,13 +40,14 @@ end
 
 -- ── the Window tab (C1, C2; options-ui-§24) ──────────────────────────────────────────────────
 
-test("fade: the General page carries the Window tab's three library rows, in order", function()
+test("fade: the General page carries the Window tab's library rows, in order", function()
     -- red under: no O.FadeRows in the schema, so the General page has no Window tab.
     local NS = T.newAddon()
     local want = {
         { "general.fade",    "bool",   true, "Fade windows and displays" },
         { "general.fadeIn",  "number", 0.2,  "Fade-in duration (s)" },
         { "general.fadeOut", "number", 0.2,  "Fade-out duration (s)" },
+        { "general.toolScale", "number", 1,  "Tool window scale" },
     }
     local at
     for i, row in ipairs(NS.addon.Settings.Schema) do
@@ -67,6 +68,63 @@ test("fade: the General page carries the Window tab's three library rows, in ord
     assertEqual(slider.min, 0, "the slider's floor")
     assertEqual(slider.max, 1, "the slider's ceiling")
     assertEqual(slider.step, 0.05, "the slider's step")
+end)
+
+-- LibKa0s#167 (v1.148.0): FadeRows' opt-in fourth row.
+test("window tab: Tool window scale is the fourth row, 0.5 to 2, default 1", function()
+    -- red under: FadeRows without `toolScale = true` (three rows), or no `general.toolScale` default.
+    local NS, _, mock = T.enableSeen()
+    local rows, w = {}, W(mock)
+    for _, r in ipairs(NS.addon.Settings.Schema) do
+        if r.group == "Window" then rows[#rows + 1] = r end
+    end
+    assertEqual(#rows, 4)
+    local row = rows[4]
+    assertEqual(row.path, "general.toolScale")
+    assertEqual(row.default, 1)
+    assertEqual(row.min, 0.5)
+    assertEqual(row.max, 2)
+    assertTrue(near(row.step, 0.05), "step")
+    assertEqual(row.disabledIf, nil, "the fade switch does not dim it")
+    assertEqual(NS.C.general.toolScale, 1, "the default is written once, in NS.C")
+    assertEqual(NS.addon.db.profile.general.toolScale, 1, "the profile default")
+    assertEqual(w.ToolScale(ADDON), 1)
+    NS.SchemaRuntime.Set("general.toolScale", 1.5)
+    assertTrue(near(w.ToolScale(ADDON), 1.5), "the library reads the profile")
+end)
+
+test("window tab: a new Tool window scale reaches the open debug console at once", function()
+    -- red under: a host onChange put over the library's (the console keeps its size until reopened).
+    local NS = T.enableSeen()
+    NS.DebugLog:Show()
+    local f = NS.DebugLog._frameForTest
+    assertTrue(f ~= nil and f:IsShown(), "the console is open")
+    local got = {}
+    f.SetScale = function(_, s) got[#got + 1] = s end
+    f.GetScale = function() return got[#got] or 1 end
+    NS.SchemaRuntime.Set("general.toolScale", 1.5)
+    NS.SchemaRuntime.Set("general.toolScale", 1)
+    NS.DebugLog:Hide()
+    assertEqual(#got, 2, "resized on each write, while open")
+    assertTrue(near(got[1], 1.5) and near(got[2], 1), table.concat(got, ","))
+end)
+
+-- LibKa0s#168 (v1.148.0): the library adds "Default: <value>." to a composed row's tooltip at the hover.
+test("window tab: a composed row's tooltip says its default once", function()
+    -- red under: a row rebuilt without the library's stamp, or words that already say the default.
+    local NS, _, mock = T.enableSeen()
+    local H = NS.addon.Settings.Helpers
+    local ctx, tip = H.__panelFor("general"), mock.GameTooltip
+    for path, want in pairs({ scale = "Default: 1.", ["general.fadeIn"] = "Default: 0.2 seconds.",
+                              ["general.toolScale"] = "Default: 1." }) do
+        local widget, body = H.RenderField(ctx, rowAt(NS, path), H.EnsureScroll(ctx)), ""
+        tip.AddLine = function(_, text) body = body .. tostring(text) end
+        widget:__fire("OnEnter")
+        tip.AddLine = nil
+        local _, n = body:gsub("Default: ", "")
+        assertEqual(n, 1, path .. ": " .. body)
+        assertTrue(body:find(want, 1, true) ~= nil, path .. ": " .. body)
+    end
 end)
 
 test("fade: a new profile stores the fade on, 0.2 s in and 0.2 s out", function()
