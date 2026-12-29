@@ -75,7 +75,7 @@ end
 --
 --   --- Master controls ---   options-ui-§15's canonical block, composed by settings/Panel.lua and
 --                             spliced at the head of this array
---   --- Window ---            the library's O.FadeRows{ base = "general", toolScale = true }, composed by
+--   --- Window ---            the library's O.FadeRows{ base = "general", toolScale = TOOL_SCALE }, composed by
 --                             settings/Panel.lua and spliced after Master controls: the fade
 --                             toggle and its two durations, then Tool window scale
 --   --- Skin ---              the library's O.AppearanceTab (keyed "Appearance", labeled "Skin"):

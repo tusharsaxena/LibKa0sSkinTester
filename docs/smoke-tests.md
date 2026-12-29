@@ -11,7 +11,7 @@ its theme, and a retired number is never reused.
 |---|---|---|
 | INSTALL-1..3 | Install | Load, reload, first run |
 | SLASH-1..6 | Slash commands | `/st`, `/skintester`, help, the disabled refusal, a foreign `/st`, `/st skin`, `/st widths` |
-| PANEL-1..24 | Settings panel | Landing page, General's tabs, the Window tab, Skin, Keybindings, the Scope, Font and texture, the settings chrome's face and tooltips, the Font outline, the media pickers, a dropdown list closing on an outside press, no Sim mode box, the Scope kept through another addon's copy, the settings panel in the game's look by default, the tester skinning its own panel on a fresh profile, the first visit above the fold and the kept rows |
+| PANEL-1..27 | Settings panel | Landing page, General's tabs, the Window tab, Skin, Keybindings, the Scope, Font and texture, the settings chrome's face and tooltips, the Font outline, the media pickers, a dropdown list closing on an outside press, no Sim mode box, the Scope kept through another addon's copy, the settings panel in the game's look by default, the tester skinning its own panel on a fresh profile, the first visit above the fold and the kept rows, Tool window scale (PANEL-25), a composed row's default (PANEL-26), the windows the scale's tooltip names (PANEL-27) |
 | PROFILE-1..3 | Profiles | The Profiles page and the `profile` verb |
 | STATE-1..2 | Enable and disable | The stand-down and its refusal |
 | COMBAT-1..3 | Combat | The showroom, the panel and the reset confirmation in combat |
@@ -253,6 +253,11 @@ is no absence check.
   (s)" and "Tool window scale". → Each tooltip gives the default once ("Default: 1.", "Default: 0.2
   seconds." and "Default: 1."), before any "Needs ..." line. Fail: no default, the default twice, or a Lua
   error. Result: pass (owner-marked 2026-12-29)
+- **PANEL-27. Tool window scale names this addon's windows (R2-ST; LibKa0s v1.149.0, LibKa0s#179).** Both
+  clients. General -> Window → hover "Tool window scale". → "Scales this addon's debug console, copy,
+  performance and skin picker windows. Separate from Master scale.", then "Default: 1." Open each: `/st debug`,
+  the console's Copy, `/st perf` and `/st skin`. Fail: an export, simulator or icon window named, one of the
+  four missing, or a Lua error. Result:
 
 ## Profiles
 
@@ -1011,6 +1016,8 @@ PL-R-LibKa0sSkinTester's review fixes (2026-12-20): closing the showroom cancels
 IR-R-LibKa0sSkinTester of the Item Search redesign and LibKa0s #140+ run (Ka0sAddonsCommonTasks `docs/2026-12-21-IS_REDESIGN_LK140/`, 2026-12-22) re-vendors LibKa0s v1.138.0 and draws game icon art cropped Core's `ICON_CROP` (0.08 a side, was 0.07) through the library: the showroom's two icon samples set their art through `NS.SetIcon` (Core.SetIcon), and Overlays gains an IconText line (`W.IconText`). The library's header-title bounding (#140) and its first-visit stepping and kept tab bodies (#160) reach the showroom's titles and the General page with no host change. It adds SHOW-83, SHOW-84, SHOW-85 and PANEL-24, whose `Result:` lines are empty until the owner runs them. SHOW-39 and SHOW-41 keep their wording: the samples still zoom past the art's edge inside a 1 px outline, now 0.08 a side (SHOW-83).
 
 RV-ST of the 2026-12-28 issue batch (Ka0sAddonsCommonTasks `docs/2026-12-28-ISSUE_BATCH/`, `docs/revendor/2026-12-28-v1.148.0/`) re-vendors LibKa0s v1.148.0 and adds the Window tab's fourth row, Tool window scale (LibKa0s#167); the library's composed rows now say their default in the tooltip (LibKa0s#168). It adds PANEL-25 and PANEL-26, whose `Result:` lines are empty until the owner runs them. PANEL-23 and FOREVER-15 keep their wording and their passes: their three rows are as they were, with the fourth below them.
+
+R2-ST of the second issue batch (Ka0sAddonsCommonTasks `docs/2026-12-29-ISSUE_BATCH_2/`, `docs/revendor/2026-12-29-v1.149.0/`) re-vendors LibKa0s v1.149.0 and names this addon's own tool windows in Tool window scale's tooltip (LibKa0s#179). It adds PANEL-27, whose `Result:` line is empty until the owner runs it. No other check moves.
 
 ## Release load check
 
