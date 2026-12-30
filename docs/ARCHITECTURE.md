@@ -169,7 +169,8 @@ Every `.md` under `docs/` appears in exactly one table below (`documentation-§3
 generated directories are named once each and never enumerated per run: `docs/audits/`,
 `docs/reviews/`, `docs/automated-tests/`, `docs/revendor/`, `docs/perf-analysis/`, `docs/test-sim/`
 (the dated test and sim re-look bundles of `/dev-copilot:wow-test-sim-mode-data`, frozen once
-executed apart from their `04_PLAN.md` ledger).
+executed apart from their `04_PLAN.md` ledger), `docs/settings/` (the dated settings bundles of
+`/dev-copilot:wow-settings`, frozen once ruled apart from their `04_PLAN.md`).
 
 ### Required (documentation-§3, Tier 1)
 
