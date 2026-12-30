@@ -19,7 +19,8 @@ position, and the schema stamp.
 ## What happens on a profile event
 
 `core/LibKa0sSkinTester.lua`'s `reloadProfile`, for switch, copy and reset alike: a skin picker up or
-queued is taken down with nothing written, migrations run, open panels refresh, the latch is re-set
+queued is taken down with nothing written, migrations run, text typed in a settings box and not saved is
+forgotten (`DropSaveDrafts`), open panels refresh, the latch is re-set
 from the incoming `enabled`, the incoming skin, its Scope, its overrides and its Font outline are
 applied, the showroom's scale and opacity are re-applied and its fold is laid from the incoming
 `minimized` (expanded on a new or reset profile), and the skin picker is asked for again.
