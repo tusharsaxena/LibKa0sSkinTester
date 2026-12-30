@@ -208,6 +208,7 @@ Kit.run{
         "test_skin_default",
         "test_showroom",
         "test_showroom_coverage",
+        "test_showroom_savebox",
         "test_showroom_dropdowns",
         "test_showroom_values",
         "test_showroom_textures",

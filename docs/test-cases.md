@@ -344,6 +344,12 @@ Total.
 - showroom: the slider sample is visible under Ka0s Default
 - showroom: the slider sample's parts start in the worn skin's slider tokens
 
+### test_showroom_savebox.lua (3)
+
+- save box: the Controls section shows one in each of its four states, wearing the skin
+- save box: the just saved sample stays green while on screen, and rests out of sight
+- save box: a library without one leaves a label in each cell and the section whole
+
 ### test_showroom_dropdowns.lua (10)
 
 - controls: the library's dropdown row is drawn, sized, labeled and in its cell
@@ -969,7 +975,7 @@ Total.
 - skin values: no typed value outside the kit's categories and the host's rows
 - skin values: the check is falsifiable, a planted value of each shape is reported
 
-### test_skin_switch.lua (251)
+### test_skin_switch.lua (259)
 
 - skin switch: the check is falsifiable, a surface that redraws a literal is reported
 - skin switch: the check is falsifiable, a bar whose texture never moves is reported
@@ -1013,6 +1019,14 @@ Total.
 - skin switch: controls: EditBox (SearchBox, with text and its clear mark) changes with the Scope ignored
 - skin switch: controls: PageButton (prev, next) changes
 - skin switch: controls: PageButton (prev, next) changes with the Scope ignored
+- skin switch: controls: SaveBox (empty) changes
+- skin switch: controls: SaveBox (empty) changes with the Scope ignored
+- skin switch: controls: SaveBox (just saved) changes
+- skin switch: controls: SaveBox (just saved) changes with the Scope ignored
+- skin switch: controls: SaveBox (saved) changes
+- skin switch: controls: SaveBox (saved) changes with the Scope ignored
+- skin switch: controls: SaveBox (unsaved) changes
+- skin switch: controls: SaveBox (unsaved) changes with the Scope ignored
 - skin switch: controls: Slider changes
 - skin switch: controls: Slider changes with the Scope ignored
 - skin switch: controls: SquareIcon (crop) + IconBorder changes
@@ -1257,6 +1271,7 @@ Total.
 | test_skin_default.lua | 2 |
 | test_showroom.lua | 58 |
 | test_showroom_coverage.lua | 6 |
+| test_showroom_savebox.lua | 3 |
 | test_showroom_dropdowns.lua | 10 |
 | test_showroom_values.lua | 16 |
 | test_showroom_textures.lua | 8 |
@@ -1296,9 +1311,9 @@ Total.
 | test_diagnostics_contract.lua | 8 |
 | test_lizard_sighted.lua | 9 |
 | test_skin_values.lua | 3 |
-| test_skin_switch.lua | 251 |
+| test_skin_switch.lua | 259 |
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1063** |
+| **Total** | **1074** |
