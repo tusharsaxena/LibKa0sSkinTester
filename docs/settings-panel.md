@@ -65,11 +65,12 @@ as that fourth argument's `outline`, which writes `skin.outline`; its row's `onC
 
 ## The first-run skin picker
 
-The library's `O.SkinPicker` (OptionsSkinPicker minor 11), shown by `NS.MaybeShowSkinPicker`
-(settings/Panel.lua) while the profile's `skin.pickerSeen` is false: once from `OnEnable`, after the
-stored skin is applied, and after every profile switch, copy or reset. The addon never asks for it
-while disabled or in combat; it registers no game event, so a trigger in combat is skipped and the
-next one asks again. A picker waiting behind another addon's shows when that one closes, but never
+The library's `O.SkinPicker`, shown by `NS.MaybeShowSkinPicker` (settings/Panel.lua) while the
+profile's `skin.pickerSeen` is false: once after login, and after every profile switch, copy or reset.
+The login showing is queued, not immediate: `OnEnable` calls `NS.QueueSkinPicker`, which hands it to
+LibKa0s-Stepper-1.0's idle queue (about five seconds after PLAYER_ENTERING_WORLD, out of combat). The
+addon never asks for it while disabled or in combat; it registers no game event, so a profile event in
+combat is skipped and the next one asks again. A picker waiting behind another addon's shows when that one closes, but never
 mid-combat: the close control and Escape still work in combat, and a close there leaves the queue
 waiting until combat ends (the library parks it on its end-of-combat frame, PK-03), when this one
 shows (PICKER-16). The waiting entry is not checked against `enabled` or `skin.pickerSeen` again,

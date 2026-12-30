@@ -30,8 +30,8 @@ edit `tests/_kit/`: a kit fix goes upstream and is re-vendored.
 `perf` and `complexity` are measured, recorded and diffed, and never fail a run or block a commit: a
 threshold that fails a run teaches everyone to reach for `--no-verify`. The tag is gated on all four
 suites at `pass` plus zero functions above CCN 15, evaluated by `/dev-copilot:bump-version` from the
-release run's `manifest.json`. This addon is never published, so no release run is expected, but the
-gate is kept so the record means the same thing as every other addon's.
+release run's `manifest.json`. This addon is never published on CurseForge, but it is versioned with the
+rest of the collection, so each version since 2.0.0 has a release run and passes the same gate.
 
 **A missing tool is a skip, not a failure**, recorded with its reason.
 

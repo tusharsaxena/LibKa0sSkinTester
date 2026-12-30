@@ -76,8 +76,8 @@ is no absence check.
 
 - **PANEL-1. Landing page.** Open Settings -> AddOns -> Ka0s Skin Tester. → The logo, the notes line
   and the slash command list. Result: pass (owner-marked 2026-10-30)
-- **PANEL-2. General's tabs.** Open General. → Tabs in this order: Master controls, Skin,
-  Keybindings. Master controls shows Enable Skin Tester, Master scale, Master opacity, Debug console, Minimap
+- **PANEL-2. General's tabs.** Open General. → Tabs in this order: Master controls, Window,
+  Skin, Keybindings (Window joined with FF-2; PANEL-23 checks it). Master controls shows Enable Skin Tester, Master scale, Master opacity, Debug console, Minimap
   button, Reset position, Reset all settings. Result: pass (owner-marked 2026-10-30)
 - **PANEL-3. Skin.** On the Skin tab, pick each skin in turn with the showroom open. → The skins
   sit under a "Look" heading (not a second "Skin"); the showroom repaints at once each time; the pick

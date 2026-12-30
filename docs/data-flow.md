@@ -19,7 +19,8 @@
   standing-up addon (slash-commands-§7, the one-way exception: the library offers no unregister);
   a change that lands while the window is hidden or the addon stood down marks the redraw pending,
   and `NS.Showroom.Show` runs it before the window is drawn.
-- A stored skin key no registered skin carries applies Ka0s Default (`NS.ApplySkinChoice`): the
+- A stored skin key no registered skin carries applies the client's default skin
+  (`NS.DEFAULT_SKIN`: WoW Forever on that client, Ka0s Default on Retail; `NS.ApplySkinChoice`): the
   library keeps any non-empty string.
 - A Scope tick (Ignore settings panel, Ignore fonts) runs the same way: the tab calls
   `Skin:SetIgnore`, which repaints this owner live, then writes the pair through
@@ -68,8 +69,8 @@
 
 ## Login
 
-- File load: the skin owner registers (Ka0s Default, since AceDB does not exist yet).
-- OnInitialize: AceDB, migrations, the profile callbacks, the stored skin, its Scope, its font
+- File load: the skin owner registers (wearing the client's default skin, since AceDB does not exist yet).
+- OnInitialize: AceDB, migrations, the fade settings (`W.RegisterFade`), the profile callbacks, the stored skin, its Scope, its font
   and texture overrides and its Font outline applied (`NS.ApplySkinChoice` with no argument), the chat commands.
 - OnEnable: the settings category, the launcher, the `/st` collision check, the latch from the
   stored `enabled`, then the first-run skin picker: when `skin.pickerSeen` is false and the addon is
