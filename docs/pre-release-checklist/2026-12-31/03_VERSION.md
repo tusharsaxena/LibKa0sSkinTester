@@ -24,7 +24,7 @@ or lowered from the commit words.
 | 07f8b31963 | Re-vendor LibKa0s v1.144.0: WebP is binary, no change in game | none | touches only paths .pkgmeta ignores |
 | 6d8e8b1bb7 | Re-vendor LibKa0s v1.143.0: no visible change | patch | reads as a fix, re-vendor or wording change |
 
-## Release notes
+## Drafted highlights
 
 Drafted by the chain's version step from the 15 commits since the tag, and checked there for AI-style wording:
 
