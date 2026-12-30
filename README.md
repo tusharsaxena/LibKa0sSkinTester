@@ -62,7 +62,7 @@ Every part a skin can paint has a sample in the window. When the skins learn to 
 | Symptom | Fix |
 |---|---|
 | `/st` opens something else | Another addon has `/st`, and the tester said so at login. Use `/skintester`. |
-| The showroom does not open | The addon may be disabled: `/st enable`. Or its Opacity is 0: raise it on the General page. |
+| The showroom does not open | The addon may be disabled: `/st enable`. Or Master opacity is at 0: raise it on the General page. |
 | A skin looks wrong | That is what the tool is for. Note the skin and the label under the sample, and report it. |
 | Something else looks wrong and I want to report it | Follow [Reporting a bug](#reporting-a-bug) below. |
 

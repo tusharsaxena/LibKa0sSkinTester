@@ -480,6 +480,22 @@
       "answer": null,
       "date": null,
       "applied": false
+    },
+    {
+      "id": "README:Tool window scale",
+      "asked_by": "readme",
+      "apply_in": "readme",
+      "kind": "readme",
+      "question": "Should the README mention the Tool window scale setting, which it leaves out today?",
+      "evidence": "README.md:32; settings/Panel.lua:108",
+      "before": "The Fade and minimize part of Usage covers only the fade settings of the General page's Window tab.",
+      "after": "That paragraph also says: \"Tool window scale, on the same tab, makes the debug, copy, perf and skin picker windows smaller or larger (0.5 to 2); the showroom has its own Master scale.\"",
+      "recommendation": "Yes. It is one sentence, and Usage stays far under its word limit.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
