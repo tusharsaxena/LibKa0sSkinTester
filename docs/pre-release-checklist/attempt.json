@@ -525,8 +525,8 @@
       "recommendation": "Yes. Comments only; players see no difference. It can also wait for a later release.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -541,8 +541,8 @@
       "recommendation": "Yes. Tests and one comment only; players see no difference. It can also wait for a later release.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     }
   ],
