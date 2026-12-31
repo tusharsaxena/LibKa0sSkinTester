@@ -359,7 +359,8 @@ end
 -- in the open's frame. Each other holder shows the library's loading state (W.LoadingState) at a
 -- placeholder height, and LibKa0s-Stepper-1.0 builds them one a frame after the open, in order,
 -- re-laying the stack as each lands. The stepper runs in combat too (the showroom is plain frames)
--- and is canceled at the stand-down; the next open starts it again from where it stopped. Where it
+-- and is canceled at the stand-down and on every close, Escape included; the next open starts it again
+-- from where it stopped. Where it
 -- cannot arm (no Stepper, or a client with no C_Timer.NewTimer, as this repo's mock) the rest
 -- builds at once, as before.
 
@@ -656,6 +657,12 @@ local function build()
     buildSections(content, SECTIONS_W, viewHeight(f))
     refreshFooter()
     R.ApplyWindowSettings()
+    -- Escape hides the frame itself, past R.Hide, so a build still under way stops here too. Asked of
+    -- the window's own state: hiding the whole interface fires OnHide on an open showroom, and nothing
+    -- would start its build again.
+    f:HookScript("OnHide", function(self)
+        if builder and not self:IsShown() then builder:Cancel() end
+    end)
     if t0 then Perf.Note("build", debugprofilestop() - t0) end
     NS.Debug("Showroom", "built")
     return f
@@ -760,7 +767,8 @@ function R.Show()
 end
 
 --- Closes the window. A stepped build still under way is canceled with it (stepped work stops on
---- hide, performance-§13); the next R.Show resumes it from the next pending section.
+--- hide, performance-§13); the next R.Show resumes it from the next pending section. Escape, which
+--- hides the frame without coming here, cancels it through the window's OnHide (build, above).
 function R.Hide()
     if builder then builder:Cancel() end
     if R.IsShown() then

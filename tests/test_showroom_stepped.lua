@@ -253,6 +253,35 @@ test("stepped open: a hide cancels the build; the next open goes on from where i
     assertEqual(NS.Showroom.Snapshot().pending, 0, "nothing pending")
 end)
 
+test("stepped open: Escape cancels the build too; the next open goes on from where it stopped", function()
+    -- Escape is the client's own Hide on the frame (UISpecialFrames), past R.Hide and the fader.
+    -- red under: only R.Hide canceling the stepper (the sections go on building out of sight).
+    local NS, mock, frame, live = stepped()
+    NS.Showroom.Show()
+    frame()
+    local before = builtCount(NS)
+    assertTrue(before < #NS.Showroom.SectionKeys(), "sections are still pending")
+    mock.frames[NAME]:Hide()
+    assertEqual(live(), 0, "nothing is left armed")
+    frame()
+    assertEqual(builtCount(NS), before, "nothing builds while closed")
+    NS.Showroom.Show()
+    for _ = 1, 20 do frame() end
+    assertEqual(builtCount(NS), #NS.Showroom.SectionKeys(), "the next open finishes the build")
+end)
+
+test("stepped open: hiding the whole interface does not stop the build of an open showroom", function()
+    -- Alt-Z hides UIParent, and the client fires OnHide on every frame under it. Nothing reopens the
+    -- showroom when the interface comes back, so a build stopped here would never finish.
+    -- red under: an OnHide that cancels without asking whether the window itself was closed.
+    local NS, mock, frame = stepped()
+    NS.Showroom.Show()
+    frame()
+    mock.frames[NAME].__fire("OnHide")
+    for _ = 1, 20 do frame() end
+    assertEqual(builtCount(NS), #NS.Showroom.SectionKeys(), "the build goes on")
+end)
+
 test("cull: the shared menu closes at the skin change, never later as Library widgets scrolls in", function()
     -- red under: W.CloseMenu inside the widgets section's keyed redraw, owed while the section is out
     -- of view and run on a later scroll, closing a menu the player opened after the change.
