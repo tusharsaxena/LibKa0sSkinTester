@@ -1126,8 +1126,9 @@ test("LKST-20: a saved place keeps its screen point when the Master scale change
     assertEqual(y * f:GetScale(), -50, "and the same screen y")
 end)
 -- WT-ST (owner, 2026-12-18): a window's title bar reads the addon's name without the brand word.
-test("showroom: the title bar reads Skin Tester \226\128\148 Skin showroom, never the Ka0s brand", function()
+test("showroom: the title bar reads Skin Tester \194\183 Skin showroom, never the Ka0s brand", function()
+    -- red under: an em dash between the name and the view (standalone-windows, Title text; SKT-16).
     local NS, mock = opened()
-    assertEqual(window(mock).titleBar.title:GetText(), "Skin Tester \226\128\148 Skin showroom")
+    assertEqual(window(mock).titleBar.title:GetText(), "Skin Tester \194\183 Skin showroom")
     assertEqual(NS.BRAND_SHORT, "Skin Tester", "the one plain-name constant")
 end)

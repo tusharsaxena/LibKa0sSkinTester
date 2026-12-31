@@ -15,7 +15,7 @@ its theme, and a retired number is never reused.
 | PROFILE-1..3 | Profiles | The Profiles page and the `profile` verb |
 | STATE-1..3 | Enable and disable | The stand-down and its refusal, and the refusal during a performance capture |
 | COMBAT-1..3 | Combat | The showroom, the panel and the reset confirmation in combat |
-| DIAG-1..11 | Diagnostics | The debug console, its copy window and the report, the library windows' headers, the copy window as a companion, the perf report's client line, the console's fold, the library windows' fade, the bare names on the title bars, the showroom's open timed in the console |
+| DIAG-1..12 | Diagnostics | The debug console, its copy window and the report, the library windows' headers, the copy window as a companion, the perf report's client line, the console's fold, the library windows' fade, the bare names on the title bars, the showroom's open timed in the console, the middle dot in the showroom's title |
 | DEGRADED-1 | Degraded install | The library-absent load |
 | SHOW-1..91 | Showroom | The window, the swatch selector, the sections, position and scale, the textures, Ka0s Default's face and bar, the addon surfaces, the library widgets, the tooltip colors and art tints, the HUD faces, the faces and widths, FontFlags and HudFontSize, the icon samples, a stored pick of the deleted Friz, Ka0s Default's header, the icon outline colors, the window edge beside the HUD's, round 5's darker header, the header on its band, every window like Loot History's, the menu cascade, the hot state, the title marks, the sample tooltip's placement, the GetFont line's color and flags, the cascade's submenu arrows, the face and HUD lines' colors, the drag handle's right-click, the disabled primary button, High Contrast's HUD shadow, a selected menu row's color, the sample tooltip through PlaceOr, the toast feed row, the badged header marks, opacity 0 closing the window, the dropped place across a reload and a scale change, the showroom's fold to its title bar, the minimize mark sample's two faces, Reset position while folded, the fold through `/st set minimized` and Reset all settings, the showroom's fade in and out, its reversal, a 0 s duration and the fade turned off, the stepped first open, the culled repaint, the closed build, game icon art cropped through the library, icon markup in a line, whole header titles, the save box in its four states, the figure box, a folded window's TEST MODE and SIM words, the block Ka0s addons add to a tooltip, the text colors group |
 | PICKER-1..29 | First-run skin picker | When and where it shows, its title, preview, Apply, close, the gear, Apply to all, one window across addons, taking it down, combat, a preview meeting another write, the reload popup, the list closing on an outside press, the title on its band, the eye's window mode, the picker over a folded showroom, the first-run picker a few seconds after the loading screen |
@@ -317,12 +317,14 @@ is no absence check.
 - **DIAG-8. The console folds to its title bar (RV133-ST; LibKa0s v1.133.0, DebugLogWindow minor 6, LibKa0s#139).** `/st debug`, drag the console's resize grip to make it taller, then press the minimize mark. → The title bar reads Copy, Clear, minimize, settings, close from left to right; the minimize mark folds the window to its title bar (the log, the scrollbar, the footer and the grip hide) without the title bar moving, and the mark turns to expand; pressing expand gives back the taller height you set, at the same width. Close and reopen the console: it keeps the fold; `/reload`: it opens expanded. Press Copy: the copy window has no minimize mark. Fail: a mark out of that order, a title bar that jumps, a body or grip left showing when folded, a height lost on expand, or a mark on the copy window. Result: pass (owner-marked 2026-12-16)
 - **DIAG-9. The library's windows fade at this addon's speed (FF-1, FF-2; LibKa0s v1.134.0, WidgetsFade minor 1, LibKa0s#98).** On General -> Window set Fade-in and Fade-out to 1. `/st debug` → the console fades in over about a second; untick Debug console on Master controls → it fades out the same way. Open it again, press Copy → the copy window fades in; close it with its X → it fades out. Run `/st perf` → the perf panel fades in. Untick "Fade windows and displays" → each of the three opens and closes at once. Tick it again and set both sliders back to 0.2. Fail: a window that blinks while the fade is on, one that still fades with it off, a speed that ignores the sliders, or a Lua error. Result: pass (owner-marked 2026-12-16)
 - **DIAG-10. The title bars read the bare name (WT-ST).** `/st show` → the showroom's title bar reads
-  **Skin Tester — Skin showroom**, not *Ka0s Skin Tester — …*. `/st debug` → the console reads **Skin
+  **Skin Tester · Skin showroom** (a middle dot since SKT-16; DIAG-12), not *Ka0s Skin Tester · …*. `/st debug` → the console reads **Skin
   Tester — Debug**; `/st perf` → the step panel reads **Skin Tester — Perf Run**. The brand stays where
   the addon sits beside others: the settings category, the key-binding header and the broker label still
   read *Ka0s Skin Tester*. Fail: any of these title bars reading *Ka0s Skin Tester*, or a Lua error.
   Result: pass (owner-marked 2026-12-19)
 - **DIAG-11. The showroom's open and the long-frame watch in the debug console (PL-R-LibKa0sSkinTester; LibKa0s v1.137.0 DebugLogTiming).** `/reload`, `/st debug on`, then `/st show`. → The console has a [TIMING] line "showroom (first): <ms> ms (build <ms>) heap +<n> MB 2 of 12 sections, 10 stepped", under 50 ms (no "over the 50 ms budget"), and then one "showroom sections: 10 steps, ... largest step <ms> ms" line. Close and reopen → no second "(first)" line. `/st diagnostics` → its timing section reads "showroom: 1x, first <ms> ms, ..." and the showroom line reads "pending=0". Fail: no TIMING line, a line marked over its budget, pending above 0 once the window has been open a second, or a Lua error. Result: owner reported pass (2026-12-25)
+- **DIAG-12. The showroom's title joins its name and view with a middle dot (SKT-16).** `/st show` in Ka0s Default, then in Glass and WoW Forever. → The title bar reads **Skin Tester · Skin showroom**, the dot drawn in that skin's title font. The library's own windows keep their dash, as in **Skin Tester — Debug**. Fail: a dash in the showroom's title, or an empty box in place of the dot.
+  Result:
 
 ## Degraded install
 
@@ -332,7 +334,7 @@ is no absence check.
 
 ## Showroom
 
-- **SHOW-1. Window.** `/st show`. → A window titled "Skin Tester — Skin showroom" (the bare name since WT-ST, 2026-12-18; DIAG-10), closed by its
+- **SHOW-1. Window.** `/st show`. → A window titled "Skin Tester · Skin showroom" (the bare name since WT-ST, 2026-12-18, DIAG-10; the middle dot since SKT-16, 2026-12-31, DIAG-12), closed by its
   close button and by Escape, with a footer reading "Wearing Ka0s Default" (the skin you wear) and the
   sections scrolling under the mouse wheel and by the scrollbar at the right edge (ST-03). Result: pass (owner-marked 2026-10-30)
 - **SHOW-2. Position.** Drag it by the title bar, `/reload`, reopen. → Same place. Master controls ->
@@ -1044,6 +1046,7 @@ The fixes the owner accepted for the 2026-12-31 pre-release run (`docs/audits/20
 - SHOW-89: two folded title bars in Overlays show the TEST MODE and SIM words (TS-1 of the test and sim re-look).
 - SHOW-90: a second hover button in Overlays opens a tooltip with the block Ka0s addons add to game tooltips (TS-2 of that re-look).
 - SHOW-91: a Text colors group in Values lists every text color a skin can set (TS-3 of that re-look).
+- DIAG-12: the showroom's title reads Skin Tester · Skin showroom, with a middle dot (SKT-16). SHOW-1 and DIAG-10 quote the new title.
 
 ## Release load check
 

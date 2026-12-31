@@ -333,7 +333,7 @@ Total.
 - LKST-16: at opacity 0 the showroom closes and refuses to open, so it is never invisible but mouse-live
 - LKST-20: a showroom drag clears the client's user-placed flag
 - LKST-20: a saved place keeps its screen point when the Master scale changes
-- showroom: the title bar reads Skin Tester — Skin showroom, never the Ka0s brand
+- showroom: the title bar reads Skin Tester · Skin showroom, never the Ka0s brand
 
 ### test_showroom_coverage.lua (6)
 
