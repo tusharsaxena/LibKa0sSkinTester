@@ -8,8 +8,10 @@ prunes `libs/LibKa0s/media/icons/` to the `LibKa0s icons:` line in `CLAUDE.md`, 
 
 ## Add a setting
 
-Add one row to `settings/Schema.lua` with its default in `defaults/Profile.lua`, give its label and
-tooltip `enUS` keys, and run the gate: the panel, the CLI and the defaults all follow the row.
+Add one row to `settings/Schema.lua` with its default in `defaults/Profile.lua`, write its label and
+tooltip in the row as plain English, and run the gate: the panel, the CLI and the defaults all follow
+the row. They get no `enUS` key: the addon is English only (`localization-§1` in
+[`ARCHITECTURE.md`](./ARCHITECTURE.md), Documented deviations).
 
 ## Add a slash verb
 
