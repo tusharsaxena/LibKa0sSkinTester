@@ -1,8 +1,8 @@
 local addonName, NS = ...
--- modules/ShowroomValues.lua — the Values section: what the nine getters answer, then four token
+-- modules/ShowroomValues.lua — the Values section: what the nine getters answer, then five token
 -- categories of the skin worn, each token as a labeled swatch under its category's heading: every
 -- semantic color (`sem.*`), every item quality tier (`q.*`, poor to legendary), every tooltip color
--- (`gtip.*`, LibKa0s v1.81.0's `gtip.footer` among them) and the two art tints v1.81.0 added
+-- (`gtip.*`, LibKa0s v1.81.0's `gtip.footer` among them), every text color (`text.*`) and the two art tints v1.81.0 added
 -- (`list.hoverArt`, `icon.grip`), which read "false, the client's art" where a skin leaves the
 -- client's art as drawn (Ka0s Default, WoW Default). The getters paint
 -- nothing, so they are shown by what they answer: the accent, panel and glow colors as swatches, the
@@ -13,8 +13,9 @@ local addonName, NS = ...
 --   NS.Values.tiers   [q key] = { swatch, text }, one per `q.*` token in the schema, in its order;
 --                     a tier the skin leaves unset reads "<key>: none" with no swatch
 --   NS.Values.tips    [gtip key] = { swatch, text }, one per `gtip.*` token in the schema
+--   NS.Values.texts   [text key] = { swatch, text }, one per `text.*` token in the schema
 --   NS.Values.art     [art key] = { swatch, text }: `list.hoverArt` and `icon.grip`
---   NS.Values.heads   [category] = the heading FontString ("sem", "q", "gtip", "art")
+--   NS.Values.heads   [category] = the heading FontString ("sem", "q", "gtip", "text", "art")
 --   NS.Values.getters [color getter] = its readout FontString
 --   NS.Values.bar, .barLine   the BarStyle sample's bar and its readout
 --   NS.Values.fontLine        the GetFont readout, in the body face at 14 px
@@ -27,7 +28,7 @@ local BAR = NS.Constants.FALLBACK_BAR_TEXTURE
 local SWATCH = 16
 local SEM_W = 150
 
-NS.Values = { shown = {}, lines = {}, tiers = {}, tips = {}, art = {}, heads = {}, getters = {} }
+NS.Values = { shown = {}, lines = {}, tiers = {}, tips = {}, texts = {}, art = {}, heads = {}, getters = {} }
 local V = NS.Values
 local draws = {}   -- one redraw per display, run at build and on every skin change
 
@@ -243,6 +244,10 @@ local function tierLines(g) colorLines(g, schemaKeys("^q%."), V.tiers, ": none")
 -- The tooltip colors, in the schema's order; gtip.footer (v1.81.0) is the drag handle's footer band.
 local function tipLines(g) colorLines(g, schemaKeys("^gtip%."), V.tips, ": none") end
 
+-- The text colors, in the schema's order: the roles the Text section shows as lines, and the seven a
+-- skin can set that no other sample draws (TS-3 of docs/test-sim/2026-12-30).
+local function textLines(g) colorLines(g, schemaKeys("^text%."), V.texts, ": none") end
+
 -- The two art tints v1.81.0 added: `false` leaves the client's art as drawn.
 local ART = { "list.hoverArt", "icon.grip" }
 local function artLines(g) colorLines(g, ART, V.art, ": false, the client's art") end
@@ -280,6 +285,8 @@ R.AddSection("values", L["Values"], function(body)
         tierLines(g)
         heading(g, "gtip", L["Tooltip colors (gtip.*)"])
         tipLines(g)
+        heading(g, "text", L["Text colors (text.*)"])
+        textLines(g)
         heading(g, "art", L["Art tints (false: the client's art)"])
         artLines(g)
     end

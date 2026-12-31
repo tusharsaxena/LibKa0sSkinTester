@@ -380,14 +380,20 @@ NS.Showroom.Hide()
 -- section's four new boxes, each repainting its box, its Save button and its state edge; the re-vendor
 -- alone measured the old figures exactly. Pinned as before.
 --
+-- Re-pinned 2026-12-31 (the four samples the owner accepted that day: the figure box, the folded title
+-- bars, the addon-block tooltip and the text colors) at 1303 calls and 256049.1 bytes (Retail) and 1329.5
+-- and 256833.1 (Forever) for skinRepaint, 926 / 186148.8 and 963 / 186932.8 for selectorPickInView. By
+-- sample, skinRepaint on Retail: the figure box +7 calls and +856 bytes, the two folded bars +6 and +3136,
+-- the block's hover button +7 and +1248, the text colors' lines and captions +15 and +5880.
+--
 -- Raise a ceiling only by re-measuring and saying why; a rise IS the finding. A LibKa0s re-vendor or a
 -- new sample moves the repaint's figures, so that is the moment to re-measure and re-pin them.
 local FOREVER = os.getenv("KA0S_KIT_CLIENT") == "forever"
-local REPAINT_MAX_BYTES, REPAINT_MAX_API = 245740, FOREVER and 1295 or 1268
+local REPAINT_MAX_BYTES, REPAINT_MAX_API = 256860, FOREVER and 1330 or 1303
 assert_(repaint.apiPerIter <= REPAINT_MAX_API,
     ("skinRepaint made %.1f API calls, over its pinned %d (%s profile)"):format(repaint.apiPerIter,
         REPAINT_MAX_API, FOREVER and "forever" or "retail"))
-local PICK_MAX_BYTES, PICK_MAX_API = 180290, FOREVER and 948 or 911
+local PICK_MAX_BYTES, PICK_MAX_API = 186960, FOREVER and 963 or 926
 assert_(pickInView.apiPerIter <= PICK_MAX_API,
     ("selectorPickInView made %.1f API calls, over its pinned %d (%s profile)"):format(
         pickInView.apiPerIter, PICK_MAX_API, FOREVER and "forever" or "retail"))
@@ -465,6 +471,12 @@ end
 -- grow by them. debugConsoleFirstOpen reads 422983 for 403143: a Lua table that holds every painted
 -- frame doubles inside that call instead of before it (four plain edit boxes in their place give the
 -- same step, eight do not). saveBoxGreenAgain is new.
+--
+-- The four samples of 2026-12-31 (the figure box in Panels, two folded title bars and the addon-block
+-- tooltip's button in Overlays, the text colors in Values) are below the first view, so they show in the
+-- stepped build (showroomSectionsStepped 7.70 -> 8.52 MB, 917 -> 1018 calls, 243 -> 268 frames), in the
+-- pick (selectorPick 187920 -> 194584 bytes, 391 -> 429 calls) and in Overlays' paint as it scrolls in
+-- (scrollRevealAfterPick 69251 -> 74155 bytes, 96 -> 108 calls).
 local BUDGET_CEIL = {
     showroomReopen             = { bytes = 200, api = 0, frames = 0, widgets = 0 },
     reopenPendingRedraw        = { bytes = 16800, api = 7, frames = 0, widgets = 0 },
@@ -492,11 +504,11 @@ local BUDGET_CEIL = {
     reportList                 = { bytes = 14000, api = 22, frames = 0, widgets = 0, lines = 22 },
     reportProfileList          = { bytes = 7000, api = 6, frames = 0, widgets = 0, lines = 5 },
     showroomFirstOpen          = { bytes = 4637100, api = 420, frames = 141, widgets = 4 },
-    showroomSectionsStepped    = { bytes = 7820400, api = 935, frames = 247, widgets = 3, steps = 10 },
+    showroomSectionsStepped    = { bytes = 8689300, api = 1039, frames = 274, widgets = 3, steps = 10 },
     firstRunPickerEnable       = { bytes = 194400, api = 23, frames = 10, widgets = 0 },
     firstRunIdlePicker         = { bytes = 5857300, api = 498, frames = 162, widgets = 9 },
-    selectorPick               = { bytes = 191700, api = 399, frames = 0, widgets = 0 },
-    scrollRevealAfterPick      = { bytes = 70700, api = 98, frames = 0, widgets = 0 },
+    selectorPick               = { bytes = 198500, api = 438, frames = 0, widgets = 0 },
+    scrollRevealAfterPick      = { bytes = 75700, api = 111, frames = 0, widgets = 0 },
 }
 
 local PB = dofile("tests/_kit/perf_budget.lua")

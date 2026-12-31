@@ -375,7 +375,7 @@ Total.
 - controls: the Blizzard dropdown's menu offers both choices and marks the pick
 - controls: a client without the Blizzard template shows a label in its cell
 
-### test_showroom_values.lua (16)
+### test_showroom_values.lua (18)
 
 - values: every getter is displayed
 - values: every sem token has a line
@@ -393,6 +393,8 @@ Total.
 - values: BarBorder defers to the stored three under None and a real style wins
 - values: without the skin engine BarBorder answers the stored three
 - values: the GetFont line draws in text.body, at 14 px, under the window's From skin flags (SD-SK-ST.3)
+- values: the text colors group lists every text.* token in the schema
+- values: each text color line wears its own color, and follows a skin change
 
 ### test_showroom_textures.lua (8)
 
@@ -1295,7 +1297,7 @@ Total.
 | test_showroom_savebox.lua | 3 |
 | test_showroom_samples.lua | 9 |
 | test_showroom_dropdowns.lua | 10 |
-| test_showroom_values.lua | 16 |
+| test_showroom_values.lua | 18 |
 | test_showroom_textures.lua | 8 |
 | test_showroom_owner.lua | 11 |
 | test_showroom_fonts.lua | 16 |
@@ -1338,4 +1340,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1092** |
+| **Total** | **1094** |
