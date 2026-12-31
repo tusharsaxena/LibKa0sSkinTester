@@ -12,7 +12,7 @@ LibDataBroker, LibDBIcon, LibKa0s) and `tests/_kit/` are vendored and never edit
 | `core/MediaSetup.lua` | `NS.Icon`, `NS.MediaFont`, the one `RegisterLSM` (LibKa0s-Media-1.0) | Before `core/Constants.lua` |
 | `core/Constants.lua` | `FONT_MONO` and the layers table, `NS.Constants.LAYERS` | Conventional |
 | `core/State.lua` | `NS.State.debug`, session-only | Before `core/DebugLogSetup.lua` |
-| `core/EnvSetup.lua` | `NS.Meta`, `NS.Version` (LibKa0s-Env-1.0) | Conventional |
+| `core/EnvSetup.lua` | `NS.Meta`, `NS.Version` (LibKa0s-Env-1.0) | Before `core/PerfSetup.lua`, which reads the version at load |
 | `core/Util.lua` | `NS.Windows`: the showroom's saved position | Conventional |
 | `core/LifecycleSetup.lua` | The stand-down latch and `NS.StandDownRefusal` (LibKa0s-Lifecycle-1.0) | Before `core/PerfSetup.lua` |
 | `core/PerfSetup.lua` | `NS.Perf` (LibKa0s-Perf-1.0): the `build` and `repaint` buckets | Before `modules/`, which take it as an upvalue |
