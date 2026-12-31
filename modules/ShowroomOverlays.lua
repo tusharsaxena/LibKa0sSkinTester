@@ -1,6 +1,7 @@
 local addonName, NS = ...
 -- modules/ShowroomOverlays.lua — the Overlays section: a tooltip on hover (a frame of this addon's,
--- never GameTooltip, in tooltip.* with its lines in gtip.*), a standing menu, a confirm popup as a miniature (a plain frame painted
+-- never GameTooltip, in tooltip.* with its lines in gtip.*), a second one holding the block Ka0s addons
+-- add to a game tooltip (LibKa0s-TooltipBlock-1.0), a standing menu, a confirm popup as a miniature (a plain frame painted
 -- Shell and Button, never a StaticPopup), the library's test strip, the same mode word on two folded
 -- title bars (W.Fold's marker), the fades beside an unfaded twin,
 -- an icon border and a bar fill, a small mark on a texture (S.Mark) and in a line (S.MarkText), game
@@ -77,6 +78,49 @@ local function hoverTooltip(cell, paint)
         placeTip(tooltip, self)
     end)
     btn:SetScript("OnLeave", function() tooltip:Hide() end)
+    return btn
+end
+
+-- The block every Ka0s addon adds to a game tooltip, as LibKa0s-TooltipBlock-1.0 writes it: the separator
+-- and title of block:Header, one line per role of its table, the key hint of block:Hint. The frame is a
+-- GameTooltip of this addon's own in the client's art, as the game's is, and never the game's: only the
+-- block's lines follow the skin. Made on the first hover and written afresh on each, so a skin change
+-- needs no redraw.
+local BLOCK_TIP = "LibKa0sSkinTesterSampleBlockTip"
+local BLOCK_LINES = {}
+for i, role in ipairs({ "heading", "group", "row", "subrow", "rate", "note" }) do
+    BLOCK_LINES[i] = { role = role, left = "Role: " .. role, right = "its value" }
+end
+local blockTip
+
+local function blockLibrary()
+    local Block = LibStub and LibStub("LibKa0s-TooltipBlock-1.0", true)
+    return Block and type(Block.NewBlock) == "function" and type(Block.ROLES) == "table" and Block or nil
+end
+
+local function writeBlock(tip, block)
+    tip:ClearLines()
+    tip:AddLine("A tooltip of the game's")
+    block:Header(tip, "Sample addon: a block")
+    block:AppendRoles(tip, BLOCK_LINES)
+    block:Hint(tip, ("%s: what the key does"):format(block:RoleText("hint-key", "Shift-click")))
+end
+
+local function hoverBlockTip(g, paint)
+    local Block = blockLibrary()
+    if not Block then return nil end
+    local block = Block.NewBlock{ name = addonName .. ".Sample", owner = addonName }
+    local btn = R.SampleButton(g:Add(120, 24, "Addon block in a tooltip (hover)"), 120, 24, "Hover me")
+    btn:SetPoint("TOPLEFT")
+    paint("Button", btn)
+    btn:SetScript("OnEnter", function(self)
+        blockTip = blockTip or CreateFrame("GameTooltip", BLOCK_TIP, UIParent, "GameTooltipTemplate")
+        blockTip:SetOwner(self, "ANCHOR_NONE")
+        writeBlock(blockTip, block)
+        blockTip:Show()
+        placeTip(blockTip, self)
+    end)
+    btn:SetScript("OnLeave", function() if blockTip then blockTip:Hide() end end)
     return btn
 end
 
@@ -232,6 +276,7 @@ R.AddSection("overlays", L["Overlays"], function(body, paint)
     local g = R.Grid(body)
 
     body.tipButton = hoverTooltip(g:Add(120, 24, "Tooltip (hover)"), paint)
+    body.blockTipButton = hoverBlockTip(g, paint)
     standingMenu(g:Add(140, 66, "MenuFrame"), paint)
     body.confirmPopup = confirmPopup(g:Add(220, 80, "Confirm popup (Shell, Header + Button)"), paint)
     testStrip(g:Add(260, 18, "TestStrip (the library's)"), paint)
