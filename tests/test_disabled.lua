@@ -321,6 +321,76 @@ function()
     NS.Lifecycle:Release(NS.HOLD_PERF)
 end)
 
+--- The first-run skin picker's window, when it is on screen.
+local function pickerVisible(mock)
+    return frameNames(onScreen(mock)):find("LibKa0sSkinPicker", 1, true) ~= nil
+end
+
+--- Up, the profile not yet asked, and the perf hold taken alone, with the console logging.
+local function capturing()
+    local NS, mock = up()
+    NS.StandDownSkinPicker()
+    NS.State.debug = true
+    NS.Lifecycle:Hold(NS.HOLD_PERF)
+    assertFalse(pickerVisible(mock), "the picker is down as the capture starts")
+    return NS, mock
+end
+
+test("disabled 7: under the perf hold every feature verb answers the capture line and does nothing else",
+function()
+    -- red under: no isPerfHeld on the slash descriptor (widths writes its report, and the log has
+    -- no [Cmd] line for the refusal).
+    local NS, mock = capturing()
+    for _, verb in ipairs({ "show", "widths", "skin" }) do
+        mock.__resetSvWrites()
+        local mark = #NS.DebugLog.buffer
+        local out = lines(NS, mock, verb)
+        assertEqual(#out, 1, "`" .. verb .. "` answers on exactly one line")
+        assertEqual(out[1], NS.PREFIX .. " " .. PERF_LINE, "`" .. verb .. "`: the perf line")
+        assertFalse(pickerVisible(mock), "`" .. verb .. "` opens no picker")
+        assertFalse(showroomVisible(mock), "`" .. verb .. "` opens no showroom")
+        assertEqual(#mock.__svWrites(), 0, "`" .. verb .. "` writes nothing")
+        assertEqual(#NS.DebugLog.buffer - mark, 1, "`" .. verb .. "` leaves the refusal in the log, and no report")
+        assertTrue(NS.DebugLog.buffer[#NS.DebugLog.buffer]:find("refused " .. verb, 1, true) ~= nil,
+            "the dispatcher's own line")
+    end
+    NS.Lifecycle:Release(NS.HOLD_PERF)
+end)
+
+test("disabled 7: the routes past the dispatcher refuse under the perf hold too", function()
+    -- red under: no StandDownRefusal check in NS.RunSkinVerb (the launcher's Open skin selector
+    -- opens the picker mid-capture) or in NS.Fonts.PrintWidths (the measurement runs).
+    local NS, mock = capturing()
+    local mark = #mock.prints
+    mock.ldbObjects[NAME].OnClick(mock.UIParent, "RightButton")
+    mock.menu.last:Press("Open skin selector")
+    assertEqual(#mock.prints - mark, 1, "the menu entry answers on one line")
+    assertEqual(mock.prints[#mock.prints], NS.PREFIX .. " " .. PERF_LINE, "the perf line")
+    assertFalse(pickerVisible(mock), "and opens no picker")
+
+    local win, why = NS.RunSkinVerb()
+    assertNil(win, "the verb's act shows nothing")
+    assertEqual(why, "suspended", "and says why")
+
+    mark = #mock.prints
+    local logged = #NS.DebugLog.buffer
+    assertEqual(#NS.Fonts.PrintWidths(), 0, "nothing measured")
+    assertEqual(#mock.prints - mark, 1, "one line")
+    assertEqual(mock.prints[#mock.prints], NS.PREFIX .. " " .. PERF_LINE, "the perf line")
+    assertEqual(#NS.DebugLog.buffer, logged, "and no report")
+    NS.Lifecycle:Release(NS.HOLD_PERF)
+end)
+
+test("disabled 7: a profile switch during a capture does not bring the first-run picker up", function()
+    -- red under: NS.MaybeShowSkinPicker reading `enabled` and not the latch (SKT-13).
+    local NS, mock = capturing()
+    NS.addon.db:SetProfile("Fresh")
+    assertFalse(pickerVisible(mock), "no picker mid-capture")
+    NS.Lifecycle:Release(NS.HOLD_PERF)
+    assertTrue(NS.MaybeShowSkinPicker(), "asked again once it is over, it shows")
+    assertTrue(pickerVisible(mock), "the profile was not marked seen")
+end)
+
 -- ── 8. The launcher and the key binding ──────────────────────────────────────────────────────
 
 test("disabled 8: left-click opens the panel; right-click's menu grays Show window", function()

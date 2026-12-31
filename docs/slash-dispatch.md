@@ -22,6 +22,11 @@ table in `settings/Slash.lua`. Bare `/st` opens the settings panel.
 | `diagnostics` | Writes the diagnostics report to the console | answers |
 | `perf` | The guided performance run | answers |
 
+While a performance capture holds the addon down (`/st perf`), the three feature verbs `show`, `widths`
+and `skin` answer "Not available during a performance capture." and do nothing else; every other verb
+answers. The dispatcher refuses them (`isPerfHeld`), and `NS.StandDownRefusal` refuses the same acts on the
+routes that pass no dispatcher: the launcher's menu, the key binding and the showroom's button.
+
 The reserved verbs mean the same in every Ka0s addon (slash-commands-§2), `skin` among them (LibKa0s
 v1.82.0, ruling D-16); `show` and `widths` are this addon's
 feature verbs. The dispatcher's own refusals land in the debug console as `[Cmd]` lines.

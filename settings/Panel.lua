@@ -218,11 +218,13 @@ end
 --- Show the skin picker when this profile has not closed it yet. Answers true when it is up, and
 --- false, "queued" when another Ka0s addon's picker is up, or the queue waits out combat, and this
 --- one waits behind it. A profile
---- that has seen it, or a disabled addon, takes down one that is up or queued.
+--- that has seen it, or a stood-down addon (disabled, or measured by a performance capture), takes
+--- down one that is up or queued. A profile a capture skipped is asked at its next login or profile
+--- event (slash-commands-§7).
 function NS.MaybeShowSkinPicker()
     local S, db = NS.SchemaRuntime, Tester.db
     if not (S and db and db.profile) then return false end
-    if S.Get(PICKER_SEEN_PATH) == true or not db.profile.enabled then
+    if S.Get(PICKER_SEEN_PATH) == true or not db.profile.enabled or NS.IsStoodDown() then
         NS.StandDownSkinPicker()
         return false
     end
@@ -261,8 +263,14 @@ end
 --- O.SkinVerb with the spec the first-run start builds, so it shows the picker a new profile shows
 --- whatever skin.pickerSeen says. The library prints its own lines (combat on every call, queued,
 --- unavailable); without LibKa0s the stub answers nil, "absent" and this prints the library-absent
---- line. Answers the picker's frame, or nil and the reason.
+--- line. Refused while stood down, which the launcher's entry and the showroom's button need: they
+--- pass no dispatcher. Answers the picker's frame, or nil and the reason ("suspended" then).
 function NS.RunSkinVerb()
+    local refusal = NS.StandDownRefusal()
+    if refusal then
+        NS.Print(refusal)
+        return nil, "suspended"
+    end
     local verb = type(Helpers.SkinVerb) == "function" and Helpers.SkinVerb
     local win, why
     if verb then win, why = verb(PICKER_SPEC) else why = "absent" end
@@ -275,7 +283,7 @@ end
 --- The showroom's "Show the picker" (its Library widgets section): `/st skin`'s act, the same
 --- O.SkinVerb route, not while disabled (the verb's dispatcher gate refuses that; a button has none).
 --- A close marks the profile seen, which it may already be. Answers true when it is up, else false
---- and the library's reason ("combat", "queued", "unavailable").
+--- and the reason ("suspended" under a capture, else the library's "combat", "queued", "unavailable").
 function NS.ShowSkinPicker()
     local db = Tester.db
     if not (db and db.profile and db.profile.enabled) then return false end

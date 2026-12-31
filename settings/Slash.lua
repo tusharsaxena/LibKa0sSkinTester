@@ -132,10 +132,11 @@ else
         slash        = "/st",
         slashAliases = { "/skintester" },
         commands     = COMMANDS,
-        -- The DISABLED hold only (slash-commands-§7, Which refusal, by hold): under the perf hold
-        -- alone the dispatcher lets the feature verb through, and the verb's own refusal answers
-        -- with the capture line rather than the disabled one.
+        -- One gate per hold (slash-commands-§7, Which refusal, by hold): `disabled` answers the
+        -- disabled line, `perf` alone the capture line. The feature verbs' own refusal
+        -- (NS.StandDownRefusal) serves the routes that pass no dispatcher.
         isEnabled    = function() return not NS.IsDisabled() end,
+        isPerfHeld   = function() return NS.Lifecycle:IsHeld(NS.HOLD_PERF) end,
         brandName    = NS.BRAND_NAME,
         liveVerbs    = liveVerbs,
         profiles     = function() return Tester.db end,
@@ -164,7 +165,7 @@ end
 function runShow() NS.Showroom.Toggle() end
 
 --- `/st skin`: the skin picker a new profile shows, on demand (settings/Panel.lua's NS.RunSkinVerb,
---- which prints the library-absent line itself). The dispatcher refuses it while disabled.
+--- which prints the library-absent line itself). The dispatcher refuses it while stood down.
 function runSkin() NS.RunSkinVerb() end
 
 function Tester:OpenSettings()

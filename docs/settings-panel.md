@@ -69,7 +69,7 @@ The library's `O.SkinPicker`, shown by `NS.MaybeShowSkinPicker` (settings/Panel.
 profile's `skin.pickerSeen` is false: once after login, and after every profile switch, copy or reset.
 The login showing is queued, not immediate: `OnEnable` calls `NS.QueueSkinPicker`, which hands it to
 LibKa0s-Stepper-1.0's idle queue (about five seconds after PLAYER_ENTERING_WORLD, out of combat). The
-addon never asks for it while disabled or in combat; it registers no game event, so a profile event in
+addon never asks for it while disabled, during a performance capture or in combat; it registers no game event, so a profile event in
 combat is skipped and the next one asks again. A picker waiting behind another addon's shows when that one closes, but never
 mid-combat: the close control and Escape still work in combat, and a close there leaves the queue
 waiting until combat ends (the library parks it on its end-of-combat frame, PK-03), when this one
@@ -78,7 +78,8 @@ which is safe because the stand-down and every profile event take it out of the 
 
 `/st skin` and the showroom's "Show the picker" button show the same window on demand, whatever
 `skin.pickerSeen` says (`NS.RunSkinVerb`, the library's `O.SkinVerb`). In combat `/st skin` shows
-nothing and prints a gray line on every call; while the addon is disabled the dispatcher refuses it.
+nothing and prints a gray line on every call; while the addon is disabled, or a performance capture is
+running, it is refused in one line. The launcher's Open skin selector is refused the same way.
 
 The window sits with its center 75% of the way up the screen, clear of the middle, at DIALOG
 strata and raised after it opens the showroom and after the eye runs, so the showroom does not cover it. It holds the title "Choose a skin", the addon's label on a line of its own, a

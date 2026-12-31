@@ -13,7 +13,7 @@ its theme, and a retired number is never reused.
 | SLASH-1..6 | Slash commands | `/st`, `/skintester`, help, the disabled refusal, a foreign `/st`, `/st skin`, `/st widths` |
 | PANEL-1..27 | Settings panel | Landing page, General's tabs, the Window tab, Skin, Keybindings, the Scope, Font and texture, the settings chrome's face and tooltips, the Font outline, the media pickers, a dropdown list closing on an outside press, no Sim mode box, the Scope kept through another addon's copy, the settings panel in the game's look by default, the tester skinning its own panel on a fresh profile, the first visit above the fold and the kept rows, Tool window scale (PANEL-25), a composed row's default (PANEL-26), the windows the scale's tooltip names (PANEL-27) |
 | PROFILE-1..3 | Profiles | The Profiles page and the `profile` verb |
-| STATE-1..2 | Enable and disable | The stand-down and its refusal |
+| STATE-1..3 | Enable and disable | The stand-down and its refusal, and the refusal during a performance capture |
 | COMBAT-1..3 | Combat | The showroom, the panel and the reset confirmation in combat |
 | DIAG-1..11 | Diagnostics | The debug console, its copy window and the report, the library windows' headers, the copy window as a companion, the perf report's client line, the console's fold, the library windows' fade, the bare names on the title bars, the showroom's open timed in the console |
 | DEGRADED-1 | Degraded install | The library-absent load |
@@ -278,6 +278,12 @@ is no absence check.
   launcher's menu grays Show window. Result: pass (owner-marked 2026-10-30)
 - **STATE-2. Key binding refuses.** While disabled, press the bound key. → The disabled line; nothing
   opens. Result: pass (owner-marked 2026-10-30)
+- **STATE-3. A performance capture refuses the feature verbs (SKT-12, SKT-13).** Start `/st perf` and follow
+  it to the step that measures with the addon off. In that step type `/st show`, `/st widths` and `/st skin`,
+  and pick Open skin selector from the minimap button's menu. → Each prints one line, "Not available during a
+  performance capture.", and nothing opens. Finish or cancel the run, then type `/st skin`. → The picker opens.
+  Fail: a picker, a showroom or a widths report during the capture, or two lines for one command.
+  Result:
 
 ## Combat
 
@@ -1022,6 +1028,10 @@ RV-ST of the 2026-12-28 issue batch (Ka0sAddonsCommonTasks `docs/2026-12-28-ISSU
 R2-ST of the second issue batch (Ka0sAddonsCommonTasks `docs/2026-12-29-ISSUE_BATCH_2/`, `docs/revendor/2026-12-29-v1.149.0/`) re-vendors LibKa0s v1.149.0 and names this addon's own tool windows in Tool window scale's tooltip (LibKa0s#179). It adds PANEL-27, whose `Result:` line is empty until the owner runs it. No other check moves.
 
 The LibKa0s v1.151.1 re-vendor of 2026-12-31 (`docs/revendor/2026-12-31-v1.151.1/`) adds four save box samples to Controls and, for a profile switch, copy or reset, forgets text typed in a settings box and not saved. This addon's settings have no text box, so nothing there can be checked. It adds SHOW-87, whose `Result:` line is empty until the owner runs it.
+
+The fixes the owner accepted for the 2026-12-31 pre-release run (`docs/audits/2026-12-30/`, `docs/test-sim/2026-12-30/`) add the checks below, each with an empty `Result:` line until the owner runs it:
+
+- STATE-3: `/st show`, `/st widths`, `/st skin`, Open skin selector and the first-run picker refuse during a performance capture (SKT-12, SKT-13).
 
 ## Release load check
 
