@@ -33,6 +33,9 @@ local addonName, NS = ...
 --   NS.SKIN_SOURCE_OPTIONS  and the source row's. settings/Schema.lua reads both at load.
 --   NS.SkinPaintAceTree(c)  Skin:PaintAceTree with the owner bound, for AceGUI widgets this addon
 --                           acquires itself.
+--   NS.EUINotPainting()     nil, or why EllesmereUI does not paint while it is the chosen source.
+--   NS.SkinMissingMedia()   the chosen font and texture that are not installed, each nil when it is
+--                           or when none is chosen. Both are reads, for the trace and the report.
 --   NS.SKIN_OWNER_TOKENS    this addon's own tokens (LibKa0s v1.80.0's owner tokens), handed to
 --                           RegisterOwner: the showroom's Addon surfaces section paints with them.
 --                           Each names its Ka0s Default value and the library role it follows, so
@@ -197,6 +200,8 @@ if not Skin then
     function NS.ApplySkinMedia() return false end
     function NS.ApplySkinOutline() return false end
     function NS.SkinPaintAceTree() return 0 end
+    function NS.EUINotPainting() return nil end
+    function NS.SkinMissingMedia() return nil, nil end
     return
 end
 
@@ -212,6 +217,9 @@ Skin:RegisterOwner(addonName, {
     set   = NS.WriteSkinChoice,
     tokens = NS.SKIN_OWNER_TOKENS,
     keepScope = true,
+    -- The library's own lines, such as an EllesmereUI paint that broke. Held until logging is on, since
+    -- most come at login.
+    log = function(line) NS.DebugAtEnable("Skin", "%s", line) end,
 })
 
 -- The one line a reload request earns where no popup of the library's says it (a profile event
@@ -224,7 +232,71 @@ function NS.SkinPaintAceTree(container)
 end
 
 local KNOWN = {}
-for _, opt in ipairs(NS.SKIN_OPTIONS) do KNOWN[opt.value] = true end
+for _, opt in ipairs(NS.SKIN_OPTIONS) do KNOWN[opt.value] = opt.text end
+
+-- ── chosen and not worn (debug-logging-§8, §14) ──────────────────────────────────────────────
+--
+-- The library keeps a choice it cannot honor and falls back without a word: EllesmereUI that is not
+-- there, a font nobody installed, a paint only a reload takes off. The log says so on change, through
+-- the console's gates, and the diagnostics report reads the same two functions.
+
+-- Why EllesmereUI does not paint, by the key of the library's condition that fails (GetEUIStatus).
+local EUI_WHY = {
+    eui    = "EllesmereUI and its Blizzard Skin module are not loaded",
+    master = "EllesmereUI's third-party skinning is off",
+    own    = "this addon is off in EllesmereUI's Third-Party Addons list",
+    facade = "EllesmereUI has not handed over its skin this session",
+}
+
+function NS.EUINotPainting()
+    if Skin:GetChoice(addonName) ~= "eui" or type(Skin.GetEUIStatus) ~= "function" then return nil end
+    -- Asked first: reading the status after EllesmereUI painted can ask for a reload.
+    if Skin.euiPainted and Skin.euiPainted[addonName] then return nil end
+    local status = Skin:GetEUIStatus(addonName)
+    for _, c in ipairs(status.conditions) do
+        if not c.ok then return EUI_WHY[c.key] or c.label end
+    end
+    return status.refused or "EllesmereUI has not painted yet"
+end
+
+local function installed(kind, key)
+    if key == nil or key:find("\\", 1, true) then return true end   -- none chosen, or a file's path
+    local LSM = LibStub("LibSharedMedia-3.0", true)
+    return LSM ~= nil and LSM:Fetch(kind, key, true) ~= nil
+end
+
+function NS.SkinMissingMedia()
+    if type(Skin.GetOverride) ~= "function" then return nil, nil end
+    local font, texture = Skin:GetOverride(addonName)
+    return not installed("font", font) and font or nil,
+        not installed("statusbar", texture) and texture or nil
+end
+
+--- One line when `on` turns true or its words change; `on` false re-arms it.
+local function traceState(key, on, fmt, ...)
+    if on then NS.DebugChanged(key, "Skin", fmt, ...) else NS.DebugLog.DebugForget(key) end
+end
+
+--- After a choice was applied. `asked` is the skin key asked for, nil when only the source moved.
+local function traceChoice(asked)
+    if not NS.State.debug then return end
+    if asked ~= nil then
+        traceState("skin unknown", not KNOWN[asked], "stored skin '%s' is unknown: %s is worn",
+            asked, KNOWN[NS.DEFAULT_SKIN])
+    end
+    local why = NS.EUINotPainting()
+    local _, worn = Skin:GetChoice(addonName)
+    traceState("skin eui", why ~= nil, "EllesmereUI chosen, still wearing %s: %s", KNOWN[worn] or worn, why)
+    traceState("skin reload", Skin:PendingReload(addonName), "reload needed to finish changing the skin")
+end
+
+--- After the font and texture were applied.
+local function traceMedia()
+    if not NS.State.debug then return end
+    local font, texture = NS.SkinMissingMedia()
+    traceState("skin font", font ~= nil, "font '%s' is not installed: the skin's own is drawn", font)
+    traceState("skin texture", texture ~= nil, "texture '%s' is not installed: the skin's own is drawn", texture)
+end
 
 -- The applied Scope: Skin:SetIgnore, live. No argument applies the stored pair; a nil half keeps it.
 function NS.ApplySkinIgnore(panel, fonts)
@@ -242,7 +314,9 @@ function NS.ApplySkinMedia(font, texture)
     if font == nil and texture == nil then font, texture = storedMedia() end
     if font == "" then font = false end
     if texture == "" then texture = false end
-    return Skin:SetOverride(addonName, font, texture)
+    local changed = Skin:SetOverride(addonName, font, texture)
+    traceMedia()
+    return changed
 end
 
 -- The applied font outline: Skin:SetOutline, live. No argument applies the stored mode; the library
@@ -261,9 +335,11 @@ end
 function NS.ApplySkinChoice(source, skin)
     local whole = source == nil and skin == nil
     if whole then source, skin = NS.SkinChoice() end
+    local asked = skin
     if skin ~= nil and not KNOWN[skin] then skin = NS.DEFAULT_SKIN end
     local changed, reload = Skin:SetChoice(addonName, source, skin)
     if reload and NS.Print then NS.Print(RELOAD_LINE) end
+    traceChoice(asked)
     if whole then
         NS.ApplySkinIgnore()
         NS.ApplySkinMedia()

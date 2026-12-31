@@ -79,6 +79,7 @@ generated case inventory.
 | `tests/test_util.lua` | The secret-safe stringifier and chat-printer seam and the standalone-window geometry helpers |
 | `tests/test_debuglog.lua` | The debug console: formatters, the font constant, the `/st debug` window-versus-flag semantics |
 | `tests/test_debug_showroom.lua` | What the trace says about the showroom and its cards: refusals, redraws, Escape, failed sections, missing templates, and that logging off builds nothing |
+| `tests/test_debug_skin.lua` | What the trace and the report say about a skin chosen and not worn, the skin picker, `/st` owned by another addon, refused commands and an empty font or texture |
 | `tests/test_diagnostics.lua` | This addon's sections of `/st diagnostics` (debug-logging-§14) |
 | `tests/test_launcher.lua` | The launcher: one LibDataBroker object, registered twice, wearing this addon's logo, and its clicks |
 | `tests/test_launcher_skin_entry.lua` | The launcher menu's *Open skin selector* entry |

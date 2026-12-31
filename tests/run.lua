@@ -239,6 +239,7 @@ Kit.run{
         "test_lifecycle",
         "test_debuglog",
         "test_debug_showroom",
+        "test_debug_skin",
         "test_library_lines",
         "test_docmap",
         "test_lintconfig",

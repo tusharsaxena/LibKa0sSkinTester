@@ -171,7 +171,10 @@ function runSkin() NS.RunSkinVerb() end
 function Tester:OpenSettings()
     if self.Settings and self.Settings.Register then self.Settings.Register() end
     local H = helpers()
-    if not (H and H.OpenOptionsPanel) then return NS.Print("Settings panel is not available.") end
+    if not (H and H.OpenOptionsPanel) then
+        NS.Debug("Cfg", "open refused: no settings page")
+        return NS.Print("Settings panel is not available.")
+    end
     H.OpenOptionsPanel()
 end
 
@@ -194,6 +197,7 @@ end
 --- `/st reset` takes a PATH (slash-commands-§2); a bare one explains itself.
 function runReset(rest)
     if trim(rest) == "" then
+        NS.Debug("Cmd", "refused reset: no path")
         NS.Print("|cffFFFF00/st reset|r takes a setting path: |cffFFFF00/st reset <path>|r (try |cffFFFF00/st list|r).")
         NS.Print("  To reset everything: |cffFFFF00/st resetall|r, or the |cffFFFF00Defaults|r button on the General page.")
         return
@@ -241,10 +245,12 @@ function NS.SlashHandler(input) Tester:OnSlashCommand(input) end
 -- the key taken and left it) or after (the key holds a handler that is not NS.SlashHandler). Either
 -- way the key is theirs, and this addon never unregisters it. Any other SLASH_<NAME><n> global
 -- spelling `/st`, with a live SlashCmdList[<NAME>], is a non-Ace addon's: this addon lets go of its
--- own `/st` so the other keeps it. Both say so in one line. Run once, from OnEnable (PLAYER_LOGIN);
+-- own `/st` so the other keeps it. Both say so in one chat line and one held debug line. Run once, from OnEnable (PLAYER_LOGIN);
 -- the scan walks SlashCmdList's keys and probes each one's SLASH_<NAME><n> run, never all of _G.
 local OWN_ST = "ACECONSOLE_ST"
 local function sayTaken()
+    NS.stTaken = true   -- read by the diagnostics report
+    NS.DebugAtEnable("Cmd", "/st belongs to another addon: answering to /skintester only")
     NS.Print(L["Another addon already uses /st, so this one answers only to /skintester."])
 end
 

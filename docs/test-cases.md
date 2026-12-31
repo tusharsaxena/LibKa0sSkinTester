@@ -878,6 +878,24 @@ Total.
 - debug: a client without AceGUI is one line, not one a sample (DC-11)
 - debug: a client with everything names nothing missing (DC-11)
 
+### test_debug_skin.lua (15)
+
+- debug: EllesmereUI chosen and not painting names what is missing, once (DC-3)
+- debug: the report says why EllesmereUI does not paint, and only under that source (DC-3)
+- debug: the report asks for no reload while EllesmereUI has painted (DC-3)
+- debug: a stored skin no library carries names the skin worn instead (DC-3)
+- debug: a font or texture that is not installed is named, in the log and the report (DC-3)
+- debug: a skin change that waits for a reload says so (DC-3)
+- debug: the library's own skin lines reach the log, held until logging is on (DC-3)
+- debug off: the skin's checks read nothing and build nothing (DC-3)
+- debug: the picker says it was shown, by which route, and that the addon took it down (DC-6)
+- debug: a picker that does not show says why (DC-6)
+- debug: a picker behind another addon's says it is queued, and that it was taken out (DC-6)
+- debug: the player's own close is not the addon's (DC-6)
+- debug: /st owned by another addon is held for the log and named in the report (DC-8)
+- debug: a bare /st reset and a client with no settings page name their refusal (DC-8)
+- debug: a font or texture set back to the skin's own reads in words (DC-9)
+
 ### test_library_lines.lua (8)
 
 - library lines: an unknown verb writes the library's [Cmd] refusal, once
@@ -1355,6 +1373,7 @@ Total.
 | test_lifecycle.lua | 19 |
 | test_debuglog.lua | 37 |
 | test_debug_showroom.lua | 17 |
+| test_debug_skin.lua | 15 |
 | test_library_lines.lua | 8 |
 | test_docmap.lua | 1 |
 | test_lintconfig.lua | 6 |
@@ -1373,4 +1392,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1115** |
+| **Total** | **1130** |

@@ -27,6 +27,7 @@ local function identity(out)
     out:add(TAG, "profile=%s", db and db.GetCurrentProfile and db:GetCurrentProfile())
     out:add(TAG, "enabled=%s stoodDown=%s", db and db.profile and db.profile.enabled, stoodDown())
     out:joined(TAG, "holds", LC and LC.Holds and LC:Holds() or {})
+    if NS.stTaken then out:add(TAG, "slash: /st taken=yes") end
 end
 
 local function settings(out)
@@ -46,6 +47,15 @@ local function skin(out)
     out:add(TAG, "stored=%s:%s applied=%s:%s", storedSource, storedSkin, appliedSource, appliedSkin)
     out:add(TAG, "owner=%s pendingReload=%s", lib:IsOwner(addonName),
         lib:PendingReload(addonName))
+    local why = NS.EUINotPainting()
+    if why then out:add(TAG, "EllesmereUI: painting=no, %s", why) end
+    local font, texture = NS.SkinMissingMedia()
+    if font or texture then
+        local gone = {}
+        if font then gone[#gone + 1] = "font " .. font end
+        if texture then gone[#gone + 1] = "texture " .. texture end
+        out:joined(TAG, "not installed:", gone)
+    end
     local keys = {}
     for _, def in ipairs(lib:Skins()) do keys[#keys + 1] = def.key end
     out:joined(TAG, "skins", keys)
