@@ -496,6 +496,22 @@
       "answer": "yes, as recommended",
       "date": "2026-12-31",
       "applied": false
+    },
+    {
+      "id": "DEBUG:missing:LibKa0s/OptionsSkinPickerQueue.lua:advance",
+      "asked_by": "debug",
+      "apply_in": "debug",
+      "kind": "other",
+      "question": "For LibKa0s: should the library log one line when a skin picker that waited behind another addon's comes up?",
+      "evidence": "libs/LibKa0s/OptionsSkinPickerQueue.lua:141",
+      "before": "The log says a picker was queued and never that it was shown; the addon gets no callback for it.",
+      "after": "[Cfg] skin picker LibKa0sSkinTester shown from the queue, once per queued picker.",
+      "recommendation": "Yes, in the next LibKa0s release. Nothing changes in this addon.",
+      "changes_files": false,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
