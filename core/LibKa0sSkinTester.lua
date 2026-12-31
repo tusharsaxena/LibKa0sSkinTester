@@ -147,7 +147,9 @@ end
 
 -- ── the stand-down (slash-commands-§7) ───────────────────────────────────────────────────────
 --
--- DISABLED MEANS THE ADDON IS NOT RUNNING. The tester registers no game event and runs no timer, so
+-- DISABLED MEANS THE ADDON IS NOT RUNNING. The tester registers no game event, and its showroom
+-- arms no timer of its own. LibKa0s arms one there, the save box sample's two seconds of "just saved"
+-- (modules/ShowroomControls.lua): it cannot be canceled, and it finds the window hidden and stops. So
 -- going down is the showroom closing and refusing to open (modules/Showroom.lua), and the first-run
 -- skin picker taken down without marking the profile seen (settings/Panel.lua), and nothing else.
 -- What survives is SETUP: the chat command and dispatcher, the settings category, the AceDB handle

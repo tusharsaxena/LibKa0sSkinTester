@@ -85,8 +85,9 @@ local function frameNames(list)
     return joined(out)
 end
 
---- T: the live timer set (timers, tickers, OnUpdate scripts), read through the mock.
-local function timerCount(mock) return #mock.__timers() end
+--- T: the live timer set, read through the mock's TWO queues: AceTimer's (timers, tickers, OnUpdate
+--- scripts) and the client's own C_Timer.After, whose callbacks have no handle to cancel.
+local function timerCount(mock) return #mock.__timers() + #mock.timers end
 
 --- On screen: the showroom, shown and not faded to nothing.
 local function showroomVisible(mock)
@@ -138,7 +139,10 @@ function()
     NS.Showroom.Show()
     local T_on = timerCount(mock)
     local F_on = onScreen(mock)
-    assertEqual(T_on, 0, "T_on: the running showroom arms no timer, ticker or OnUpdate")
+    -- The one: LibKa0s' save box ends its "just saved" state with a C_Timer.After of two seconds, and
+    -- the Controls section's just saved sample saves as it is built (modules/ShowroomControls.lua).
+    assertEqual(T_on, 1, "T_on: the just saved sample's library timer, and nothing of the addon's own")
+    assertEqual(#mock.timers, 1, "and it is the C_Timer.After, not a timer, ticker or OnUpdate")
     assertTrue(#F_on > 0, "F_on is non-empty: the addon is doing something on screen")
     local names = frameNames(F_on)
     assertTrue(names:find(WINDOW, 1, true) ~= nil, "F_on holds the showroom: " .. names)
@@ -168,17 +172,38 @@ end)
 -- ── 4. Nothing is left armed ─────────────────────────────────────────────────────────────────
 
 test("disabled 4: no timer, ticker or OnUpdate survives, and none is armed afterwards", function()
-    -- red under: a showroom refresh ticker that StandDown does not cancel.
+    -- One C_Timer.After does outlive the stand-down: the save box's two seconds, which LibKa0s arms and
+    -- nothing can cancel. So it is counted, fired, and shown to do nothing and to arm no other.
+    -- red under: a showroom refresh ticker that StandDown does not cancel, or a just saved sample that
+    -- saves again with no IsVisible check (modules/ShowroomControls.lua), a timer every two seconds in
+    -- a disabled addon.
     local NS, mock = up()
     NS.Showroom.Show()
+    local box = NS.Showroom.Section("controls").saveBoxes.justSaved
+    -- The mock's IsVisible reads the box alone; the client's reads the window it is in too.
+    rawset(box, "IsVisible", function() return showroomVisible(mock) end)
+    rawset(box, "HasFocus", function() return false end)
+    local W = mock.LibStub("LibKa0s-Widgets-1.0")
     local T_on = timerCount(mock)
     switchOff(NS)
     assertTrue(timerCount(mock) <= T_on, "no timer was added by the stand-down")
-    assertEqual(#mock.__timers(), 0, "nothing is still going to wake up")
+    assertEqual(#mock.__timers(), 0, "nothing of the addon's is still going to wake up")
+    assertEqual(#mock.timers, 1, "only the library's save box timer is left")
+
+    mock.__resetSvWrites()
+    local marked = #mock.prints
+    assertEqual(W.SaveBoxState(box), "justSaved", "the sample is green until it fires")
+    assertEqual(mock.fireCTimers(), 1, "it fires, in the disabled addon")
+    assertEqual(W.SaveBoxState(box), "saved", "and it was the save box's: the green ran out")
+    assertEqual(#mock.__svWrites(), 0, "zero SavedVariables writes")
+    assertEqual(#mock.prints - marked, 0, "zero printed lines")
+    assertEqual(frameNames(onScreen(mock)), "", "zero frames shown")
+    assertEqual(timerCount(mock), 0, "and it armed no other: both queues are empty")
+
     mock.__fire("PLAYER_REGEN_DISABLED")
     mock.__fire("PLAYER_REGEN_ENABLED")
     NS.Showroom.Show()
-    assertEqual(#mock.__timers(), 0, "and none was armed by anything that arrived afterwards")
+    assertEqual(timerCount(mock), 0, "and none was armed by anything that arrived afterwards")
 end)
 
 -- ── 5. Every frame that was shown is hidden ──────────────────────────────────────────────────
