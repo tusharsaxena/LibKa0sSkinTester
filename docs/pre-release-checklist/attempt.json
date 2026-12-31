@@ -512,6 +512,38 @@
       "answer": "yes, as recommended",
       "date": "2026-12-31",
       "applied": true
+    },
+    {
+      "id": "SKT-21",
+      "asked_by": "audit",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Should the addon's TOC say which of its lines cannot be moved, for the 14 lines where moving one breaks the showroom, reorders its sections or drops the version from the performance report? (E1 in docs/audits/2026-12-31/05_EXECUTION_PLAN.md, toc-file-§5, MUST, Low)",
+      "evidence": "LibKa0sSkinTester.toc:46",
+      "before": "The comment over the modules group calls it conventional, and core\\EnvSetup.lua has no comment.",
+      "after": "Three comments name what each line provides, and docs/module-map.md agrees.",
+      "recommendation": "Yes. Comments only; players see no difference. It can also wait for a later release.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
+    },
+    {
+      "id": "SKT-22",
+      "asked_by": "audit",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Should the test that proves the addon is off after /st disable also count the two-second timer the save box sample leaves running? (E2 in docs/audits/2026-12-31/05_EXECUTION_PLAN.md, slash-commands-§7 and testing-§12, MUST, Low)",
+      "evidence": "tests/test_disabled.lua:89",
+      "before": "The test says no timer survives, but it cannot see this one. The timer does nothing a player can see.",
+      "after": "The test counts it, proves it harmless, and the comment in core/LibKa0sSkinTester.lua is correct.",
+      "recommendation": "Yes. Tests and one comment only; players see no difference. It can also wait for a later release.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
