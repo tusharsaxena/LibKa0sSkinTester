@@ -22,11 +22,13 @@ never published on CurseForge.
   picker, lay a font and a bar texture over the skin's own, and Font outline says where the skin
   outlines text.
 - Twelve sections show every primitive in `lib.VOCAB`, every dropdown kind the collection draws (the library's own, AceGUI's, the media pickers and a Blizzard template), every getter's value, the semantic colors,
-  quality tiers, tooltip colors and art tints, every skin's body, title and HUD faces with its
+  quality tiers, tooltip colors, text colors and art tints, every skin's body, title and HUD faces with its
   measured width against Ka0s Default, the library's own custom
   widgets as an owned window draws them (a drag handle and its tooltip, an autocomplete, a line
   chart, a resize grip, a drawer head and nav entry with their hover art, a copy window, the debug
-  console, the skin picker, a context-menu cascade, a toast row as a feed draws it and a strip of header marks with badges, a crop, a hidden mark and the minimize mark), and the surfaces an adopting addon gets beyond the vocabulary (its own owner tokens,
+  console, the skin picker, a context-menu cascade, a toast row as a feed draws it and a strip of header marks with badges, a crop, a hidden mark and the minimize mark; on Controls, the search box and the save box in each of its four states), the looks the collection's
+  addons share (a figure box, a folded window's TEST MODE and SIM words, the block an addon adds to a
+  game tooltip), and the surfaces an adopting addon gets beyond the vocabulary (its own owner tokens,
   the `opts.tokens` slot remap, an AceGUI TreeGroup, a window
   built on a Blizzard template and skinned in every skin), each sample captioned with the primitive and state it shows.
 - The showroom fades in and out at the speed set on General -> Window, as the library's own windows

@@ -6,8 +6,9 @@
 addon (`settings/Slash.lua`), the capture ring is `LibKa0sSkinTesterPerfDB`, and the harness takes its
 `perf` hold on the addon's one latch, so a suspended addon is exactly a stood-down one. It is not a
 disabled one: the launcher's Enabled tick and status line, the panel's Master controls row and the
-dispatcher's gate read only the `disabled` hold (`NS.IsDisabled`, `core/LifecycleSetup.lua`), so a
-capture still reads *Enabled* everywhere and the feature verbs refuse with the capture line.
+dispatcher's `isEnabled` gate read only the `disabled` hold (`NS.IsDisabled`, `core/LifecycleSetup.lua`), so a
+capture still reads *Enabled* everywhere. The feature verbs refuse with the capture line, through the
+dispatcher's second gate, `isPerfHeld` (`settings/Slash.lua`).
 
 ## Buckets
 
@@ -74,7 +75,8 @@ why beside the table.
 
 The addon has no test or sim mode, so it has no mode-start check. The three rows the perf audit
 (Ka0sAddonsCommonTasks `docs/2026-12-19-PERF_LOADS_WINDOWS/01_AUDIT.md`, SkinTester ranks 1-3) marks over
-budget in the client are checked with their fixes:
+budget in the client are checked with their fixes. Both columns are the 2026-12-20 measurements; the
+samples added since have raised the counts, and `BUDGET_CEIL` and the scenario table above carry today's:
 
 | Row | Before (offline, Retail) | After (offline, Retail; Forever alike within a few frames) |
 |---|---|---|
@@ -88,7 +90,7 @@ The open builds the chrome, the selector and the sections whose top lies in the 
 window's arithmetic: 640 less the title bar, footer, gutters and selector, about 474 px): today Window
 chrome and Controls. Every other section gets its holder and title with the library's `W.LoadingState`
 ("Loading...") at a 40 px placeholder, and `LibKa0s-Stepper-1.0` builds them in order, one a frame
-(combat `run`, the lifecycle latch, canceled at the stand-down and resumed by the next open), re-laying
+(combat `run`, the lifecycle latch, canceled at the stand-down and on every close, Escape included, and resumed by the next open), re-laying
 the stack as each lands. Where no stepper can arm (no `C_Timer.NewTimer`, as this repo's mock) the rest
 builds at once. One section is one step; the largest measures 2.5-4.9 ms
 offline against the 5 ms step budget. The offline check passes under the raw budget, but the audit's

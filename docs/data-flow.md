@@ -59,7 +59,8 @@
 - On the first open the window is built (the `build` bracket and the console's `OpenTimer`), painted
   through the facade, and its saved position restored. Only the sections in the first view build then;
   the rest show the library's loading state and LibKa0s-Stepper-1.0 builds them one a frame after
-  (THE SECTIONS, `modules/Showroom.lua`). Every scroll culls the section holders to the view.
+  (THE SECTIONS, `modules/Showroom.lua`). Closing the window, Escape included, or a stand-down stops that
+  build, and the next open resumes it. Every scroll culls the section holders to the view.
 - The window shows and hides through the library's fader (`modules/Showroom.lua`, THE FADE), at the
   Window tab's speed and ending at the Master opacity. `NS.Showroom.IsShown` answers the fader's logical
   state, so a toggle during a fade-out fades the window back in. Escape hides at once.

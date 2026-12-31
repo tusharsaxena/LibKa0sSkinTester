@@ -110,8 +110,8 @@ showroom. The settings mark opens this addon's settings through the opener its l
 (`spec.settings` nil, Core's `OpenSettings(addonName)`, which calls `NS.addon:OpenSettings`). It passes
 no `hideOnSettings`: the showroom sits in MEDIUM, under the settings panel, and the Skin tab is meant to
 be read beside it. With no library widgets the close alone is placed by hand, as before. The confirm
-popup and the sample tooltip in the Overlays section are specimens, not this addon's windows, and carry
-no title marks. The Addon surfaces section's `SettingsFrameTemplate` miniature
+popup, the two folded title bars and the sample tooltips in the Overlays section are specimens, not this
+addon's windows, and carry no title marks. The Addon surfaces section's `SettingsFrameTemplate` miniature
 (`modules/ShowroomOwner.lua`, `stockWindow`) is a specimen too: it has a title and the template's own
 `ClosePanelButton` (its click cleared), shown to be skinned, and is deliberately not given a
 `W.HeaderButtons` strip. The Library widgets header-mark sample (`modules/ShowroomWidgets.lua`, `headerStrip`; ST-HB)
@@ -127,14 +127,14 @@ to show the library's default strip, which has the gear on by default since the 
 
 ### Tooltip placement (LibKa0s#92, AD-92-ST)
 
-standalone-windows' *Tooltip placement* binds every tooltip this addon places itself. There is one:
-the Overlays section's sample tooltip (`modules/ShowroomOverlays.lua`, `placeTip`), a frame of this
-addon's shown on hover of "Hover me". The button is a control in the showroom's content, so it is a
-**body** element: the frame is shown, then placed by one `LibKa0s-Tooltip-1.0` `PlaceOr(tip, btn,
+standalone-windows' *Tooltip placement* binds every tooltip this addon places itself. There are two,
+both in the Overlays section (`modules/ShowroomOverlays.lua`, `placeTip`) and each on its own "Hover me"
+button: a plain frame, and a `GameTooltip` of this addon's own holding the block an addon adds to a game
+tooltip. Each button is a control in the showroom's content, so a **body** element: the tooltip is shown, then placed by one `LibKa0s-Tooltip-1.0` `PlaceOr(tip, btn,
 "body", R.Frame(), { comparisons = false })` call (Tooltip minor 2, RV124A-ST): `PlaceBeside` against
 the showroom window (`R.Frame()`, a group of one: nothing docks to it), right of the window and else
 left, its top level with the button's top, the library's 2 px `TIP_GAP` off, with no comparison anchor
-type (it is no item tooltip). When the placers cannot read the geometry the library takes
+type (neither is an item tooltip). When the placers cannot read the geometry the library takes
 `PlaceAttached`, then a plain `BOTTOM` on the button's `TOP` + `TIP_GAP`, and remembers the whole
 chain for `Replace`. Only with no `PlaceOr` to ask (no library) does the host write that attach-above
 itself, 2 px off. It used to sit on the button's top-right corner, 4 px off, the corner offset the rule
