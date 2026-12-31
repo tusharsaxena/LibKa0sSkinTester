@@ -5,7 +5,7 @@
 <br>
 [![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)
 [![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)](https://github.com/tusharsaxena/WowAddonStandards)
-[![Tests](https://img.shields.io/badge/Tests-1062%2F1062_passing-green)](docs/automated-tests/RESULTS.md)
+[![Tests](https://img.shields.io/badge/Tests-1130%2F1130_passing-green)](docs/automated-tests/RESULTS.md)
 
 Skin Tester is a fitting room for the Ka0s skins. Pick a skin and one window shows you what that skin does to buttons, tabs, lists, scrollbars, tooltips and everything else it can paint, so you don't have to open five other addons to see how a scrollbar came out.
 
@@ -29,7 +29,7 @@ Across the top of the showroom is a row of nine cards, one per Ka0s skin, each w
 
 ### Fade and minimize
 
-The showroom fades in when it opens and out when it closes, and so do the tester's debug, copy and perf windows. The General page's Window tab sets how: untick "Fade windows and displays" to have them appear and vanish at once, or set the fade-in and fade-out durations (0.2 seconds each by default, 0 for no fade). Pressing the showroom's toggle again while it fades out brings it back.
+The showroom fades in when it opens and out when it closes, and so do the tester's debug, copy and perf windows. The General page's Window tab sets how: untick "Fade windows and displays" to have them appear and vanish at once, or set the fade-in and fade-out durations (0.2 seconds each by default, 0 for no fade). Pressing the showroom's toggle again while it fades out brings it back. Tool window scale, on the same tab, makes the debug, copy, perf and skin picker windows smaller or larger (0.5 to 2); the showroom has its own Master scale.
 
 The minimize mark on the showroom's title bar, beside the gear, folds the window to its title bar, and the same mark expands it again. The window keeps its place and size, and it opens folded or expanded as you left it on that profile.
 
