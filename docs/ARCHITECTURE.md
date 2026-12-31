@@ -172,7 +172,9 @@ generated directories are named once each and never enumerated per run: `docs/au
 executed apart from their `04_PLAN.md` ledger), `docs/settings/` (the dated settings bundles of
 `/dev-copilot:wow-settings`, frozen once ruled apart from their `04_PLAN.md`), `docs/debug-coverage/`
 (the dated debug bundles of `/dev-copilot:wow-debug-coverage`, frozen once ruled apart from their
-`04_PLAN.md`).
+`04_PLAN.md`), `docs/pre-release-checklist/` (the dated release checklists of
+`/dev-copilot:wow-release-checklist`, frozen, and `attempt.json`, the questions and answers of the
+release now being prepared).
 
 ### Required (documentation-§3, Tier 1)
 
