@@ -205,11 +205,6 @@ if not lib then
     -- The Position block (LibKa0s v1.84.0, OptionsCompose minor 15): no rows and no hook on this
     -- path, the hollow composer's answer.
     H.PositionBlock        = function() return {}, nil end
-    -- The save box on a settings page (LibKa0s v1.151.0, OptionsSaveBox minor 1): no page is drawn on
-    -- this path, so no box is made, none has a state and there is no unsaved text to forget.
-    H.SaveBox              = function() return nil end
-    H.SaveBoxState         = function() return nil end
-    H.DropSaveDrafts       = function() end
     H.SetRenderer          = function() end
     H.RegisterOptionsPage  = function() end
     H.RefreshAllPanels     = function() end

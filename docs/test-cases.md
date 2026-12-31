@@ -704,7 +704,7 @@ Total.
 - panel: Reset position forgets the saved point and centers the showroom
 - panel: the Skin tab is the library's, for this owner, and a pick lands in the profile
 
-### test_profiles.lua (19)
+### test_profiles.lua (18)
 
 - profiles: the page registers this db's AceDBOptions table, as the LAST subcategory
 - profiles: the page has no Defaults button
@@ -714,7 +714,6 @@ Total.
 - profiles: a switch while the page is HIDDEN re-draws it on its next show
 - profiles: a page first shown in combat draws nothing, then draws once at combat end
 - profiles: a switch logs ONE [Profile] line naming the incoming profile (debug-logging-§10)
-- profiles: a switch, a copy and a reset each forget the settings pages' unsaved text
 - profiles: switching to a disabled profile stands the addon down, and back brings it up
 - profiles: the Reset all settings tooltip says it is Profiles -> Reset Profile
 - profiles: ONE named veto keeps the Profiles page and every profile row out of the reset walk
@@ -1365,7 +1364,7 @@ Total.
 | test_skin_picker.lua | 34 |
 | test_skin_picker_preview.lua | 14 |
 | test_panel.lua | 40 |
-| test_profiles.lua | 19 |
+| test_profiles.lua | 18 |
 | test_diagnostics.lua | 12 |
 | test_launcher.lua | 36 |
 | test_launcher_skin_entry.lua | 1 |
@@ -1392,4 +1391,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1130** |
+| **Total** | **1129** |

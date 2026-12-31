@@ -181,27 +181,6 @@ test("profiles: a switch logs ONE [Profile] line naming the incoming profile (de
     assertEqual(countLines(NS, "[Set]") - set, 0, "and no [Set] line")
 end)
 
-test("profiles: a switch, a copy and a reset each forget the settings pages' unsaved text", function()
-    -- LibKa0s v1.151.0 keeps a settings text box's unsaved text for the place it was typed for, and
-    -- every host drops it when its profile is changed, copied or reset (the release's "What a consumer
-    -- owes"). Before the refresh, so the refresh shows the incoming profile's text.
-    -- red under: reloadProfile with no DropSaveDrafts call, or one after its RefreshAll.
-    local NS = T.bootAddon()
-    local H, calls = NS.addon.Settings.Helpers, {}
-    assertEqual(type(H.DropSaveDrafts), "function", "the library's own member")
-    H.DropSaveDrafts = function(rows) calls[#calls + 1] = rows == nil and "drop" or "rows" end
-    H.RefreshAll = function() calls[#calls + 1] = "refresh" end
-    local function expect(what, act)
-        calls = {}
-        act()
-        assertEqual(calls[1], "drop", what .. " drops all of it first")
-        assertEqual(calls[2], "refresh", what .. " refreshes after it")
-    end
-    expect("a switch", function() NS.addon.db:SetProfile("Alt") end)
-    expect("a copy", function() NS.addon:OnProfileCopied("OnProfileCopied", NS.addon.db, "Default") end)
-    expect("a reset", function() NS.addon.db:ResetProfile() end)
-end)
-
 test("profiles: switching to a disabled profile stands the addon down, and back brings it up", function()
     -- The enable flag is profile-scoped, so the latch is re-synced from the incoming profile.
     -- red under: the profile callback only ever releasing HOLD_DISABLED (a switch INTO a disabled

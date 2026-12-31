@@ -24,16 +24,6 @@ end
 
 -- ── the profile events ───────────────────────────────────────────────────────────────────────
 
--- The settings pages, read again from the incoming profile.
-local function refreshSettings(S)
-    local H = S and S.Helpers
-    -- Text typed in a settings box and not saved belongs to the profile it was typed on (LibKa0s
-    -- v1.151.0). Before the refresh, which then shows the incoming profile's.
-    if H and H.DropSaveDrafts then H.DropSaveDrafts() end
-    if H and H.RefreshAll then H.RefreshAll() end
-    if S and S.RefreshProfilesPage then S.RefreshProfilesPage() end
-end
-
 -- Switching, copying or resetting a profile replaces every stored value at once, and nothing else
 -- in the addon would notice: no row was written. So the incoming profile is applied here.
 local function reloadProfile(self)
@@ -42,7 +32,10 @@ local function reloadProfile(self)
     -- the last line asks for opens afresh on this profile (settings/Panel.lua).
     if NS.StandDownSkinPicker then NS.StandDownSkinPicker() end
     self:RunMigrations()
-    refreshSettings(self.Settings)
+    local S = self.Settings
+    local H = S and S.Helpers
+    if H and H.RefreshAll then H.RefreshAll() end
+    if S and S.RefreshProfilesPage then S.RefreshProfilesPage() end
     -- The incoming profile carries its own answers to `enabled` and to the skin. `Set` and
     -- `Reevaluate` fire an edge only when the answer actually changed (slash-commands-§7).
     if NS.Lifecycle then
