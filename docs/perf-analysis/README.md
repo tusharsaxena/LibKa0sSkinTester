@@ -52,5 +52,4 @@ skin-switching session with the showroom open: pick several skins in turn during
 
 ## Capture index
 
-No capture has been taken yet: the addon has not been played. A fabricated first capture would be
-worse than none.
+No capture has been taken yet. A fabricated first capture would be worse than none.
