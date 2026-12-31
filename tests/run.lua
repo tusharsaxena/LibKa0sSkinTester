@@ -209,6 +209,7 @@ Kit.run{
         "test_showroom",
         "test_showroom_coverage",
         "test_showroom_savebox",
+        "test_showroom_samples",
         "test_showroom_dropdowns",
         "test_showroom_values",
         "test_showroom_textures",

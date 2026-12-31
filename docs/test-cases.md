@@ -350,6 +350,12 @@ Total.
 - save box: the just saved sample stays green while on screen, and rests out of sight
 - save box: a library without one leaves a label in each cell and the section whole
 
+### test_showroom_samples.lua (3)
+
+- SKT-15: the Card sample is a text card, never a figure over its label
+- SKT-15: the figure box is the skin's own Card, its label over a larger figure
+- SKT-15: the figure box reads text.muted and text.highlight, in every skin
+
 ### test_showroom_dropdowns.lua (10)
 
 - controls: the library's dropdown row is drawn, sized, labeled and in its cell
@@ -978,7 +984,7 @@ Total.
 - skin values: no typed value outside the kit's categories and the host's rows
 - skin values: the check is falsifiable, a planted value of each shape is reported
 
-### test_skin_switch.lua (259)
+### test_skin_switch.lua (261)
 
 - skin switch: the check is falsifiable, a surface that redraws a literal is reported
 - skin switch: the check is falsifiable, a bar whose texture never moves is reported
@@ -1085,6 +1091,8 @@ Total.
 - skin switch: panels: Drawer (closed) changes with the Scope ignored
 - skin switch: panels: Drawer (open, set) changes
 - skin switch: panels: Drawer (open, set) changes with the Scope ignored
+- skin switch: panels: Figure box changes
+- skin switch: panels: Figure box changes with the Scope ignored
 - skin switch: panels: Inset changes
 - skin switch: panels: Inset changes with the Scope ignored
 - skin switch: panels: NavItem changes
@@ -1275,6 +1283,7 @@ Total.
 | test_showroom.lua | 58 |
 | test_showroom_coverage.lua | 6 |
 | test_showroom_savebox.lua | 3 |
+| test_showroom_samples.lua | 3 |
 | test_showroom_dropdowns.lua | 10 |
 | test_showroom_values.lua | 16 |
 | test_showroom_textures.lua | 8 |
@@ -1314,9 +1323,9 @@ Total.
 | test_diagnostics_contract.lua | 8 |
 | test_lizard_sighted.lua | 9 |
 | test_skin_values.lua | 3 |
-| test_skin_switch.lua | 259 |
+| test_skin_switch.lua | 261 |
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1077** |
+| **Total** | **1082** |
