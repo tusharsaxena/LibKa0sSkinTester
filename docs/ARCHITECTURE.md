@@ -183,7 +183,7 @@ release now being prepared).
 | `scope.md` | What the showroom is for, who uses it, and what it deliberately is not |
 | `module-map.md` | Every non-vendored file, its responsibility, and its load-order constraint |
 | `schema.md` | The persisted shape, every default, the window position and the migration seam |
-| `settings-panel.md` | The panel tree, the General page's tabs, and the write seam |
+| `settings-panel.md` | The panel tree, the General page's tabs, the write seam, and what stays fixed by design |
 | `data-flow.md` | A skin pick (card, tab or `/st set`) to a repainted showroom; `/st` to an open window; login |
 | `common-tasks.md` | Recipes for the changes made most often here |
 

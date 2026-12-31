@@ -146,3 +146,21 @@ Enabled and Show window (the skin showroom), then the actions Open settings and 
 `openSkinPicker` and the addon is a registered skin owner, LibKa0s-Launcher minor 6, SF-F2). Show
 window and Open skin selector gray while the addon is disabled. The Show window binding is set under Options -> Keybindings ->
 Ka0s Skin Tester, or on General -> Keybindings here.
+
+## Fixed by design
+
+What a player can see or the addon decides, and no setting changes (`options-ui-§27`). When a row's
+*Re-open when* happens, the next settings review asks about it again. Color and texture literals are
+listed in `tests/run.lua` (`Kit.skinValues`) instead.
+
+| Element | Where | Fixed value | Why | Re-open when | Ruled |
+|---|---|---|---|---|---|
+| Showroom window size | `modules/Showroom.lua` (`WIDTH`, `HEIGHT`) | 960 by 640 px | The skin cards fill the width, and every section lays its samples out once for it. A narrower window would cut them off. Master scale resizes the whole window | a skin is added and the cards no longer fit, or a sample needs more room than the window has | 2026-12-31, `settings/2026-12-30` |
+| Showroom layer | `core/Constants.lua` (`LAYERS`) | Medium | It has to sit under the settings panel, so a skin can be picked on the Skin tab with the showroom beside it | the showroom is seen covering, or covered by, a window it is used with | 2026-12-31, `settings/2026-12-30` |
+| Which sections and samples the showroom shows | `modules/Showroom*.lua` | all twelve sections | It exists to show everything a skin paints, and a hidden section would hide a skin defect | the list is too long to scroll through to a section | 2026-12-31, `settings/2026-12-30` |
+| Card size, sample sizes, gaps, sample text and the 35% hover highlight | `modules/Selector.lua` (`CARD_W`, `CARD_H`), `modules/Showroom*.lua` | as typed in each file | Geometry and sample data inside one window. Skins can only be compared when the sample stays the same | a sample's text is cut off in some skin | 2026-12-31, `settings/2026-12-30` |
+| Distance one mouse-wheel notch scrolls | `modules/Showroom.lua` (`SCROLL_STEP`) | 60 px | The scrollbar already gives any speed, and the value has no meaning outside this list | a player finds the list slow or jumpy to scroll | 2026-12-31, `settings/2026-12-30` |
+| Which sections are built and repainted | `modules/Showroom.lua` (`CULL_MARGIN`, `buildSections`) | those in view, with 16 px of slack | It keeps opening and skin changes inside the frame budget. Another value only brings a hitch back | a section is seen empty or in the old skin as it scrolls in | 2026-12-31, `settings/2026-12-30` |
+| The first-run skin picker, and that it opens the showroom | `settings/Panel.lua` | once per profile, after login | The standard asks for it once per profile. A switch for it could only be reached after it had shown | the picker shows more than once on a profile, or the standard makes it optional | 2026-12-31, `settings/2026-12-30` |
+| What `/st widths` measures | `modules/ShowroomFonts.lua` | three lines of text, against Ka0s Default | The numbers can be compared between skins and between days only while the text is the same | a font needs letters the three lines do not have | 2026-12-31, `settings/2026-12-30` |
+| Which chat lines the addon prints | `settings/Slash.lua`, `modules/Showroom.lua`, `core/SkinSetup.lua` | one line per act | Each answers something the player did or says why nothing happened | a line is added that prints without the player doing something | 2026-12-31, `settings/2026-12-30` |
