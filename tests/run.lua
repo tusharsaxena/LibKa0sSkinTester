@@ -197,6 +197,7 @@ Kit.run{
     suites = {
         "test_harness",
         "test_libka0s",
+        "test_libka0s_degraded",
         "test_surface_parity",
         "test_mediasetup",
         "test_envsetup",
@@ -207,6 +208,7 @@ Kit.run{
         "test_selector",
         "test_skin_default",
         "test_showroom",
+        "test_showroom_chrome",
         "test_showroom_coverage",
         "test_showroom_savebox",
         "test_showroom_samples",

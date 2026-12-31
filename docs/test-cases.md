@@ -23,7 +23,7 @@ Total.
 - harness: the addon's AceTimer handles are the kit's, on the kit's queue
 - events: the [Init] summary carries no rejected clause when every name registered
 
-### test_libka0s.lua (58)
+### test_libka0s.lua (40)
 
 - libka0s: every vendored major registers under LibStub
 - libka0s: MODULES names every file of every major, at a positive integer minor
@@ -58,6 +58,16 @@ Total.
 - slash: `toggle` survived the adoption, through the descriptor's parse adapter
 - slash: the descriptor's L overrides exactly one string and nothing else
 - slash: every user-visible CLI string resolves to prose, not to its own key
+- libka0s: no seam re-spells the refusal line (slash-commands-§7)
+- libka0s: the Master controls hook is keyed off the library's constant, not a copy of it
+- libka0s: the L-trap matcher flags the table and the `or` spelling, not the `and` one
+- libka0s: no seam file hands a descriptor this addon's locale table (the L trap)
+- libka0s: Core has no STRINGS and reads no descriptor L (tripwire)
+- libka0s: Options reads no descriptor L (tripwire)
+- locale: every key enUS.lua defines has a reader
+
+### test_libka0s_degraded.lua (18)
+
 - degraded: the addon loads with LibKa0s absent
 - degraded: the facade draws HudFont and answers MarkText, with no skin to read (LibKa0s v1.85.0)
 - degraded: the cause clause is published on BOTH paths
@@ -74,15 +84,8 @@ Total.
 - degraded: the settings panel explains itself once at load and once per config
 - degraded: a bare /st runs `config`, as the library's dispatcher does
 - degraded: `/st debug on` still moves the flag and explains the missing window ONCE
-- libka0s: no seam re-spells the refusal line (slash-commands-§7)
 - degraded: the Slash stub's DisabledLine uses the library's DISABLED_LINE_FORMAT bytes
 - degraded: the Slash stub's PerfHeldLine answers the library's PERF_HELD_LINE bytes
-- libka0s: the Master controls hook is keyed off the library's constant, not a copy of it
-- libka0s: the L-trap matcher flags the table and the `or` spelling, not the `and` one
-- libka0s: no seam file hands a descriptor this addon's locale table (the L trap)
-- libka0s: Core has no STRINGS and reads no descriptor L (tripwire)
-- libka0s: Options reads no descriptor L (tripwire)
-- locale: every key enUS.lua defines has a reader
 
 ### test_surface_parity.lua (9)
 
@@ -274,7 +277,7 @@ Total.
 - skin default: a fresh profile stores and wears the client's default skin
 - skin default: Reset puts the profile back on the client's default skin
 
-### test_showroom.lua (58)
+### test_showroom.lua (40)
 
 - showroom: a section build that raises leaves a captioned gap, and the rest of the window builds
 - showroom: the window is painted through the wrapper
@@ -308,11 +311,19 @@ Total.
 - IR-R icon: Overlays' framed icon is cropped exactly Core's ICON_CROP (0.08), before and after a switch
 - IR-R icon: the IconText line draws game icon markup cropped 8..92 on a 100 grid
 - a5: the slider's own track is handed over and a selected nav entry has a fill to tint
-- a5: the window's title bar stands at title.height
-- R4-ST4: title.bg is one layer, the bar's, and stays one through a skin switch
 - a5: the scrollbar stands at scroll.width
 - a5: every readout line is painted body text
 - a5: the BarStyle sample's fill is colored from the skin
+- FB-ST-01: a disabled primary sample looks like the Disabled sample, in every skin
+- PL-R-ST: the SearchBox samples show the hint empty and the clear mark with text
+- LKST-16: at opacity 0 the showroom closes and refuses to open, so it is never invisible but mouse-live
+- LKST-20: a showroom drag clears the client's user-placed flag
+- LKST-20: a saved place keeps its screen point when the Master scale changes
+
+### test_showroom_chrome.lua (18)
+
+- a5: the window's title bar stands at title.height
+- R4-ST4: title.bg is one layer, the bar's, and stays one through a skin switch
 - R5-RV: the showroom's title bar, title and close sit on S.Band in every skin
 - R5-WIN: the confirm popup's one band carries its question on its middle, in every skin
 - R5-WIN: the showroom's body sits 6 px in from its title bar and footer, as LootHistory's content
@@ -328,11 +339,6 @@ Total.
 - AD-86-ST: the settings mark opens this addon's settings, and the showroom stays shown
 - AD-86-ST: the settings mark says Open settings, rests in icon.tint and lights text.link, in every skin
 - AD-86-ST: with no library widgets the close alone, on the bar's right
-- FB-ST-01: a disabled primary sample looks like the Disabled sample, in every skin
-- PL-R-ST: the SearchBox samples show the hint empty and the clear mark with text
-- LKST-16: at opacity 0 the showroom closes and refuses to open, so it is never invisible but mouse-live
-- LKST-20: a showroom drag clears the client's user-placed flag
-- LKST-20: a saved place keeps its screen point when the Master scale changes
 - showroom: the title bar reads Skin Tester · Skin showroom, never the Ka0s brand
 
 ### test_showroom_coverage.lua (6)
@@ -1284,7 +1290,8 @@ Total.
 | Suite | Cases |
 |-------|------:|
 | test_harness.lua | 12 |
-| test_libka0s.lua | 58 |
+| test_libka0s.lua | 40 |
+| test_libka0s_degraded.lua | 18 |
 | test_surface_parity.lua | 9 |
 | test_mediasetup.lua | 13 |
 | test_envsetup.lua | 9 |
@@ -1294,7 +1301,8 @@ Total.
 | test_slash.lua | 24 |
 | test_selector.lua | 14 |
 | test_skin_default.lua | 2 |
-| test_showroom.lua | 58 |
+| test_showroom.lua | 40 |
+| test_showroom_chrome.lua | 18 |
 | test_showroom_coverage.lua | 6 |
 | test_showroom_savebox.lua | 3 |
 | test_showroom_samples.lua | 9 |

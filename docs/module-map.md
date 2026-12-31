@@ -64,7 +64,8 @@ generated case inventory.
 | `tests/test_harness.lua` | The harness's own wiring: the TOC-derived load list, the LibKa0s file list, the kit revision |
 | `tests/test_vendor_sync.lua` | The vendored-payload gate; the implementation is the kit's `vendor_sync.lua` |
 | `tests/test_surface_parity.lua` | Every degradation stub carries the whole live surface |
-| `tests/test_libka0s.lua` | The LibKa0s seams this addon owns: the vendored library registers, each descriptor is well-formed, a degraded install answers |
+| `tests/test_libka0s.lua` | The LibKa0s seams this addon owns: the vendored library registers, each descriptor is well-formed, no locale table is handed over |
+| `tests/test_libka0s_degraded.lua` | The degraded install: with the LibKa0s files absent every stub answers, and says why once |
 | `tests/test_library_lines.lua` | The lines LibKa0s writes into this addon's debug log |
 | `tests/test_lintconfig.lua` | The no-blanket-suppression gate over `.luacheckrc` (lint) |
 | `tests/test_doc_structure.lua` | The README and architecture-hub shapes documentation-§1 and documentation-§3 fix |
@@ -92,7 +93,8 @@ generated case inventory.
 | `tests/test_skin_outline.lua` | The font outline (`skin.outline`) |
 | `tests/test_selector.lua` | The swatch selector: one card per Ka0s skin, and a click that moves the showroom's skin |
 | `tests/test_skin_default.lua` | The default skin per client: a fresh profile stores and wears WoW Forever on Forever and Ka0s Default on Retail, and a reset lands on it |
-| `tests/test_showroom.lua` | The showroom window and its paint wrapper |
+| `tests/test_showroom.lua` | The showroom's sections, their samples and its paint wrapper |
+| `tests/test_showroom_chrome.lua` | The showroom window's own chrome: the title band, its marks and tooltips, the body's insets and the footer |
 | `tests/test_showroom_coverage.lua` | The showroom's claim: every name in the skin's vocabulary is on show |
 | `tests/test_showroom_savebox.lua` | The Controls section's save boxes: one in each of the four states in the skin worn, the just saved one kept green while on screen, and a library without the box |
 | `tests/test_showroom_samples.lua` | Samples of a collection-wide look, each held to its rule: the figure box beside the text card, a folded window's mode word, the block an addon adds to a game tooltip |

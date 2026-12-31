@@ -57,7 +57,7 @@ if not lib then
     -- host verbs keep working; the schema CLI verbs NAME the missing library. Nothing of the
     -- library's rendering is copied; the two library strings carried are DISABLED_LINE_FORMAT and
     -- PERF_HELD_LINE (Slash 24, LibKa0s v1.129.0: the instance's PerfHeldLine), each pinned against
-    -- the live major by tests/test_libka0s.lua.
+    -- the live major by tests/test_libka0s_degraded.lua.
     local function unavailable() NS.Print(CLI_MISSING) end
     local function profileAbsent()
         NS.Print(L["%s is unavailable: the LibKa0s library did not load."]:format("/st profile"))
