@@ -4,7 +4,7 @@ local _, NS = ...
 -- The metatable fallback answers the key itself, so a string with no entry still reads correctly
 -- (localization-§2). Routed through NS.L: the slash help, the showroom's chrome, captions and sample
 -- labels, the debug console's strings, the Profiles page, the skin picker's eye and the refusals.
--- Not routed yet: the schema rows' labels and tooltips (settings/Schema.lua), the Master controls'
+-- Not routed, by the English-only decision (docs/ARCHITECTURE.md, Documented deviations): the schema rows' labels and tooltips (settings/Schema.lua), the Master controls'
 -- notes (settings/Panel.lua) and some chat lines (the slash dispatcher's unknown-command and version
 -- lines, the debug toggle's ON / OFF line); those still pass English literals.
 local L = setmetatable({}, {
