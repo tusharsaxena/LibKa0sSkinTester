@@ -17,7 +17,8 @@ login; each page's body builds on its first show.
   - **Master controls**, composed by the library: Enable Skin Tester; Master scale and Master
     opacity (the showroom's; at 0 it closes the showroom and keeps it shut); Debug console and Minimap button; Reset position and Reset all
     settings. No Lock frame, Test mode or General visibility, because the showroom is a window the
-    player opens, not a positionable display. No Sim mode box either: the library draws it only
+    player opens and it holds nothing but samples, so it is its own preview (`docs/ARCHITECTURE.md`,
+    Documented deviations). No Sim mode box either: the library draws it only
     for a host that passes `isSimMode` and `toggleSim` (OptionsCompose minor 19), and this addon
     has no simulation (PANEL-19).
   - **Window** (options-ui-§24; FF-2, LibKa0s#98), the library's rows from `O.FadeRows{ base =
