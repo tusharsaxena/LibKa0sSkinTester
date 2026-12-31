@@ -509,9 +509,9 @@
       "recommendation": "Yes, in the next LibKa0s release. Nothing changes in this addon.",
       "changes_files": false,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
-      "applied": false
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
+      "applied": true
     }
   ],
   "version": null,
