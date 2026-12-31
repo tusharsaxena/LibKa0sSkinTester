@@ -238,6 +238,7 @@ Kit.run{
         "test_keybinds",
         "test_lifecycle",
         "test_debuglog",
+        "test_debug_showroom",
         "test_library_lines",
         "test_docmap",
         "test_lintconfig",

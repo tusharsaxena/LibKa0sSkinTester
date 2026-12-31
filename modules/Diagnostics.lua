@@ -60,6 +60,11 @@ local function showroom(out)
     end
     out:add(TAG, "showroom: built=%s shown=%s sections=%s pending=%s primitives=%s",
         snap.built, snap.shown, snap.sections, snap.pending or 0, snap.primitives)
+    if #snap.failed > 0 then
+        local items = {}
+        for i, f in ipairs(snap.failed) do items[i] = f.key .. ": " .. NS.SafeToString(f.err) end
+        out:joined(TAG, "failed sections:", items)
+    end
 end
 
 local function rejected(out)

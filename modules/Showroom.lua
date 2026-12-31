@@ -55,7 +55,10 @@ local sections = {}      -- { key, title, build }, in registration order
 
 local frame              -- built on first Show
 local redrawPending = false   -- a skin change landed while the window was hidden or stood down
+local HELD_KEY = "showroom redraw"   -- the held line's change gate, forgotten once the redraw is done
 local redrawShowroom         -- defined beside the listener, below; R.Show runs a pending one
+local closing = false        -- R.Hide is hiding the window; an OnHide without it is Escape's
+local failed = {}            -- { key, err } of each section whose build raised, for the report
 local escListed = false  -- UISpecialFrames is written once, at the first show, not at load
 
 --- The facade every sample paints through, read at call time so a profile switch is followed.
@@ -201,6 +204,15 @@ local function paint(name, ...) return R.Paint(name, ...) end
 
 function R.AddSection(key, title, buildFn)
     sections[#sections + 1] = { key = key, title = title, build = buildFn }
+end
+
+--- Says once that this client lacks something a sample is drawn from, and what is shown instead
+--- (debug-logging-§8's dependencies): held until logging is turned on, like any state line.
+local missingSaid = {}
+function R.NoteMissing(what, instead)
+    if missingSaid[what] then return end
+    missingSaid[what] = true
+    NS.DebugAtEnable("Showroom", "%s is not in this client: %s", what, instead)
 end
 
 function R.Caption(parent, text)
@@ -395,8 +407,9 @@ local function layoutSections(content)
 end
 
 --- Build one section into its holder. Protected: a section that raises must not leave a half-built
---- window cached for the session. Its holder keeps a caption saying so, the error is said once, and
---- the sections after it build as usual.
+--- window cached for the session. Its holder keeps a caption saying so, and the sections after it
+--- build as usual. The window is built once a session, so the error is kept: its line is held until
+--- logging is turned on, and the diagnostics report lists it.
 local function buildSection(content, sec)
     local holder = content.holders[sec.key]
     local ok, built = pcall(sec.build, holder, paint)
@@ -404,8 +417,9 @@ local function buildSection(content, sec)
     if ok then
         h = tonumber(built) or 0
     else
-        NS.DebugErrorOnce("Showroom", "section " .. tostring(sec.key), built)
-        local note = R.Caption(holder, L["This section could not be built. /st debug on, then /reload, says why."])
+        failed[#failed + 1] = { key = sec.key, err = built }
+        NS.DebugAtEnable("Showroom", "section %s failed: %s", sec.key, built)
+        local note = R.Caption(holder, L["This section could not be built. /st diagnostics says why."])
         note:SetPoint("TOPLEFT", holder, "TOPLEFT", 0, 0)
         h = SECTION_TITLE_H
     end
@@ -444,7 +458,7 @@ local function stepper()
         step      = function() return buildNext() end,
         combat    = "run",
         lifecycle = NS.Lifecycle,
-        debug     = function(tag, msg) NS.Debug("Showroom", "%s: %s", tostring(tag), tostring(msg)) end,
+        debug     = function(tag, msg) NS.Debug("Showroom", "%s: %s", tag, msg) end,
         onDone    = function() if frame then syncBar() end end,
     })
     return builder
@@ -661,7 +675,9 @@ local function build()
     -- the window's own state: hiding the whole interface fires OnHide on an open showroom, and nothing
     -- would start its build again.
     f:HookScript("OnHide", function(self)
-        if builder and not self:IsShown() then builder:Cancel() end
+        if self:IsShown() then return end
+        if builder then builder:Cancel() end
+        if closing then closing = false else NS.Debug("Showroom", "hidden (Escape)") end
     end)
     if t0 then Perf.Note("build", debugprofilestop() - t0) end
     NS.Debug("Showroom", "built")
@@ -737,27 +753,43 @@ function R.IsShown()
     return frame:IsShown() == true
 end
 
+--- Says, in chat and in the trace, why the window does not open; answers whether it does not.
+local function refused()
+    local refusal, why = NS.StandDownRefusal()
+    if not refusal and opacity() <= 0 then
+        refusal = NS.L["The skin showroom's opacity is 0: raise Master opacity on General > Master controls to open it."]
+        why = "opacity is 0"
+    end
+    if not refusal then return false end
+    NS.Debug("Showroom", "not opened: %s", why)
+    NS.Print(refusal)
+    return true
+end
+
 --- Opens the window, unless the addon is stood down or the opacity is 0, in which case the refusal
 --- line says why.
 function R.Show()
-    local refusal = NS.StandDownRefusal()
-    if refusal then return NS.Print(refusal) end
-    if opacity() <= 0 then
-        return NS.Print(NS.L["The skin showroom's opacity is 0: raise Master opacity on General > Master controls to open it."])
-    end
+    if refused() then return end
     local timer
     if not frame then timer = NS.DebugLog and NS.DebugLog.OpenTimer and NS.DebugLog:OpenTimer("showroom", "open") end
     local f = frame or build()
     if timer then
         timer:Mark("build")
-        timer:Done(("%d of %d sections, %d stepped"):format(#sections - #pending, #sections, #pending))
+        -- Done checks the flag inside, so the text is built only while it will be written.
+        timer:Done(NS.State.debug
+            and ("%d of %d sections, %d stepped"):format(#sections - #pending, #sections, #pending) or nil)
     end
     stepPending()
-    if redrawPending then redrawShowroom() end
+    if redrawPending then
+        redrawShowroom()
+        NS.DebugLog.DebugForget(HELD_KEY)
+        NS.Debug("Showroom", "held redraw done")
+    end
     if not escListed and type(UISpecialFrames) == "table" then
         escListed = true
         table.insert(UISpecialFrames, WINDOW_NAME)
     end
+    closing = false
     -- Through the fader (THE FADE): a fade-in, or the reversal of a fade-out under way.
     if f.fader then f.fader:Show() else f:Show() end
     -- Shown first, so a folded window's top-left pin reads where the expanded one sits.
@@ -772,6 +804,7 @@ end
 function R.Hide()
     if builder then builder:Cancel() end
     if R.IsShown() then
+        closing = true
         if frame.fader then frame.fader:Hide() else frame:Hide() end
         NS.Debug("Showroom", "hidden")
     end
@@ -797,7 +830,7 @@ function R.Snapshot()
     local used = 0
     for _ in pairs(R.used) do used = used + 1 end
     return { built = frame ~= nil, shown = R.IsShown(), sections = #sections, primitives = used,
-        pending = #pending }
+        pending = #pending, failed = failed }
 end
 
 -- The sections' redraws: the values a section reads from the skin rather than paint the library
@@ -843,14 +876,16 @@ end
 -- skin worn. (A stand-down hides the window, so the shown test alone would cover it; the disabled
 -- state is named as well so the gate says what it gates on.)
 if NS.Skin and NS.Skin.OnLooksChanged then
-    NS.Skin.OnLooksChanged(function()
+    NS.Skin.OnLooksChanged(function(source, skin)
         if not frame then return end
         if NS.IsStoodDown() or not frame:IsShown() then
             redrawPending = true
+            NS.DebugChanged(HELD_KEY, "Showroom", "look changed to %s:%s: redraw waits for the window",
+                source, skin)
             return
         end
         redrawShowroom()
-        NS.Debug("Showroom", "skin changed")
+        NS.Debug("Showroom", "redrawn in %s:%s", source, skin)
     end)
 end
 

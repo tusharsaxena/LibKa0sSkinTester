@@ -54,7 +54,7 @@ end
 -- A profile switch rewrites no row, so its one line is written here (debug-logging-§10). A method,
 -- so a test can call it with AceDB's real arguments (event, db, newProfileKey).
 function Tester:OnProfileChanged(_, _, key)
-    NS.Debug("Profile", "switched to '%s'", tostring(key or self.db:GetCurrentProfile()))
+    NS.Debug("Profile", "switched to '%s'", key or self.db:GetCurrentProfile())
     reloadProfile(self)
 end
 

@@ -136,10 +136,15 @@ local function seat(cell, w, width)
     return w
 end
 
+local function noAceGUI(cell)
+    R.NoteMissing("AceGUI-3.0", "its samples are not drawn")
+    return unavailable(cell, ACE_W, ACE_H, "No AceGUI in this client")
+end
+
 local function aceDropdown(g, paint)
     local cell = g:Add(CELL_W, ACE_H, "AceGUI Dropdown, PaintAce (Scope: panel)")
     local AceGUI = aceGUI()
-    if not AceGUI then return unavailable(cell, ACE_W, ACE_H, "No AceGUI in this client") end
+    if not AceGUI then return noAceGUI(cell) end
     local w = seat(cell, AceGUI:Create("Dropdown"), ACE_W)
     w:SetList({ first = CHOICES[1], second = CHOICES[2] }, { "first", "second" })
     w:SetValue("first")
@@ -160,7 +165,7 @@ end
 local function mediaPicker(g, paint, kind, wtype, key)
     local cell = g:Add(CELL_W, ACE_H, wtype .. ", PaintAce (Scope: panel)")
     local AceGUI = aceGUI()
-    if not AceGUI then return unavailable(cell, ACE_W, ACE_H, "No AceGUI in this client") end
+    if not AceGUI then return noAceGUI(cell) end
     local w = acquirePicker(AceGUI, kind)
     if w then
         seat(cell, w, ACE_W):SetList()   -- no list: every key of this kind
@@ -177,7 +182,10 @@ end
 local function blizzardDropdown(g, paint)
     local cell = g:Add(CELL_W, ACE_H, BLIZZ_TEMPLATE .. " (its list: stock)")
     local ok, dd = pcall(CreateFrame, "DropdownButton", nil, cell, BLIZZ_TEMPLATE)
-    if not ok then return unavailable(cell, ACE_W, ACE_H, "Template not in this client") end
+    if not ok then
+        R.NoteMissing(BLIZZ_TEMPLATE, "a label is shown")
+        return unavailable(cell, ACE_W, ACE_H, "Template not in this client")
+    end
     dd:SetWidth(ACE_W)
     dd:SetPoint("TOPLEFT", cell, "TOPLEFT", 0, 0)
     dd:SetDefaultText(CHOICES[1])

@@ -858,6 +858,26 @@ Total.
 - debuglog: a caught error logged while debug was off is still logged once it is on
 - debuglog: neither the console nor its copy window draws a line under its title (R4-SEP)
 
+### test_debug_showroom.lua (17)
+
+- debug off: a profile switch turns no name into text (DC-1)
+- debug off: the showroom's first open hands its timer no text (DC-1)
+- debug off: the stepped build's forwarder turns nothing into text (DC-1)
+- debug: a refused open names its reason, one line each (DC-2)
+- debug: a `/st show` the dispatcher refuses gets no second line (DC-2)
+- debug: a section that failed with logging off is said once logging is on, once (DC-4)
+- debug: with logging on a failed section writes its line as it fails (DC-4)
+- debug: the report names a failed section, and the window's caption points at it (DC-4)
+- debug: the report has no failed-sections line when none failed (DC-4)
+- debug: a redraw names the skin worn (DC-5)
+- debug: a change under a closed window is one held line, and the open flushes it (DC-5)
+- debug: Escape leaves its own line, and every other close keeps its one (DC-7)
+- debug: a close that fades out is one line, and Escape during the fade adds none (DC-7)
+- debug: a pick that changed the skin writes no [Selector] line; one that did not writes one (DC-10)
+- debug: a template this client lacks is named once, held until logging is on (DC-11)
+- debug: a client without AceGUI is one line, not one a sample (DC-11)
+- debug: a client with everything names nothing missing (DC-11)
+
 ### test_library_lines.lua (8)
 
 - library lines: an unknown verb writes the library's [Cmd] refusal, once
@@ -1334,6 +1354,7 @@ Total.
 | test_keybinds.lua | 9 |
 | test_lifecycle.lua | 19 |
 | test_debuglog.lua | 37 |
+| test_debug_showroom.lua | 17 |
 | test_library_lines.lua | 8 |
 | test_docmap.lua | 1 |
 | test_lintconfig.lua | 6 |
@@ -1352,4 +1373,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1098** |
+| **Total** | **1115** |
