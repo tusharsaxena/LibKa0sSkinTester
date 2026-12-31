@@ -350,11 +350,14 @@ Total.
 - save box: the just saved sample stays green while on screen, and rests out of sight
 - save box: a library without one leaves a label in each cell and the section whole
 
-### test_showroom_samples.lua (3)
+### test_showroom_samples.lua (6)
 
 - SKT-15: the Card sample is a text card, never a figure over its label
 - SKT-15: the figure box is the skin's own Card, its label over a larger figure
 - SKT-15: the figure box reads text.muted and text.highlight, in every skin
+- TS-1: the folded title bars show TEST MODE and SIM through the library's own fold
+- TS-1: each word is in the title's font and its strip's color, in every skin
+- TS-1: a library with no fold leaves the section building, without the samples
 
 ### test_showroom_dropdowns.lua (10)
 
@@ -984,7 +987,7 @@ Total.
 - skin values: no typed value outside the kit's categories and the host's rows
 - skin values: the check is falsifiable, a planted value of each shape is reported
 
-### test_skin_switch.lua (261)
+### test_skin_switch.lua (263)
 
 - skin switch: the check is falsifiable, a surface that redraws a literal is reported
 - skin switch: the check is falsifiable, a bar whose texture never moves is reported
@@ -1113,6 +1116,8 @@ Total.
 - skin switch: overlays: Confirm popup (Shell, Header + Button) changes with the Scope ignored
 - skin switch: overlays: FadeRegions (left) beside stock changes
 - skin switch: overlays: FadeRegions (left) beside stock changes with the Scope ignored
+- skin switch: overlays: Folded windows in test and sim mode (W.Fold) changes
+- skin switch: overlays: Folded windows in test and sim mode (W.Fold) changes with the Scope ignored
 - skin switch: overlays: Hot: mark rest, hot; at text.heading, hot; ListRow stripe, hover, both changes
 - skin switch: overlays: Hot: mark rest, hot; at text.heading, hot; ListRow stripe, hover, both changes with the Scope ignored
 - skin switch: overlays: IconBorder, fromSkin changes
@@ -1283,7 +1288,7 @@ Total.
 | test_showroom.lua | 58 |
 | test_showroom_coverage.lua | 6 |
 | test_showroom_savebox.lua | 3 |
-| test_showroom_samples.lua | 3 |
+| test_showroom_samples.lua | 6 |
 | test_showroom_dropdowns.lua | 10 |
 | test_showroom_values.lua | 16 |
 | test_showroom_textures.lua | 8 |
@@ -1323,9 +1328,9 @@ Total.
 | test_diagnostics_contract.lua | 8 |
 | test_lizard_sighted.lua | 9 |
 | test_skin_values.lua | 3 |
-| test_skin_switch.lua | 261 |
+| test_skin_switch.lua | 263 |
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1082** |
+| **Total** | **1087** |

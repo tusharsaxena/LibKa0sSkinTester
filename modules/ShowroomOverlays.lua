@@ -1,7 +1,8 @@
 local addonName, NS = ...
 -- modules/ShowroomOverlays.lua — the Overlays section: a tooltip on hover (a frame of this addon's,
 -- never GameTooltip, in tooltip.* with its lines in gtip.*), a standing menu, a confirm popup as a miniature (a plain frame painted
--- Shell and Button, never a StaticPopup), the library's test strip, the fades beside an unfaded twin,
+-- Shell and Button, never a StaticPopup), the library's test strip, the same mode word on two folded
+-- title bars (W.Fold's marker), the fades beside an unfaded twin,
 -- an icon border and a bar fill, a small mark on a texture (S.Mark) and in a line (S.MarkText), game
 -- icon art in a line (W.IconText, cropped 0.08), and the
 -- hot state: marks at rest and hot, by a heading, and the list washes striped, hovered and both.
@@ -126,6 +127,31 @@ local function testStrip(cell, paint)
     paint("Strip", strip, { kind = "test" })
 end
 
+-- A folded window hides its strip, so its title bar carries the mode's word instead (preview-mode, *A
+-- minimized window keeps a marker*). Two small bars, folded for good, whose words the library's own
+-- W.Fold writes after the title: TEST MODE in `strip.test`, SIM in `strip.sim`, both in the title's font.
+local FOLDED_W, FOLDED_H, FOLDED_GAP = 200, 24, 10
+
+local function foldedBar(cell, W, i, kind, paint)
+    local bar = boxed(cell, FOLDED_W, FOLDED_H)
+    bar:SetPoint("LEFT", cell, "LEFT", (i - 1) * (FOLDED_W + FOLDED_GAP), 0)
+    bar.title = bar:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    bar.title:SetPoint("LEFT", bar, "LEFT", 8, 0)
+    bar.title:SetText("A window")
+    paint("TitleBar", bar, { text = bar.title })
+    bar.fold = W.Fold(bar, { header = FOLDED_H, owner = addonName, get = function() return true end,
+        marker = { mode = function() return kind end, anchor = bar.title } })
+    bar.fold:Apply()
+    return bar
+end
+
+local function foldedBars(g, paint)
+    local W = widgets()
+    if not (W and type(W.Fold) == "function") then return nil end
+    local cell = g:Add(FOLDED_W * 2 + FOLDED_GAP, FOLDED_H, "Folded windows in test and sim mode (W.Fold)")
+    return { test = foldedBar(cell, W, 1, "test", paint), sim = foldedBar(cell, W, 2, "sim", paint) }
+end
+
 -- S.Mark tints on its own after a skin change; a string cannot be repainted, so MarkText is written
 -- again by the redraw below the section. NS.Icon answers nil with the library absent.
 local function marks(cell, paint)
@@ -209,6 +235,7 @@ R.AddSection("overlays", L["Overlays"], function(body, paint)
     standingMenu(g:Add(140, 66, "MenuFrame"), paint)
     body.confirmPopup = confirmPopup(g:Add(220, 80, "Confirm popup (Shell, Header + Button)"), paint)
     testStrip(g:Add(260, 18, "TestStrip (the library's)"), paint)
+    body.foldedBars = foldedBars(g, paint)
 
     local fades = g:Add(250, 24, "FadeRegions (left) beside stock")
     local faded = R.SampleButton(fades, 120, 24, "Faded", "UIPanelButtonTemplate")
