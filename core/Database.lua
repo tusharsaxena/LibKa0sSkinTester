@@ -22,7 +22,6 @@ local function retireFonts(t)
         end
     end
 end
-NS.RetireFonts = retireFonts   -- test seam
 
 -- One step per version. Each is idempotent against a fresh default profile.
 NS.MIGRATIONS = {
