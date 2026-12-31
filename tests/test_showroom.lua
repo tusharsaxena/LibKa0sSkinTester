@@ -673,6 +673,18 @@ function()
     assertTrue(f:IsShown(), "and the next open shows it")
 end)
 
+test("LKST-16: the opacity refusal names the row and the tab that raise it", function()
+    -- red under: the line saying "raise Opacity on the General page", a label no row has.
+    local NS, _, mock = T.enableSeen()
+    local row = NS.addon.Settings.Helpers.FindSchema("alpha")
+    NS.addon.db.profile.alpha = 0
+    NS.Showroom.Show()
+    assertTrue(mock.prints[#mock.prints]:find(
+        "raise " .. row.label .. " on General > " .. row.group .. " to open it.", 1, true) ~= nil,
+        "the row's own label and tab: " .. mock.prints[#mock.prints])
+    assertEqual(row.label .. "/" .. row.group, "Master opacity/Master controls", "as the panel draws them")
+end)
+
 -- LKST-20: the drag ends with the client's user-placed flag cleared (db.global.windows is the one
 -- store), and the saved offsets are UIParent units, so a Master scale change keeps the screen point.
 --- Gives the built window a recording anchor and scale (the base mock's frames keep neither).

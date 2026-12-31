@@ -743,7 +743,7 @@ function R.Show()
     local refusal = NS.StandDownRefusal()
     if refusal then return NS.Print(refusal) end
     if opacity() <= 0 then
-        return NS.Print(NS.L["The skin showroom's opacity is 0: raise Opacity on the General page to open it."])
+        return NS.Print(NS.L["The skin showroom's opacity is 0: raise Master opacity on General > Master controls to open it."])
     end
     local timer
     if not frame then timer = NS.DebugLog and NS.DebugLog.OpenTimer and NS.DebugLog:OpenTimer("showroom", "open") end

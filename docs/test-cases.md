@@ -277,7 +277,7 @@ Total.
 - skin default: a fresh profile stores and wears the client's default skin
 - skin default: Reset puts the profile back on the client's default skin
 
-### test_showroom.lua (40)
+### test_showroom.lua (41)
 
 - showroom: a section build that raises leaves a captioned gap, and the rest of the window builds
 - showroom: the window is painted through the wrapper
@@ -317,6 +317,7 @@ Total.
 - FB-ST-01: a disabled primary sample looks like the Disabled sample, in every skin
 - PL-R-ST: the SearchBox samples show the hint empty and the clear mark with text
 - LKST-16: at opacity 0 the showroom closes and refuses to open, so it is never invisible but mouse-live
+- LKST-16: the opacity refusal names the row and the tab that raise it
 - LKST-20: a showroom drag clears the client's user-placed flag
 - LKST-20: a saved place keeps its screen point when the Master scale changes
 
@@ -795,7 +796,7 @@ Total.
 - keybinds: in combat the tab refuses, and no binding is written or saved
 - RV124A-ST: the suites hand Kit.keybindThroughTab their mock, never the kit's private field
 
-### test_lifecycle.lua (18)
+### test_lifecycle.lua (19)
 
 - lifecycle: the addon exposes no public global (WhatGroup WG-01)
 - lifecycle: NS IS the addon object (AceAddon mixes into the namespace)
@@ -813,6 +814,7 @@ Total.
 - lifecycle: a login taken in combat registers the panel at combat end
 - lifecycle: /st reset <path> resets one setting, with no confirmation
 - lifecycle: a bare /st reset explains the change rather than resetting or erroring
+- lifecycle: a bare /st reset names the page whose Defaults button resets everything
 - lifecycle: /st resetall asks for confirmation rather than resetting outright
 - lifecycle: /st resetall and the Defaults button share one OnAccept body
 
@@ -1301,7 +1303,7 @@ Total.
 | test_slash.lua | 24 |
 | test_selector.lua | 14 |
 | test_skin_default.lua | 2 |
-| test_showroom.lua | 40 |
+| test_showroom.lua | 41 |
 | test_showroom_chrome.lua | 18 |
 | test_showroom_coverage.lua | 6 |
 | test_showroom_savebox.lua | 3 |
@@ -1330,7 +1332,7 @@ Total.
 | test_launcher.lua | 36 |
 | test_launcher_skin_entry.lua | 1 |
 | test_keybinds.lua | 9 |
-| test_lifecycle.lua | 18 |
+| test_lifecycle.lua | 19 |
 | test_debuglog.lua | 37 |
 | test_library_lines.lua | 8 |
 | test_docmap.lua | 1 |
@@ -1350,4 +1352,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1096** |
+| **Total** | **1098** |

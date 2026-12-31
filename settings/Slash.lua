@@ -195,7 +195,7 @@ end
 function runReset(rest)
     if trim(rest) == "" then
         NS.Print("|cffFFFF00/st reset|r takes a setting path: |cffFFFF00/st reset <path>|r (try |cffFFFF00/st list|r).")
-        NS.Print("  To reset everything: |cffFFFF00/st resetall|r, or the |cffFFFF00Defaults|r button on the settings page.")
+        NS.Print("  To reset everything: |cffFFFF00/st resetall|r, or the |cffFFFF00Defaults|r button on the General page.")
         return
     end
     Sl:CliReset(rest)

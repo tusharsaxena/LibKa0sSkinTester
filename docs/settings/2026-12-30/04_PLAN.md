@@ -1,4 +1,4 @@
-Status: building
+Status: closed
 Lenses: coverage, layout, words
 
 # 04 - Plan (2026-12-30)
@@ -30,4 +30,4 @@ fullest section 9 rows of 12, the fullest tab 5 sections of 6).
 |---|---|---|---|---|---|---|---|
 | D-1 | SC-1 | fixed | `docs/settings-panel.md` | n/a: documents only | n/a: nothing changes in game | done | `SKT-SET-1` |
 | D-2 | SC-2 | fixed | `docs/settings-panel.md`, `docs/ARCHITECTURE.md` | n/a: documents only | n/a: nothing changes in game | done | `SKT-SET-1` |
-| D-3 | SR-1, SR-2 | fix | | | | open | |
+| D-3 | SR-1, SR-2 | fix | `locales/enUS.lua`, `modules/Showroom.lua`, `settings/Slash.lua` | one case each in `tests/test_showroom.lua` and `tests/test_lifecycle.lua` | SHOW-68 (still owed, now quotes the line), SLASH-7 | done | `SKT-SET-2` |

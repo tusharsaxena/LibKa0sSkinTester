@@ -93,5 +93,5 @@ L["Shows or hides the skin showroom."]  = "Shows or hides the skin showroom."
 L["%s is unavailable: the LibKa0s library did not load."] =
     "%s is unavailable: the LibKa0s library did not load."
 L["Not available during a performance capture."] = "Not available during a performance capture."
-L["The skin showroom's opacity is 0: raise Opacity on the General page to open it."] =
-    "The skin showroom's opacity is 0: raise Opacity on the General page to open it."
+L["The skin showroom's opacity is 0: raise Master opacity on General > Master controls to open it."] =
+    "The skin showroom's opacity is 0: raise Master opacity on General > Master controls to open it."

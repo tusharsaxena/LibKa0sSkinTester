@@ -10,7 +10,7 @@ its theme, and a retired number is never reused.
 | ID range | Theme | What it covers |
 |---|---|---|
 | INSTALL-1..3 | Install | Load, reload, first run |
-| SLASH-1..6 | Slash commands | `/st`, `/skintester`, help, the disabled refusal, a foreign `/st`, `/st skin`, `/st widths` |
+| SLASH-1..7 | Slash commands | `/st`, `/skintester`, help, the disabled refusal, a foreign `/st`, `/st skin`, `/st widths`, a bare `/st reset` |
 | PANEL-1..27 | Settings panel | Landing page, General's tabs, the Window tab, Skin, Keybindings, the Scope, Font and texture, the settings chrome's face and tooltips, the Font outline, the media pickers, a dropdown list closing on an outside press, no Sim mode box, the Scope kept through another addon's copy, the settings panel in the game's look by default, the tester skinning its own panel on a fresh profile, the first visit above the fold and the kept rows, Tool window scale (PANEL-25), a composed row's default (PANEL-26), the windows the scale's tooltip names (PANEL-27) |
 | PROFILE-1..3 | Profiles | The Profiles page and the `profile` verb |
 | STATE-1..3 | Enable and disable | The stand-down and its refusal, and the refusal during a performance capture |
@@ -71,6 +71,10 @@ is no absence check.
   missing, the widths lines in chat, more than one chat line, the window staying closed, or logging
   turned on by the report. Result: pending (amended AD-79-ST; the 2026-10-31 pass was for the chat
   form)
+- **SLASH-7. A bare `/st reset` (SR-2 of `docs/settings/2026-12-30/`).** `/st reset`. → Two chat lines and nothing is
+  reset: the first says it takes a setting path, the second ends "or the Defaults button on the General page." Open
+  Settings -> AddOns -> Ka0s Skin Tester -> General → that button is at the top of the page. Fail: a line naming "the
+  settings page", a setting reset, or a Lua error. Result:
 
 ## Settings panel
 
@@ -378,8 +382,8 @@ is no absence check.
 - **SHOW-67. Badged header marks, a turned crop and a hidden mark, in every skin (ST-HB; LibKa0s v1.123.0, WidgetsHeader 3: `badge`, `texCoord`, `shown`).** `/st show` in Ka0s Default and scroll to Library widgets, to the last row, the cell captioned "HeaderButtons (badges: icon.tint, sem.good; a turned crop; a hidden mark)". → A small title bar reading "Header marks" on the left, in the skin's title fill, and five marks on its right, 6 px from the corner and 6 px apart, left to right: an eye in the plain mark gray; a copy mark on a filled square in that same gray, its art drawn dark (the window background) on the square; a tick on a filled green (`sem.good`) square, its art dark too; a chevron pointing **down** (the up chevron turned 180 degrees by its crop), the same size as the others; and in the corner the minimize mark (MIN-ST, checked by SHOW-71). No settings mark and no X. Hover each → a tooltip above it naming what it shows; a badged mark's square lights orange while the pointer is on it and its art stays dark; the eye lights orange. Click the eye → an info mark appears just inward of the minimize mark and the four marks left of it shift one slot left; click it again → the info mark goes and they shift back. Pick Obsidian, Glass, Azeroth, High Contrast and the rest in turn → each square takes the new skin's color at once (the gray square the skin's own mark color, the green square its `sem.good`) and stays badged, the art on them stays the skin's window background, and the chevron still points down. The showroom's own title bar carries no extra and no badge: minimize, settings and X only. Fail: an empty cell, a mark that loses its square after a switch, a square repainted plain gray in place of green, a chevron pointing up or drawn larger or smaller than its neighbors, the info mark visible before the eye is clicked, a gap left where the hidden mark sits, a badge or extra on the showroom's own title bar, or a Lua error. Result: pass (owner-marked 2026-12-16)
 - **SHOW-68. Opacity 0 closes the showroom (LKST-16).** `/st show`, then drag General -> Master opacity
   to 0. → The showroom closes, and the row's tooltip says it will not open at 0. Click where the window was:
-  the world or the frame under it takes the click. `/st show` → one chat line says the opacity is 0 and
-  nothing opens. Raise Master opacity, `/st show` → the window opens at that opacity. Fail: a click
+  the world or the frame under it takes the click. `/st show` → nothing opens, and one chat line says "The
+  skin showroom's opacity is 0: raise Master opacity on General > Master controls to open it." Raise Master opacity, `/st show` → the window opens at that opacity. Fail: a click
   swallowed where the invisible window sat, or the window opening at opacity 0. Result:
 - **SHOW-69. The dropped place survives a reload and a scale change (LKST-20).** `/st show`, drag the
   showroom by its title bar to the top-left quarter of the screen and note where its corner sits. `/reload`,
@@ -1050,6 +1054,8 @@ The fixes the owner accepted for the 2026-12-31 pre-release run (`docs/audits/20
 - SHOW-91: a Text colors group in Values lists every text color a skin can set (TS-3 of that re-look).
 - DIAG-12: the showroom's title reads Skin Tester · Skin showroom, with a middle dot (SKT-16). SHOW-1 and DIAG-10 quote the new title.
 - SHOW-92: Escape stops an unfinished showroom build, as SHOW-82 says every close does.
+
+The settings review of 2026-12-30 (`docs/settings/2026-12-30/`, D-3) corrects two chat lines. It adds SLASH-7, whose `Result:` line is empty until the owner runs it, and SHOW-68, still owed, now quotes the corrected line.
 
 ## Release load check
 
