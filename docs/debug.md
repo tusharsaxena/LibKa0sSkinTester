@@ -11,12 +11,25 @@ The LibKa0s debug console (LibKa0s-DebugLog-1.0), wired in `core/DebugLogSetup.l
 | The flag | `NS.State.debug`, session-only: off at every login, never in SavedVariables |
 | `[Init]` line | Name, version, schema, profile, `enabled` and the skin, written when logging is turned on |
 
-Tags this addon writes: `Showroom` (built, shown, hidden, position reset, skin changed, and once per
+Tags this addon writes: `Showroom` (built, shown, hidden, position reset, skin changed, the stepped build's own lines, and once per
 distinct error a section's build that raised: `section <key>: <error>`, the section's holder captioned
 in its place and the rest of the window built), `Selector`
-(each card pick, with whether it changed the skin), `Set` (every
-write through the seam, and profile resets and copies), `Profile` (a switch), `Migrate`. The library
-writes `Cmd`, `Cfg`, `Launcher` and `Lifecycle` lines itself; the addon repeats none of them.
+(each card pick and each Source pick, with whether it changed the skin), `Set` (every
+write through the seam, and profile resets and copies), `Profile` (a switch), `Migrate` (a stored-settings upgrade,
+written when logging is next turned on), `Skin` (once per distinct error while the skin picker is taken
+down) and one `Cfg` line of its own, once per distinct error a settings page's drawing raised:
+`settings page '<page>'` and the error. The library writes `Cmd`, `Launcher`, `Lifecycle` and
+`[TIMING]` lines and the other `Cfg` lines itself; the addon repeats none of them.
+
+## Report verbs
+
+Two verbs write a report to the console, whether logging is on or off. Each opens the console and prints
+one line in chat that points to it (debug-logging-§15).
+
+- `/st widths`: each skin's measured text widths against Ka0s Default, under the `Widths` tag
+  (`NS.Fonts.PrintWidths`, `modules/ShowroomFonts.lua`). Refused while the addon is disabled or a
+  performance capture is running.
+- `/st diagnostics`: the diagnostics report, below.
 
 ## The diagnostics report
 
@@ -37,8 +50,10 @@ The library's identity header and markers, then this addon's sections (`modules/
 - `identity`: schema stored and current, the profile, `enabled`, whether stood down, the holds.
 - `settings`: every row that differs from its default, plus `enabled`, `skin.source`, `skin.skin`.
 - `skin`: the skin engine's minor, the stored and applied choice, owner and reload state, the skins.
-- `showroom`: whether the window is built and shown, the sections registered, and how many distinct
-  primitives have been painted through the wrapper.
+- `showroom`: whether the window is built and shown, the sections registered, how many of them are
+  still `pending` in the stepped build, and how many distinct primitives have been painted through the
+  wrapper.
+- `timing`: the library's timed opens, the showroom's first open among them (performance-§13).
 - `rejected`: event names the client refused (none: the addon registers no event).
 
 ### Caps
