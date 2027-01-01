@@ -4,7 +4,7 @@
   "date": "2027-01-01",
   "moment": "check",
   "verdict": "blocked",
-  "evaluated_head": "c355d24c2d4ed95644c98670329eccf9c8bbf425",
+  "evaluated_head": "9dfc6e86faf567a5bfa346295bceef4beb770e14",
   "standard_version": "2.154.0",
   "libka0s": "v1.152.0",
   "interface": {
@@ -17,16 +17,16 @@
     "B1": "pass",
     "B2": "pass",
     "B3": "pass",
-    "B4": "pass",
+    "B4": "not evaluated",
     "B5": "pass",
     "B6": "pass",
-    "B7": "block",
-    "B8": "block",
+    "B7": "pass",
+    "B8": "pass",
     "B9": "pass",
     "B10": "n/a",
     "B11": "n/a",
     "B12": "owed",
-    "B13": "block",
+    "B13": "pass",
     "B14": "n/a",
     "B15": "pass",
     "B16": "pass",
@@ -687,20 +687,5 @@
       "waiting": false
     }
   ],
-  "steps": [
-    {
-      "id": "version",
-      "status": "done",
-      "head": "e3b4cd16661bbcf25c8666e98048f65b2fae8eb5",
-      "commits": []
-    },
-    {
-      "id": "tests",
-      "status": "done",
-      "head": "c355d24c2d4ed95644c98670329eccf9c8bbf425",
-      "commits": [
-        "c355d24c2d4ed95644c98670329eccf9c8bbf425"
-      ]
-    }
-  ]
+  "steps": []
 }

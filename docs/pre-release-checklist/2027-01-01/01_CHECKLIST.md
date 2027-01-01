@@ -1,22 +1,22 @@
 # Ka0s Skin Tester: checklist, 2027-01-01
 
-Standard v2.154.0. HEAD c355d24 on feat/2026-12-30-pre-release. Moment: check.
+Standard v2.154.0. HEAD 9dfc6e8 on feat/2026-12-30-pre-release. Moment: check.
 
 | Id | Check | State | Evidence |
 |---|---|---|---|
 | releasing-§2.B1 | Clean, current branch | pass | `git status --porcelain` empty; after `git fetch`, `git rev-list --count HEAD..origin/master` prints 0. On feat/2026-12-30-pre-release, which is allowed before the bump |
-| releasing-§2.B2 | Vendored LibKa0s is the newest tag | pass | CLAUDE.md:42 v1.152.0 = newest remote tag v1.152.0; byte identity proved by the commit gate (B4) |
+| releasing-§2.B2 | Vendored LibKa0s is the newest tag | pass | CLAUDE.md:42 v1.152.0 = newest remote tag v1.152.0; byte identity was proved by the commit gate at c355d24, and libs/ has not changed since |
 | releasing-§2.B3 | Standard reference current | pass | all three places present; both quirks stamps v2.154.0 = the current standard |
-| releasing-§2.B4 | Four-suite battery | pass | Commit gate at HEAD: `lua tests/run.lua` 1129 passed / 0 failed / 1 skipped, on Retail and Forever, plain and sharded (`--jobs 4` in place of `auto`, to spare the machine); luacheck 0 warnings / 0 errors in 97 files. Battery docs/automated-tests/20270101-024357 for 2.3.0 at e3b4cd1: lint, tests, perf (budgets 29/29) and complexity all pass, CCN warnings 0 (max 14), blindFiles 0, crashedFiles 0; its ANALYSIS.md has Forever at 0 failed; `holds --step tests --version 2.3.0` prints `holds` |
+| releasing-§2.B4 | Four-suite battery | not evaluated | The commit gate was not run at 9dfc6e8: this run was told to run no suite. It was last green in this check's earlier run at c355d24; since then only docs/common-tasks.md, docs/smoke-tests.md and the record changed, but the suites read docs. The battery half is met: docs/automated-tests/20270101-024357 for 2.3.0 at e3b4cd1, all four suites pass (tests 1129 / 0 failed, budgets 29/29, CCN warnings 0, max 14, blindFiles 0, crashedFiles 0), Forever at 0 failed in its ANALYSIS.md, and `holds --step tests --version 2.3.0` prints `holds` |
 | releasing-§2.B5 | Interface numbers current | pass | LibKa0sSkinTester.toc:1 `120107, 16001` (Retail · Forever); Retail 120107 = the Live number the chain's main session passed (`retail=120107`), not confirmed by the owner in the attempt file; Forever 16001 = clients-§1; README badges match |
 | releasing-§2.B6 | Quirks catalogs current | pass | docs/midnight-quirks.md and docs/forever-quirks.md present, both stamped v2.154.0 |
-| releasing-§2.B7 | Loads clean on each client | block | docs/smoke-tests.md:1075 (REL-LOAD-1, :1071): "Retail: owner reported pass (2026-12-25); Forever: owner reported pass (2026-12-25)", one day before the 2.2.0-release tag (2026-12-26). Both need a run on this build |
-| releasing-§2.B8 | No smoke debt since the tag | block | 12 of the 16 checks new or changed since the tag are blank (list below); the other 4 are cleared |
+| releasing-§2.B7 | Loads clean on each client | pass | docs/smoke-tests.md:1075 (REL-LOAD-1, :1071): "Retail: owner reported pass (2027-01-01); Forever: owner reported pass (2027-01-01)", after the 2.2.0-release tag of 2026-12-26 |
+| releasing-§2.B8 | No smoke debt since the tag | pass | `smoke.blocking` is empty: all 16 checks new or changed since the tag are cleared, 12 of them on the owner's word of 2027-01-01 (9dfc6e8; list below) |
 | releasing-§2.B9 | No open critical or high bug | pass | `gh issue list` with `bug` and `severity:critical`, then `severity:high`: both empty |
 | releasing-§2.B10 | Changed schema has an upgrade test | n/a | version 2 at the tag and at HEAD (core/Database.lua:9). That file's only change removes an unused test seam, and no migration step was added |
 | releasing-§2.B11 | Changed hot paths have a fresh capture | n/a | no hot path changed, judged from the diff (list below); no capture exists |
 | releasing-§2.B12 | Version named everywhere | owed | waits for the bump; TOC and README both read 2.2.0 |
-| releasing-§2.B13 | No doc drift outside the README | block | one finding: docs/common-tasks.md:12 tells you to give a new setting's label and tooltip `enUS` keys, and no row has them (below). The rest of the analysis found nothing |
+| releasing-§2.B13 | No doc drift outside the README | pass | the one finding of the earlier run is fixed by a7561a1 and read at docs/common-tasks.md:11. Since that full read at c355d24 the only other live change is the Result text of 13 smoke checks (below) |
 | releasing-§2.B14 | CurseForge page matches the repo | n/a | never published: LibKa0sSkinTester.toc:13 `# X-Curse-Project-ID: never published on CurseForge` |
 | releasing-§2.B15 | Test and sim re-look | pass | docs/automated-tests/20270101-024357/ANALYSIS.md, `## Preview and simulation data`: Current, from docs/test-sim/2026-12-31-3/, whose fix list says "Nothing to fix" (no P1 row) |
 | releasing-§2.B16 | README passes wow-readme check | pass | README.md, 96 lines, no finding: Usage 787 words, largest sub-section 162 (below); no numbered list, no placeholder, links resolve, slash parity holds, tests badge 1129/1129 = docs/test-cases.md:1394 |
@@ -32,14 +32,12 @@ Standard v2.154.0. HEAD c355d24 on feat/2026-12-30-pre-release. Moment: check.
 
 ## B8: smoke checks new or changed since the tag
 
-All in docs/smoke-tests.md. Blank, each new since the tag:
+All in docs/smoke-tests.md, and all cleared.
 
-- SLASH-7 (:74), PANEL-27 (:260), STATE-3 (:285)
-- DIAG-12 (:330), DIAG-13 (:332), DIAG-14 (:334)
-- SHOW-87 (:638), SHOW-88 (:640), SHOW-89 (:642), SHOW-90 (:644), SHOW-91 (:646), SHOW-92 (:648)
-
-Cleared: PANEL-2 (:83) and SHOW-1 (:345), whose opening lines changed and whose passes are of 2026-10-30, before the change;
-PANEL-25 (:248) and PANEL-26 (:255), passed 2026-12-29.
+- Passed on the owner's word, 2027-01-01: SLASH-7 (:74), PANEL-27 (:260), STATE-3 (:285), DIAG-12 (:330), DIAG-13 (:332),
+  DIAG-14 (:334), SHOW-87 (:638), SHOW-88 (:640), SHOW-89 (:642), SHOW-90 (:644), SHOW-91 (:646), SHOW-92 (:648).
+- Cleared before: PANEL-2 (:83) and SHOW-1 (:345), whose opening lines changed and whose passes are of 2026-10-30, before the
+  change; PANEL-25 (:248) and PANEL-26 (:255), passed 2026-12-29.
 
 ## B11: changed files, judged from the diff
 
@@ -52,14 +50,14 @@ PANEL-25 (:248) and PANEL-26 (:255), passed 2026-12-29.
 - `DebugLog.lua`, `DebugLogWindow.lua` and `PerfPanel.lua` are debug and perf windows; no handler was added.
 - The other changes are settings rows, showroom samples drawn once, log lines and text.
 
-## B13: the finding
+## B13: what was read
 
-- docs/common-tasks.md:12, *Add a setting*: "give its label and tooltip `enUS` keys". The rows' labels and tooltips are
-  English literals (settings/Schema.lua:104 onward), locales/enUS.lua:7 says they are not routed, and the English-only
-  decision of 2026-12-31 records it (docs/ARCHITECTURE.md:232). The recipe should say to write both in English in the row.
-  The slash verb recipe on :16 is right.
+- docs/common-tasks.md:11, *Add a setting*, now says to write the label and tooltip in the row as plain English, with no `enUS`
+  key. That matches settings/Schema.lua:104 onward, locales/enUS.lua:7 and docs/ARCHITECTURE.md:232.
+- The diff from c355d24 to 9dfc6e8 changes nothing else outside the record but Result text in docs/smoke-tests.md. The analysis
+  below is the earlier run's of the same day, at c355d24; no code has changed since.
 
-Checked and clean: the 17 commands against docs/slash-dispatch.md, the settings rows against docs/schema.md, the 29 budget
+Checked and clean at c355d24: the 17 commands against docs/slash-dispatch.md, the settings rows against docs/schema.md, the 29 budget
 checks, the nine skins, twelve sections and kit revision 84, the documentation map, dead exports (the only unread names are
 members of the library-absent stubs and test hooks), and the paths, symbols and versions named in comments.
 

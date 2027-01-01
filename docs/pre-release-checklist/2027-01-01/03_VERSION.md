@@ -17,6 +17,9 @@ The table holds the levels as the helper read them from the commit words.
 
 | Commit | Subject | Level | Reason |
 |---|---|---|---|
+| 9dfc6e86fa | Smoke tests: the open release checks passed, the owner's word 2027-01-01 | none | touches only paths .pkgmeta ignores |
+| a7561a1f06 | SKT-DOCS: Say a new setting's label is written in its row | none | touches only paths .pkgmeta ignores |
+| 8e77e80e0b | Record release checklist 2027-01-01 | none | touches only paths .pkgmeta ignores |
 | c355d24c2d | Record automated tests 20270101-024357 for 2.3.0 | none | touches only paths .pkgmeta ignores |
 | e3b4cd1666 | SKT-DOCS: Correct three load-order cells in the module map | none | touches only paths .pkgmeta ignores |
 | a557cab027 | SKT-SIM: third test and sim re-look of 2026-12-31, nothing to fix | none | touches only paths .pkgmeta ignores |
