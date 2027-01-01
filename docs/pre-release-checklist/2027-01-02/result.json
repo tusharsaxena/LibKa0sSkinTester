@@ -2,9 +2,9 @@
   "schema": 1,
   "addon": "LibKa0sSkinTester",
   "date": "2027-01-02",
-  "moment": "check",
+  "moment": "after-bump",
   "verdict": "ready",
-  "evaluated_head": "567e93ce8559bc07a7f071bbfa9e9ceba5ce12d6",
+  "evaluated_head": "34334582bdbbb8f141d698ca03a85ff8ad820675",
   "standard_version": "2.154.0",
   "libka0s": "v1.152.0",
   "interface": {
@@ -25,7 +25,7 @@
     "B9": "pass",
     "B10": "n/a",
     "B11": "n/a",
-    "B12": "owed",
+    "B12": "pass",
     "B13": "pass",
     "B14": "n/a",
     "B15": "pass",
@@ -637,12 +637,18 @@
   ],
   "steps": [
     {
-      "id": "docs",
+      "id": "bump",
       "status": "done",
-      "head": "567e93ce8559bc07a7f071bbfa9e9ceba5ce12d6",
+      "head": "c22940dac92167c0a02a0ded3eb26f3d8ad11c33",
       "commits": [
-        "567e93ce8559bc07a7f071bbfa9e9ceba5ce12d6"
+        "c22940dac92167c0a02a0ded3eb26f3d8ad11c33"
       ]
+    },
+    {
+      "id": "publish",
+      "status": "done",
+      "head": "34334582bdbbb8f141d698ca03a85ff8ad820675",
+      "commits": []
     }
   ]
 }

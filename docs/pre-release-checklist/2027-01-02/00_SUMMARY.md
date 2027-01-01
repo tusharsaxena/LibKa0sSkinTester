@@ -1,16 +1,16 @@
 # LibKa0sSkinTester: release checklist, 2027-01-02
 
-- Moment: `check`, after the last docs sync before the release
+- Moment: `after-bump`: the 2.3.0 bump is merged to master and pushed
 - Standard: v2.154.0
-- HEAD: 567e93ce on feat/2026-12-30-pre-release, clean, holding everything on origin/master
-- Last release: 2.2.0-release (2026-12-26), 70 commits since, merges included
+- HEAD: 34334582 on master, clean, equal to origin/master. The bump is c22940da
+- Last release: 2.2.0-release (2026-12-26)
 
 Verdict: ready
 
-Only documents changed since the record of 2027-01-01. The commit gate is green at HEAD, the 2.3.0 battery still covers the tree, and no question is open.
+B1, B4, B9, B12, B13 and B14 were evaluated again after the bump. Every other row is carried from the ready record made before it (`git show c22940da^:docs/pre-release-checklist/2027-01-02/`).
 
-Proposed version: 2.3.0 (minor); the owner confirms it.
+Version: 2.3.0 (minor), confirmed by the owner on 2027-01-02.
 
-Next: releasing-§4. `/dev-copilot:wow-release`, on the owner's go-ahead.
+Next: push this record, then the tag `2.3.0-release`, which the owner asked for on 2027-01-02.
 
-Blockers: 14 passed / 0 blocking but waived / 1 owed / 3 n/a / 0 not evaluated. Warnings raised: 2.
+Blockers: 15 passed / 0 blocking but waived / 0 owed / 3 n/a / 0 not evaluated. Warnings raised: 2 (W1, W2).
