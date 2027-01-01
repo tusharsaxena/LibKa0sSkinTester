@@ -1,13 +1,13 @@
 # Ka0s Skin Tester: checklist, 2027-01-01
 
-Standard v2.154.0. HEAD 9dfc6e8 on feat/2026-12-30-pre-release. Moment: check.
+Standard v2.154.0. HEAD 17e8f53 on feat/2026-12-30-pre-release. Moment: check.
 
 | Id | Check | State | Evidence |
 |---|---|---|---|
 | releasing-§2.B1 | Clean, current branch | pass | `git status --porcelain` empty; after `git fetch`, `git rev-list --count HEAD..origin/master` prints 0. On feat/2026-12-30-pre-release, which is allowed before the bump |
-| releasing-§2.B2 | Vendored LibKa0s is the newest tag | pass | CLAUDE.md:42 v1.152.0 = newest remote tag v1.152.0; byte identity was proved by the commit gate at c355d24, and libs/ has not changed since |
+| releasing-§2.B2 | Vendored LibKa0s is the newest tag | pass | CLAUDE.md:42 v1.152.0 = newest remote tag v1.152.0; byte identity is proved by the commit gate at this HEAD (B4) |
 | releasing-§2.B3 | Standard reference current | pass | all three places present; both quirks stamps v2.154.0 = the current standard |
-| releasing-§2.B4 | Four-suite battery | not evaluated | The commit gate was not run at 9dfc6e8: this run was told to run no suite. It was last green in this check's earlier run at c355d24; since then only docs/common-tasks.md, docs/smoke-tests.md and the record changed, but the suites read docs. The battery half is met: docs/automated-tests/20270101-024357 for 2.3.0 at e3b4cd1, all four suites pass (tests 1129 / 0 failed, budgets 29/29, CCN warnings 0, max 14, blindFiles 0, crashedFiles 0), Forever at 0 failed in its ANALYSIS.md, and `holds --step tests --version 2.3.0` prints `holds` |
+| releasing-§2.B4 | Four-suite battery | pass | The commit gate at 17e8f53 is green: `lua tests/run.lua` 1129 passed, 0 failed, 1 skipped, 1130 total; the same with `KA0S_KIT_CLIENT=forever`; both again in parallel with the same totals (`--jobs 4` in place of CLAUDE.md's `--jobs auto`, because other runs shared the machine); `ka0s-bounded luacheck .` 0 warnings / 0 errors in 97 files. The battery: docs/automated-tests/20270101-024357 for 2.3.0 at e3b4cd1, all four suites pass (tests 1129 / 0 failed, budgets 29/29, CCN warnings 0, max 14, blindFiles 0, crashedFiles 0), Forever at 0 failed in its ANALYSIS.md, and `holds --step tests --version 2.3.0` prints `holds` |
 | releasing-§2.B5 | Interface numbers current | pass | LibKa0sSkinTester.toc:1 `120107, 16001` (Retail · Forever); Retail 120107 = the Live number the chain's main session passed (`retail=120107`), not confirmed by the owner in the attempt file; Forever 16001 = clients-§1; README badges match |
 | releasing-§2.B6 | Quirks catalogs current | pass | docs/midnight-quirks.md and docs/forever-quirks.md present, both stamped v2.154.0 |
 | releasing-§2.B7 | Loads clean on each client | pass | docs/smoke-tests.md:1075 (REL-LOAD-1, :1071): "Retail: owner reported pass (2027-01-01); Forever: owner reported pass (2027-01-01)", after the 2.2.0-release tag of 2026-12-26 |
@@ -54,7 +54,7 @@ All in docs/smoke-tests.md, and all cleared.
 
 - docs/common-tasks.md:11, *Add a setting*, now says to write the label and tooltip in the row as plain English, with no `enUS`
   key. That matches settings/Schema.lua:104 onward, locales/enUS.lua:7 and docs/ARCHITECTURE.md:232.
-- The diff from c355d24 to 9dfc6e8 changes nothing else outside the record but Result text in docs/smoke-tests.md. The analysis
+- The diff from c355d24 to 17e8f53 changes nothing else outside the record but Result text in docs/smoke-tests.md. The analysis
   below is the earlier run's of the same day, at c355d24; no code has changed since.
 
 Checked and clean at c355d24: the 17 commands against docs/slash-dispatch.md, the settings rows against docs/schema.md, the 29 budget

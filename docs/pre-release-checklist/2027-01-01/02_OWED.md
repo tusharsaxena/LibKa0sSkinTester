@@ -1,11 +1,5 @@
 # Ka0s Skin Tester: owed before the release, 2027-01-01
 
-## A command
-
-- B4, the commit gate at HEAD, which this run was told not to run. As CLAUDE.md writes it: `lua tests/run.lua`, the same with
-  `KA0S_KIT_CLIENT=forever`, both again with `--jobs auto`, and `~/.claude/dev-copilot/bin/ka0s-bounded luacheck .`. Then this
-  checklist again, with the gate allowed. The battery for 2.3.0 still counts.
-
 ## The owner, a decision
 
 - The version: 2.3.0 is proposed.
@@ -18,6 +12,6 @@ No question in the attempt file is open, and no smoke check blocks.
 
 ## The bump
 
-- B12: `/dev-copilot:bump-version 2.3.0`, once this checklist reads ready.
+- B12: `/dev-copilot:bump-version 2.3.0`, after the owner's yes to the number; `/dev-copilot:wow-release` runs it.
 
 B14 does not apply: the addon is never published on CurseForge.

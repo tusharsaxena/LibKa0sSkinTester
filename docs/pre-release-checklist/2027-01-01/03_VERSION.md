@@ -17,6 +17,7 @@ The table holds the levels as the helper read them from the commit words.
 
 | Commit | Subject | Level | Reason |
 |---|---|---|---|
+| 17e8f534ff | Record release checklist 2027-01-01 | none | touches only paths .pkgmeta ignores |
 | 9dfc6e86fa | Smoke tests: the open release checks passed, the owner's word 2027-01-01 | none | touches only paths .pkgmeta ignores |
 | a7561a1f06 | SKT-DOCS: Say a new setting's label is written in its row | none | touches only paths .pkgmeta ignores |
 | 8e77e80e0b | Record release checklist 2027-01-01 | none | touches only paths .pkgmeta ignores |
