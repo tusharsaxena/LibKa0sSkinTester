@@ -14,8 +14,8 @@ dispatcher's second gate, `isPerfHeld` (`settings/Slash.lua`).
 
 | Key | Within | What it times | Where |
 |---|---|---|---|
-| `build` | — | The showroom's first build: the window and every section | `modules/Showroom.lua` `build()` |
-| `repaint` | — | One skin change as the showroom sees it, from the library's `OnLooksChanged`: the selector, the footer and every section's redraw (`R.OnRedraw`) | `modules/Showroom.lua` |
+| `build` | — | The showroom's first build: the window and the sections in the first view; the rest are built a step a frame afterwards, outside the bracket | `modules/Showroom.lua` `build()` |
+| `repaint` | — | One skin change as the showroom sees it, from the library's `OnLooksChanged`: the selector, the footer and the redraw (`R.OnRedraw`) of each section in view; one scrolled out of view runs its redraw later, outside the bracket | `modules/Showroom.lua` |
 
 The library's own repaint (`Skin:Repaint`) runs before `OnLooksChanged` fires and is the library's
 to measure.
