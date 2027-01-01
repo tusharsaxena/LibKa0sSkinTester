@@ -1,9 +1,9 @@
 local addonName, NS = ...
 -- modules/ShowroomControls.lua — the Controls section: buttons in every state, the paging arrows, an
--- icon button, a search box (the library's own widget, owned by this addon), check buttons, a slider,
--- and a row of every dropdown kind the collection draws. The library widgets paint themselves through
--- their owner's facade; each is painted again through the wrapper so the coverage record sees it (a
--- repeat paint of one target is one record).
+-- icon button, a search box and a save box in each of its four states (the library's own widgets, owned
+-- by this addon), check buttons, a slider, and a row of every dropdown kind the collection draws. The
+-- library widgets paint themselves through their owner's facade; each is painted again through the
+-- wrapper so the coverage record sees it (a repeat paint of one target is one record).
 --
 -- THE DROPDOWNS (ST-D1). Each goes through the route an addon's own goes through, in its cell, so it
 -- scrolls with the section:
@@ -47,6 +47,72 @@ local function searchBox(cell)
     return box
 end
 
+--- A cell's label for a surface this client cannot show; answers it, so a suite can read it.
+local function unavailable(cell, w, h, text)
+    local btn = R.SampleButton(cell, w, h, text)
+    btn:SetPoint("TOPLEFT")
+    btn:Disable()
+    R.Paint("Button", btn)
+    return btn
+end
+
+-- THE SAVE BOX (LibKa0s v1.151.0, W.SaveBox): one box per state, each stood in its state by what it is
+-- given: what is stored, and the text typed for it and not saved (its `drafts`). Every one is live, and
+-- what it saves is kept nowhere. The library ends "just saved" two seconds after the save, too short to
+-- judge a skin's green by, so that sample saves its own text again as the seconds end, while it is on
+-- screen and the player is not typing in it. Out of view or in a closed window it stops by itself.
+local SAVE_W, SAVE_H, SAVE_KEY, SAVE_TEXT = 200, 22, "sample", "Prototype"
+
+--- A save box holding `stored`, showing the unsaved text `drafts` keeps for it, if any. nil with no save
+--- box here.
+local function saveBox(cell, stored, drafts, onState)
+    local W = widgets()
+    if not (W and W.SaveBox and W.SaveBoxBind) then
+        unavailable(cell, SAVE_W, SAVE_H, "No save box in this library")
+        return nil
+    end
+    local box = W.SaveBox(cell, SAVE_W, {
+        owner = addonName, hint = "A note", drafts = drafts,
+        onSave = function() return true end, onState = onState,
+    })
+    box:SetPoint("TOPLEFT")
+    W.SaveBoxBind(box, SAVE_KEY, stored)
+    return box
+end
+
+--- The "just saved" sample: saved as it is built, and again each time its green runs out.
+local function justSavedBox(cell)
+    local W, saving, box = widgets(), false, nil
+    local drafts = { [SAVE_KEY] = SAVE_TEXT }
+    local function again()
+        if saving or not box or W.SaveBoxState(box) ~= "saved" then return end
+        if not box:IsVisible() or box:HasFocus() then return end
+        saving = true
+        drafts[SAVE_KEY] = box:GetText()   -- as if typed, over nothing stored
+        W.SaveBoxBind(box, SAVE_KEY, "")
+        W.SaveBoxSubmit(box)
+        saving = false
+    end
+    box = saveBox(cell, "", drafts, again)
+    if not box then return nil end
+    W.SaveBoxSubmit(box)
+    box:HookScript("OnShow", again)
+    box:HookScript("OnEditFocusLost", again)
+    return box
+end
+
+local function saveBoxRow(g, body, paint)
+    local function cell(state) return g:Add(SAVE_W, SAVE_H, "SaveBox (" .. state .. ")") end
+    g:Break()
+    body.saveBoxes = {
+        empty     = saveBox(cell("empty"), "", {}),
+        unsaved   = saveBox(cell("unsaved"), SAVE_TEXT, { [SAVE_KEY] = SAVE_TEXT .. " two" }),
+        justSaved = justSavedBox(cell("just saved")),
+        saved     = saveBox(cell("saved"), SAVE_TEXT, {}),
+    }
+    for _, box in pairs(body.saveBoxes) do paint("EditBox", box) end
+end
+
 local function dropdown(cell)
     local W = widgets()
     if W and W.Dropdown then
@@ -56,15 +122,6 @@ local function dropdown(cell)
         return dd
     end
     return R.SampleButton(cell, 160, 22, "First choice")
-end
-
---- A cell's label for a surface this client cannot show; answers it, so a suite can read it.
-local function unavailable(cell, w, h, text)
-    local btn = R.SampleButton(cell, w, h, text)
-    btn:SetPoint("TOPLEFT")
-    btn:Disable()
-    R.Paint("Button", btn)
-    return btn
 end
 
 --- An AceGUI widget laid in its cell, the way the TreeGroup sample lays one in.
@@ -79,10 +136,15 @@ local function seat(cell, w, width)
     return w
 end
 
+local function noAceGUI(cell)
+    R.NoteMissing("AceGUI-3.0", "its samples are not drawn")
+    return unavailable(cell, ACE_W, ACE_H, "No AceGUI in this client")
+end
+
 local function aceDropdown(g, paint)
     local cell = g:Add(CELL_W, ACE_H, "AceGUI Dropdown, PaintAce (Scope: panel)")
     local AceGUI = aceGUI()
-    if not AceGUI then return unavailable(cell, ACE_W, ACE_H, "No AceGUI in this client") end
+    if not AceGUI then return noAceGUI(cell) end
     local w = seat(cell, AceGUI:Create("Dropdown"), ACE_W)
     w:SetList({ first = CHOICES[1], second = CHOICES[2] }, { "first", "second" })
     w:SetValue("first")
@@ -103,7 +165,7 @@ end
 local function mediaPicker(g, paint, kind, wtype, key)
     local cell = g:Add(CELL_W, ACE_H, wtype .. ", PaintAce (Scope: panel)")
     local AceGUI = aceGUI()
-    if not AceGUI then return unavailable(cell, ACE_W, ACE_H, "No AceGUI in this client") end
+    if not AceGUI then return noAceGUI(cell) end
     local w = acquirePicker(AceGUI, kind)
     if w then
         seat(cell, w, ACE_W):SetList()   -- no list: every key of this kind
@@ -120,7 +182,10 @@ end
 local function blizzardDropdown(g, paint)
     local cell = g:Add(CELL_W, ACE_H, BLIZZ_TEMPLATE .. " (its list: stock)")
     local ok, dd = pcall(CreateFrame, "DropdownButton", nil, cell, BLIZZ_TEMPLATE)
-    if not ok then return unavailable(cell, ACE_W, ACE_H, "Template not in this client") end
+    if not ok then
+        R.NoteMissing(BLIZZ_TEMPLATE, "a label is shown")
+        return unavailable(cell, ACE_W, ACE_H, "Template not in this client")
+    end
     dd:SetWidth(ACE_W)
     dd:SetPoint("TOPLEFT", cell, "TOPLEFT", 0, 0)
     dd:SetDefaultText(CHOICES[1])
@@ -227,6 +292,7 @@ R.AddSection("controls", L["Controls"], function(body, paint)
     paint("EditBox", filled)
     body.searchFilled = filled
 
+    saveBoxRow(g, body, paint)
     dropdownRow(g, body, paint)
 
     for _, checked in ipairs({ true, false }) do

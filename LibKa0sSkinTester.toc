@@ -2,7 +2,7 @@
 ## Title: Ka0s Skin Tester
 ## Notes: A showroom of everything a Ka0s skin can paint: pick a skin, see every element in it
 ## Author: add1kted2ka0s
-## Version: 2.2.0
+## Version: 2.3.0
 ## IconTexture: Interface\AddOns\LibKa0sSkinTester\media\logos\libka0sskintester.logo.128.tga
 ## SavedVariables: LibKa0sSkinTesterDB, LibKa0sSkinTesterPerfDB
 ## OptionalDeps: Ace3, LibStub, CallbackHandler-1.0, LibSharedMedia-3.0, LibDataBroker-1.1, LibDBIcon-1.0, EllesmereUI
@@ -43,6 +43,8 @@ core\CoreSetup.lua
 core\MediaSetup.lua
 core\Constants.lua
 core\State.lua
+# LOAD-BEARING: publishes NS.Version, which core\PerfSetup.lua calls at file load; below it the
+# performance report has no version.
 core\EnvSetup.lua
 core\Util.lua
 # LOAD-BEARING: publishes NS.Lifecycle, which core\PerfSetup.lua hands LibKa0s-Perf-1.0 at file load.
@@ -65,10 +67,14 @@ core\LauncherSetup.lua
 defaults\Profile.lua
 
 # Modules
-# Conventional: reads core\ members only at file scope. Publishes NS.BINDINGS, which
-# settings\Panel.lua reads at file scope; the # Modules -> # Settings order guarantees it.
+# Conventional: reads core\ members only at file scope.
 modules\Selector.lua
+# LOAD-BEARING: publishes NS.Showroom, whose AddSection and OnRedraw the twelve section files below
+# call at file scope. Publishes NS.BINDINGS too, which settings\Panel.lua reads at file scope;
+# the # Modules -> # Settings order guarantees it.
 modules\Showroom.lua
+# LOAD-BEARING: each section file appends itself to the showroom's section list as it loads, so these
+# twelve lines are the order the window shows them in.
 modules\ShowroomChrome.lua
 modules\ShowroomControls.lua
 modules\ShowroomLists.lua
@@ -81,6 +87,7 @@ modules\ShowroomValues.lua
 modules\ShowroomTextures.lua
 modules\ShowroomFonts.lua
 modules\ShowroomHud.lua
+# Conventional: the DebugLog descriptor reads NS.Diagnostics at run time.
 modules\Diagnostics.lua
 
 # Settings

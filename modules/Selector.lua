@@ -144,7 +144,8 @@ end
 function M.Pick(key)
     local changed = NS.ApplySkinChoice(SOURCE, key)
     if changed or storedDiffers(SOURCE, key) then NS.WriteSkinChoice(SOURCE, key) end
-    NS.Debug("Selector", "pick %s changed=%s", tostring(key), tostring(changed))
+    -- A pick that changed something is already told by its [Set] and [Showroom] lines.
+    if not changed then NS.Debug("Selector", "%s is already worn", key) end
     return changed
 end
 
@@ -152,6 +153,6 @@ function M.PickSource(source)
     if source ~= "ka0s" and source ~= "eui" then return false end
     local changed = NS.ApplySkinChoice(source, nil)
     if changed or storedDiffers(source, nil) then NS.WriteSkinChoice(source, nil) end
-    NS.Debug("Selector", "source %s changed=%s", tostring(source), tostring(changed))
+    if not changed then NS.Debug("Selector", "source %s is already chosen", source) end
     return changed
 end

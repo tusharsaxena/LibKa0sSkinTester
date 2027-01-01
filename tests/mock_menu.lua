@@ -29,7 +29,7 @@ return function(mocks)
 
   --- One opened menu: the owner it anchors to, its title and its entries in creation order.
   local function newRoot(owner)
-    local menu = { owner = owner, titles = {}, entries = {} }
+    local menu = { owner = owner, titles = {}, entries = {}, buttons = {} }
     local root = {}
     root.CreateTitle = function(_, text)
       menu.titles[#menu.titles + 1] = text
@@ -45,6 +45,24 @@ return function(mocks)
       return element
     end
 
+    -- The action rows (Open settings, Open skin selector), kept apart from the checkboxes.
+    root.CreateButton = function(_, text, onClick, data)
+      local button = { text = text, onClick = onClick, data = data, enabled = true }
+      menu.buttons[#menu.buttons + 1] = button
+      return { SetEnabled = function(_, on) button.enabled = on and true or false end,
+        IsEnabled = function() return button.enabled end }
+    end
+
+    --- Click an action row as a player can: a grayed one does nothing and answers nil.
+    function menu:Press(prefix)
+      for _, b in ipairs(self.buttons) do
+        if b.text:sub(1, #prefix) == prefix then
+          if not b.enabled then return nil end
+          return b.onClick(b.data)
+        end
+      end
+      error("no menu button " .. prefix, 2)
+    end
     --- The entries' texts, in order.
     function menu:Texts()
       local out = {}

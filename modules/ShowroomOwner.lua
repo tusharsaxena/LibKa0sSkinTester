@@ -67,7 +67,10 @@ end
 local function treeGroup(g, paint)
     local cell = g:Add(300, 120, "TreeGroup via PaintAce (Scope: panel)")
     local AceGUI = LibStub and LibStub("AceGUI-3.0", true)
-    if not AceGUI then return nil, cell end
+    if not AceGUI then
+        R.NoteMissing("AceGUI-3.0", "its samples are not drawn")
+        return nil, cell
+    end
     tree = AceGUI:Create("TreeGroup")
     if type(tree.SetTree) == "function" then
         tree:SetTree({
@@ -110,7 +113,10 @@ end
 local function stockWindow(g, paint)
     local cell = g:Add(240, 90, "Shell on SettingsFrameTemplate")
     local ok, win = pcall(CreateFrame, "Frame", nil, cell, STOCK_TEMPLATE)
-    if not ok then win = CreateFrame("Frame", nil, cell, "BackdropTemplate") end
+    if not ok then
+        R.NoteMissing(STOCK_TEMPLATE, "a plain frame is shown")
+        win = CreateFrame("Frame", nil, cell, "BackdropTemplate")
+    end
     win:SetSize(240, 90)
     win:ClearAllPoints()
     win:SetPoint("TOPLEFT", cell, "TOPLEFT", 0, 0)

@@ -5,7 +5,7 @@
 <br>
 [![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)
 [![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)](https://github.com/tusharsaxena/WowAddonStandards)
-[![Tests](https://img.shields.io/badge/Tests-1062%2F1062_passing-green)](docs/automated-tests/RESULTS.md)
+[![Tests](https://img.shields.io/badge/Tests-1129%2F1129_passing-green)](docs/automated-tests/RESULTS.md)
 
 Skin Tester is a fitting room for the Ka0s skins. Pick a skin and one window shows you what that skin does to buttons, tabs, lists, scrollbars, tooltips and everything else it can paint, so you don't have to open five other addons to see how a scrollbar came out.
 
@@ -29,7 +29,7 @@ Across the top of the showroom is a row of nine cards, one per Ka0s skin, each w
 
 ### Fade and minimize
 
-The showroom fades in when it opens and out when it closes, and so do the tester's debug, copy and perf windows. The General page's Window tab sets how: untick "Fade windows and displays" to have them appear and vanish at once, or set the fade-in and fade-out durations (0.2 seconds each by default, 0 for no fade). Pressing the showroom's toggle again while it fades out brings it back.
+The showroom fades in when it opens and out when it closes, and so do the tester's debug, copy and perf windows. The General page's Window tab sets how: untick "Fade windows and displays" to have them appear and vanish at once, or set the fade-in and fade-out durations (0.2 seconds each by default, 0 for no fade). Pressing the showroom's toggle again while it fades out brings it back. Tool window scale, on the same tab, makes the debug, copy, perf and skin picker windows smaller or larger (0.5 to 2); the showroom has its own Master scale.
 
 The minimize mark on the showroom's title bar, beside the gear, folds the window to its title bar, and the same mark expands it again. The window keeps its place and size, and it opens folded or expanded as you left it on that profile.
 
@@ -62,7 +62,7 @@ Every part a skin can paint has a sample in the window. When the skins learn to 
 | Symptom | Fix |
 |---|---|
 | `/st` opens something else | Another addon has `/st`, and the tester said so at login. Use `/skintester`. |
-| The showroom does not open | The addon may be disabled: `/st enable`. Or its Opacity is 0: raise it on the General page. |
+| The showroom does not open | The addon may be disabled: `/st enable`. Or Master opacity is at 0: raise it on the General page. |
 | A skin looks wrong | That is what the tool is for. Note the skin and the label under the sample, and report it. |
 | Something else looks wrong and I want to report it | Follow [Reporting a bug](#reporting-a-bug) below. |
 
@@ -82,6 +82,7 @@ Bugs, feature requests and outstanding work are all tracked at [https://github.c
 
 | Version | Date | Highlights |
 |---|---|---|
+| 2.3.0 | 2027-01-02 | - Added a Tool window scale setting to the General page's Window tab. It makes the debug console and the copy, performance and skin picker windows smaller or larger, and leaves the showroom's size alone.<br>- Added showroom samples for the save box, the figure box, folded windows in test and sim mode, the block Ka0s addons add to game tooltips, and the skin's text colors.<br>- Added the default value to the tooltips of the settings on the General page's Master controls and Window tabs.<br>- Fixed `/st skin`, `/st widths` and the first-run skin picker still running during a performance capture. |
 | 2.2.0 | 2026-12-26 | - Added two showroom samples: game icon art drawn as inline text on the Overlays section, and a search box holding text with its clear mark on Controls<br>- The showroom's game icons trim 8% off each edge of their art, hiding the built-in border<br>- The showroom opens faster: the first section draws at once and the rest follow, and a skin change repaints only the sections on screen<br>- The first-run skin picker waits for a quiet moment after you log in instead of opening during the load<br>- Window titles read Skin Tester without the Ka0s brand, and `/st diagnostics` lists how long the showroom took to open |
 | 2.1.0 | 2026-12-17 | - Added a minimize button to the showroom that folds it down to its title bar, and a minimize mark to the Library widgets header-mark sample.<br>- Added the General page's Window tab, which sets how long the showroom and the library's own windows take to fade in and out, or turns fading off.<br>- Added a minimize button to the debug console that folds it down to its title bar. |
 | 2.0.0 | 2026-12-13 | - Ported to WoW Forever, built from the same codebase as Retail.<br>- Added font and texture overrides to the skin picker, and Scope options that leave the settings panel and fonts unskinned.<br>- Added showroom samples for every dropdown kind, the HUD faces, context menus, the area chart, header buttons, toast rows and hover states, plus a Source dropdown to view the EllesmereUI skin.<br>- Made the skin picker's eye open the showroom itself and removed the Sample controls settings page.<br>- Fixed the showroom opening at opacity 0, its saved position after a drag, and a clash with another addon's /st command. |

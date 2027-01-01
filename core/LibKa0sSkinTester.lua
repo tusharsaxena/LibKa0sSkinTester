@@ -8,7 +8,7 @@ local addonName, NS = ...
 local Tester = LibStub("AceAddon-3.0"):NewAddon(NS, addonName,
     "AceConsole-3.0", "AceEvent-3.0", "AceTimer-3.0")
 NS.addon = Tester
-Tester.VERSION = "2.2.0"
+Tester.VERSION = "2.3.0"
 
 -- AceConsole's embed stamped its own :Print over NS.Print; reclaim the name for the one tagged
 -- printer (core/CoreSetup.lua), the same function object NS.Util.print holds (architecture-§2).
@@ -51,7 +51,7 @@ end
 -- A profile switch rewrites no row, so its one line is written here (debug-logging-§10). A method,
 -- so a test can call it with AceDB's real arguments (event, db, newProfileKey).
 function Tester:OnProfileChanged(_, _, key)
-    NS.Debug("Profile", "switched to '%s'", tostring(key or self.db:GetCurrentProfile()))
+    NS.Debug("Profile", "switched to '%s'", key or self.db:GetCurrentProfile())
     reloadProfile(self)
 end
 
@@ -147,7 +147,9 @@ end
 
 -- ── the stand-down (slash-commands-§7) ───────────────────────────────────────────────────────
 --
--- DISABLED MEANS THE ADDON IS NOT RUNNING. The tester registers no game event and runs no timer, so
+-- DISABLED MEANS THE ADDON IS NOT RUNNING. The tester registers no game event, and its showroom
+-- arms no timer of its own. LibKa0s arms one there, the save box sample's two seconds of "just saved"
+-- (modules/ShowroomControls.lua): it cannot be canceled, and it finds the window hidden and stops. So
 -- going down is the showroom closing and refusing to open (modules/Showroom.lua), and the first-run
 -- skin picker taken down without marking the profile seen (settings/Panel.lua), and nothing else.
 -- What survives is SETUP: the chat command and dispatcher, the settings category, the AceDB handle

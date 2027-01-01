@@ -1,7 +1,9 @@
 local addonName, NS = ...
 -- modules/ShowroomOverlays.lua — the Overlays section: a tooltip on hover (a frame of this addon's,
--- never GameTooltip, in tooltip.* with its lines in gtip.*), a standing menu, a confirm popup as a miniature (a plain frame painted
--- Shell and Button, never a StaticPopup), the library's test strip, the fades beside an unfaded twin,
+-- never GameTooltip, in tooltip.* with its lines in gtip.*), a second one holding the block Ka0s addons
+-- add to a game tooltip (LibKa0s-TooltipBlock-1.0), a standing menu, a confirm popup as a miniature (a plain frame painted
+-- Shell and Button, never a StaticPopup), the library's test strip, the same mode word on two folded
+-- title bars (W.Fold's marker), the fades beside an unfaded twin,
 -- an icon border and a bar fill, a small mark on a texture (S.Mark) and in a line (S.MarkText), game
 -- icon art in a line (W.IconText, cropped 0.08), and the
 -- hot state: marks at rest and hot, by a heading, and the list washes striped, hovered and both.
@@ -79,6 +81,49 @@ local function hoverTooltip(cell, paint)
     return btn
 end
 
+-- The block every Ka0s addon adds to a game tooltip, as LibKa0s-TooltipBlock-1.0 writes it: the separator
+-- and title of block:Header, one line per role of its table, the key hint of block:Hint. The frame is a
+-- GameTooltip of this addon's own in the client's art, as the game's is, and never the game's: only the
+-- block's lines follow the skin. Made on the first hover and written afresh on each, so a skin change
+-- needs no redraw.
+local BLOCK_TIP = "LibKa0sSkinTesterSampleBlockTip"
+local BLOCK_LINES = {}
+for i, role in ipairs({ "heading", "group", "row", "subrow", "rate", "note" }) do
+    BLOCK_LINES[i] = { role = role, left = "Role: " .. role, right = "its value" }
+end
+local blockTip
+
+local function blockLibrary()
+    local Block = LibStub and LibStub("LibKa0s-TooltipBlock-1.0", true)
+    return Block and type(Block.NewBlock) == "function" and type(Block.ROLES) == "table" and Block or nil
+end
+
+local function writeBlock(tip, block)
+    tip:ClearLines()
+    tip:AddLine("A tooltip of the game's")
+    block:Header(tip, "Sample addon: a block")
+    block:AppendRoles(tip, BLOCK_LINES)
+    block:Hint(tip, ("%s: what the key does"):format(block:RoleText("hint-key", "Shift-click")))
+end
+
+local function hoverBlockTip(g, paint)
+    local Block = blockLibrary()
+    if not Block then return nil end
+    local block = Block.NewBlock{ name = addonName .. ".Sample", owner = addonName }
+    local btn = R.SampleButton(g:Add(120, 24, "Addon block in a tooltip (hover)"), 120, 24, "Hover me")
+    btn:SetPoint("TOPLEFT")
+    paint("Button", btn)
+    btn:SetScript("OnEnter", function(self)
+        blockTip = blockTip or CreateFrame("GameTooltip", BLOCK_TIP, UIParent, "GameTooltipTemplate")
+        blockTip:SetOwner(self, "ANCHOR_NONE")
+        writeBlock(blockTip, block)
+        blockTip:Show()
+        placeTip(blockTip, self)
+    end)
+    btn:SetScript("OnLeave", function() if blockTip then blockTip:Hide() end end)
+    return btn
+end
+
 local function standingMenu(cell, paint)
     local menu = boxed(cell, 140, 66)
     menu:SetPoint("TOPLEFT")
@@ -124,6 +169,31 @@ local function testStrip(cell, paint)
     strip:SetWidth(260)
     strip:Show()
     paint("Strip", strip, { kind = "test" })
+end
+
+-- A folded window hides its strip, so its title bar carries the mode's word instead (preview-mode, *A
+-- minimized window keeps a marker*). Two small bars, folded for good, whose words the library's own
+-- W.Fold writes after the title: TEST MODE in `strip.test`, SIM in `strip.sim`, both in the title's font.
+local FOLDED_W, FOLDED_H, FOLDED_GAP = 200, 24, 10
+
+local function foldedBar(cell, W, i, kind, paint)
+    local bar = boxed(cell, FOLDED_W, FOLDED_H)
+    bar:SetPoint("LEFT", cell, "LEFT", (i - 1) * (FOLDED_W + FOLDED_GAP), 0)
+    bar.title = bar:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    bar.title:SetPoint("LEFT", bar, "LEFT", 8, 0)
+    bar.title:SetText("A window")
+    paint("TitleBar", bar, { text = bar.title })
+    bar.fold = W.Fold(bar, { header = FOLDED_H, owner = addonName, get = function() return true end,
+        marker = { mode = function() return kind end, anchor = bar.title } })
+    bar.fold:Apply()
+    return bar
+end
+
+local function foldedBars(g, paint)
+    local W = widgets()
+    if not (W and type(W.Fold) == "function") then return nil end
+    local cell = g:Add(FOLDED_W * 2 + FOLDED_GAP, FOLDED_H, "Folded windows in test and sim mode (W.Fold)")
+    return { test = foldedBar(cell, W, 1, "test", paint), sim = foldedBar(cell, W, 2, "sim", paint) }
 end
 
 -- S.Mark tints on its own after a skin change; a string cannot be repainted, so MarkText is written
@@ -206,9 +276,11 @@ R.AddSection("overlays", L["Overlays"], function(body, paint)
     local g = R.Grid(body)
 
     body.tipButton = hoverTooltip(g:Add(120, 24, "Tooltip (hover)"), paint)
+    body.blockTipButton = hoverBlockTip(g, paint)
     standingMenu(g:Add(140, 66, "MenuFrame"), paint)
     body.confirmPopup = confirmPopup(g:Add(220, 80, "Confirm popup (Shell, Header + Button)"), paint)
     testStrip(g:Add(260, 18, "TestStrip (the library's)"), paint)
+    body.foldedBars = foldedBars(g, paint)
 
     local fades = g:Add(250, 24, "FadeRegions (left) beside stock")
     local faded = R.SampleButton(fades, 120, 24, "Faded", "UIPanelButtonTemplate")

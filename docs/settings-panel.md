@@ -17,7 +17,8 @@ login; each page's body builds on its first show.
   - **Master controls**, composed by the library: Enable Skin Tester; Master scale and Master
     opacity (the showroom's; at 0 it closes the showroom and keeps it shut); Debug console and Minimap button; Reset position and Reset all
     settings. No Lock frame, Test mode or General visibility, because the showroom is a window the
-    player opens, not a positionable display. No Sim mode box either: the library draws it only
+    player opens and it holds nothing but samples, so it is its own preview (`docs/ARCHITECTURE.md`,
+    Documented deviations). No Sim mode box either: the library draws it only
     for a host that passes `isSimMode` and `toggleSim` (OptionsCompose minor 19), and this addon
     has no simulation (PANEL-19).
   - **Window** (options-ui-§24; FF-2, LibKa0s#98), the library's rows from `O.FadeRows{ base =
@@ -65,11 +66,12 @@ as that fourth argument's `outline`, which writes `skin.outline`; its row's `onC
 
 ## The first-run skin picker
 
-The library's `O.SkinPicker` (OptionsSkinPicker minor 11), shown by `NS.MaybeShowSkinPicker`
-(settings/Panel.lua) while the profile's `skin.pickerSeen` is false: once from `OnEnable`, after the
-stored skin is applied, and after every profile switch, copy or reset. The addon never asks for it
-while disabled or in combat; it registers no game event, so a trigger in combat is skipped and the
-next one asks again. A picker waiting behind another addon's shows when that one closes, but never
+The library's `O.SkinPicker`, shown by `NS.MaybeShowSkinPicker` (settings/Panel.lua) while the
+profile's `skin.pickerSeen` is false: once after login, and after every profile switch, copy or reset.
+The login showing is queued, not immediate: `OnEnable` calls `NS.QueueSkinPicker`, which hands it to
+LibKa0s-Stepper-1.0's idle queue (about five seconds after PLAYER_ENTERING_WORLD, out of combat). The
+addon never asks for it while disabled, during a performance capture or in combat; it registers no game event, so a profile event in
+combat is skipped and the next one asks again. A picker waiting behind another addon's shows when that one closes, but never
 mid-combat: the close control and Escape still work in combat, and a close there leaves the queue
 waiting until combat ends (the library parks it on its end-of-combat frame, PK-03), when this one
 shows (PICKER-16). The waiting entry is not checked against `enabled` or `skin.pickerSeen` again,
@@ -77,7 +79,8 @@ which is safe because the stand-down and every profile event take it out of the 
 
 `/st skin` and the showroom's "Show the picker" button show the same window on demand, whatever
 `skin.pickerSeen` says (`NS.RunSkinVerb`, the library's `O.SkinVerb`). In combat `/st skin` shows
-nothing and prints a gray line on every call; while the addon is disabled the dispatcher refuses it.
+nothing and prints a gray line on every call; while the addon is disabled, or a performance capture is
+running, it is refused in one line. The launcher's Open skin selector is refused the same way.
 
 The window sits with its center 75% of the way up the screen, clear of the middle, at DIALOG
 strata and raised after it opens the showroom and after the eye runs, so the showroom does not cover it. It holds the title "Choose a skin", the addon's label on a line of its own, a
@@ -144,3 +147,21 @@ Enabled and Show window (the skin showroom), then the actions Open settings and 
 `openSkinPicker` and the addon is a registered skin owner, LibKa0s-Launcher minor 6, SF-F2). Show
 window and Open skin selector gray while the addon is disabled. The Show window binding is set under Options -> Keybindings ->
 Ka0s Skin Tester, or on General -> Keybindings here.
+
+## Fixed by design
+
+What a player can see or the addon decides, and no setting changes (`options-ui-§27`). When a row's
+*Re-open when* happens, the next settings review asks about it again. Color and texture literals are
+listed in `tests/run.lua` (`Kit.skinValues`) instead.
+
+| Element | Where | Fixed value | Why | Re-open when | Ruled |
+|---|---|---|---|---|---|
+| Showroom window size | `modules/Showroom.lua` (`WIDTH`, `HEIGHT`) | 960 by 640 px | The skin cards fill the width, and every section lays its samples out once for it. A narrower window would cut them off. Master scale resizes the whole window | a skin is added and the cards no longer fit, or a sample needs more room than the window has | 2026-12-31, `settings/2026-12-30` |
+| Showroom layer | `core/Constants.lua` (`LAYERS`) | Medium | It has to sit under the settings panel, so a skin can be picked on the Skin tab with the showroom beside it | the showroom is seen covering, or covered by, a window it is used with | 2026-12-31, `settings/2026-12-30` |
+| Which sections and samples the showroom shows | `modules/Showroom*.lua` | all twelve sections | It exists to show everything a skin paints, and a hidden section would hide a skin defect | the list is too long to scroll through to a section | 2026-12-31, `settings/2026-12-30` |
+| Card size, sample sizes, gaps, sample text and the 35% hover highlight | `modules/Selector.lua` (`CARD_W`, `CARD_H`), `modules/Showroom*.lua` | as typed in each file | Geometry and sample data inside one window. Skins can only be compared when the sample stays the same | a sample's text is cut off in some skin | 2026-12-31, `settings/2026-12-30` |
+| Distance one mouse-wheel notch scrolls | `modules/Showroom.lua` (`SCROLL_STEP`) | 60 px | The scrollbar already gives any speed, and the value has no meaning outside this list | a player finds the list slow or jumpy to scroll | 2026-12-31, `settings/2026-12-30` |
+| Which sections are built and repainted | `modules/Showroom.lua` (`CULL_MARGIN`, `buildSections`) | those in view, with 16 px of slack | It keeps opening and skin changes inside the frame budget. Another value only brings a hitch back | a section is seen empty or in the old skin as it scrolls in | 2026-12-31, `settings/2026-12-30` |
+| The first-run skin picker, and that it opens the showroom | `settings/Panel.lua` | once per profile, after login | The standard asks for it once per profile. A switch for it could only be reached after it had shown | the picker shows more than once on a profile, or the standard makes it optional | 2026-12-31, `settings/2026-12-30` |
+| What `/st widths` measures | `modules/ShowroomFonts.lua` | three lines of text, against Ka0s Default | The numbers can be compared between skins and between days only while the text is the same | a font needs letters the three lines do not have | 2026-12-31, `settings/2026-12-30` |
+| Which chat lines the addon prints | `settings/Slash.lua`, `modules/Showroom.lua`, `core/SkinSetup.lua` | one line per act | Each answers something the player did or says why nothing happened | a line is added that prints without the player doing something | 2026-12-31, `settings/2026-12-30` |

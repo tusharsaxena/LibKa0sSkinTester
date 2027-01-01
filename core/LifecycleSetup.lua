@@ -28,12 +28,13 @@ end
 
 --- The one refusal helper: the line a stood-down feature prints, or nil while standing up. The
 --- `disabled` hold answers the dispatcher's own disabled line; the `perf` hold alone answers the
---- capture line, never the disabled one (slash-commands-§7, Which refusal, by hold).
+--- capture line, never the disabled one (slash-commands-§7, Which refusal, by hold). The second answer
+--- is the same reason in the debug trace's words (debug-logging-§8).
 function NS.StandDownRefusal()
     local latch = NS.Lifecycle
     if latch == nil or latch:IsDown() ~= true then return nil end
-    if latch:IsHeld(NS.HOLD_DISABLED) then return NS.SlashCommands:DisabledLine() end
-    return NS.L["Not available during a performance capture."]
+    if latch:IsHeld(NS.HOLD_DISABLED) then return NS.SlashCommands:DisabledLine(), "switched off" end
+    return NS.L["Not available during a performance capture."], "a performance capture is running"
 end
 
 if not lib then

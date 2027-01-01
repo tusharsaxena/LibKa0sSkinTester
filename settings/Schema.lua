@@ -318,12 +318,19 @@ end
 -- options-ui-§1's route (b), so on a library-absent load the row-less `enabled` is refused here and
 -- settings/Slash.lua's enable and disable verbs print the library-absent line instead
 -- (docs/ARCHITECTURE.md, Documented deviations).
+--
+-- `format` gives the `[Set]` line words where the stored value has none: an empty font or texture is
+-- "use the skin's own".
+local OWN_WHEN_EMPTY = { ["skin.font"] = true, ["skin.texture"] = true }
 local S = Settings.SchemaLib:New{
     rows         = Schema,
     resolveRoot  = function() return LibKa0sSkinTester.db and LibKa0sSkinTester.db.profile, 1 end,
     announce     = function() Helpers.RefreshAll() end,
     debug        = function(tag, fmt, ...) NS.Debug(tag, fmt, ...) end,
     debugEnabled = function() return NS.State.debug == true end,
+    format       = function(row, value)
+        if value == "" and OWN_WHEN_EMPTY[row.path] then return "(the skin's own)" end
+    end,
     print        = pout,
     resetExempt  = { [MINIMAP_PATH] = true },
 }

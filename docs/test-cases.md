@@ -23,7 +23,7 @@ Total.
 - harness: the addon's AceTimer handles are the kit's, on the kit's queue
 - events: the [Init] summary carries no rejected clause when every name registered
 
-### test_libka0s.lua (58)
+### test_libka0s.lua (40)
 
 - libka0s: every vendored major registers under LibStub
 - libka0s: MODULES names every file of every major, at a positive integer minor
@@ -58,6 +58,16 @@ Total.
 - slash: `toggle` survived the adoption, through the descriptor's parse adapter
 - slash: the descriptor's L overrides exactly one string and nothing else
 - slash: every user-visible CLI string resolves to prose, not to its own key
+- libka0s: no seam re-spells the refusal line (slash-commands-§7)
+- libka0s: the Master controls hook is keyed off the library's constant, not a copy of it
+- libka0s: the L-trap matcher flags the table and the `or` spelling, not the `and` one
+- libka0s: no seam file hands a descriptor this addon's locale table (the L trap)
+- libka0s: Core has no STRINGS and reads no descriptor L (tripwire)
+- libka0s: Options reads no descriptor L (tripwire)
+- locale: every key enUS.lua defines has a reader
+
+### test_libka0s_degraded.lua (18)
+
 - degraded: the addon loads with LibKa0s absent
 - degraded: the facade draws HudFont and answers MarkText, with no skin to read (LibKa0s v1.85.0)
 - degraded: the cause clause is published on BOTH paths
@@ -74,15 +84,8 @@ Total.
 - degraded: the settings panel explains itself once at load and once per config
 - degraded: a bare /st runs `config`, as the library's dispatcher does
 - degraded: `/st debug on` still moves the flag and explains the missing window ONCE
-- libka0s: no seam re-spells the refusal line (slash-commands-§7)
 - degraded: the Slash stub's DisabledLine uses the library's DISABLED_LINE_FORMAT bytes
 - degraded: the Slash stub's PerfHeldLine answers the library's PERF_HELD_LINE bytes
-- libka0s: the Master controls hook is keyed off the library's constant, not a copy of it
-- libka0s: the L-trap matcher flags the table and the `or` spelling, not the `and` one
-- libka0s: no seam file hands a descriptor this addon's locale table (the L trap)
-- libka0s: Core has no STRINGS and reads no descriptor L (tripwire)
-- libka0s: Options reads no descriptor L (tripwire)
-- locale: every key enUS.lua defines has a reader
 
 ### test_surface_parity.lua (9)
 
@@ -274,7 +277,7 @@ Total.
 - skin default: a fresh profile stores and wears the client's default skin
 - skin default: Reset puts the profile back on the client's default skin
 
-### test_showroom.lua (58)
+### test_showroom.lua (41)
 
 - showroom: a section build that raises leaves a captioned gap, and the rest of the window builds
 - showroom: the window is painted through the wrapper
@@ -308,11 +311,20 @@ Total.
 - IR-R icon: Overlays' framed icon is cropped exactly Core's ICON_CROP (0.08), before and after a switch
 - IR-R icon: the IconText line draws game icon markup cropped 8..92 on a 100 grid
 - a5: the slider's own track is handed over and a selected nav entry has a fill to tint
-- a5: the window's title bar stands at title.height
-- R4-ST4: title.bg is one layer, the bar's, and stays one through a skin switch
 - a5: the scrollbar stands at scroll.width
 - a5: every readout line is painted body text
 - a5: the BarStyle sample's fill is colored from the skin
+- FB-ST-01: a disabled primary sample looks like the Disabled sample, in every skin
+- PL-R-ST: the SearchBox samples show the hint empty and the clear mark with text
+- LKST-16: at opacity 0 the showroom closes and refuses to open, so it is never invisible but mouse-live
+- LKST-16: the opacity refusal names the row and the tab that raise it
+- LKST-20: a showroom drag clears the client's user-placed flag
+- LKST-20: a saved place keeps its screen point when the Master scale changes
+
+### test_showroom_chrome.lua (18)
+
+- a5: the window's title bar stands at title.height
+- R4-ST4: title.bg is one layer, the bar's, and stays one through a skin switch
 - R5-RV: the showroom's title bar, title and close sit on S.Band in every skin
 - R5-WIN: the confirm popup's one band carries its question on its middle, in every skin
 - R5-WIN: the showroom's body sits 6 px in from its title bar and footer, as LootHistory's content
@@ -328,12 +340,7 @@ Total.
 - AD-86-ST: the settings mark opens this addon's settings, and the showroom stays shown
 - AD-86-ST: the settings mark says Open settings, rests in icon.tint and lights text.link, in every skin
 - AD-86-ST: with no library widgets the close alone, on the bar's right
-- FB-ST-01: a disabled primary sample looks like the Disabled sample, in every skin
-- PL-R-ST: the SearchBox samples show the hint empty and the clear mark with text
-- LKST-16: at opacity 0 the showroom closes and refuses to open, so it is never invisible but mouse-live
-- LKST-20: a showroom drag clears the client's user-placed flag
-- LKST-20: a saved place keeps its screen point when the Master scale changes
-- showroom: the title bar reads Skin Tester — Skin showroom, never the Ka0s brand
+- showroom: the title bar reads Skin Tester · Skin showroom, never the Ka0s brand
 
 ### test_showroom_coverage.lua (6)
 
@@ -343,6 +350,24 @@ Total.
 - showroom: the sections build without the library's widgets
 - showroom: the slider sample is visible under Ka0s Default
 - showroom: the slider sample's parts start in the worn skin's slider tokens
+
+### test_showroom_savebox.lua (3)
+
+- save box: the Controls section shows one in each of its four states, wearing the skin
+- save box: the just saved sample stays green while on screen, and rests out of sight
+- save box: a library without one leaves a label in each cell and the section whole
+
+### test_showroom_samples.lua (9)
+
+- SKT-15: the Card sample is a text card, never a figure over its label
+- SKT-15: the figure box is the skin's own Card, its label over a larger figure
+- SKT-15: the figure box reads text.muted and text.highlight, in every skin
+- TS-1: the folded title bars show TEST MODE and SIM through the library's own fold
+- TS-1: each word is in the title's font and its strip's color, in every skin
+- TS-1: a library with no fold leaves the section building, without the samples
+- TS-2: the block tooltip draws a separator, its title, a line per role and the key hint
+- TS-2: a hover after a skin change draws the new skin's colors, and leaving hides it
+- TS-2: a library with no tooltip block leaves the section building, without the sample
 
 ### test_showroom_dropdowns.lua (10)
 
@@ -357,7 +382,7 @@ Total.
 - controls: the Blizzard dropdown's menu offers both choices and marks the pick
 - controls: a client without the Blizzard template shows a label in its cell
 
-### test_showroom_values.lua (16)
+### test_showroom_values.lua (18)
 
 - values: every getter is displayed
 - values: every sem token has a line
@@ -375,6 +400,8 @@ Total.
 - values: BarBorder defers to the stored three under None and a real style wins
 - values: without the skin engine BarBorder answers the stored three
 - values: the GetFont line draws in text.body, at 14 px, under the window's From skin flags (SD-SK-ST.3)
+- values: the text colors group lists every text.* token in the schema
+- values: each text color line wears its own color, and follows a skin change
 
 ### test_showroom_textures.lua (8)
 
@@ -506,7 +533,7 @@ Total.
 - fade: with the fade off the showroom shows and hides at once
 - fade: an opacity change while shown is the fader's resting alpha, kept through the next fade
 
-### test_showroom_stepped.lua (14)
+### test_showroom_stepped.lua (16)
 
 - stepped open: without C_Timer.NewTimer every section builds in the open (the degradation)
 - stepped open: the first open builds the first view's sections and leaves the rest pending
@@ -521,6 +548,8 @@ Total.
 - cull: a section's redraw is owed while it is out of view and runs as it scrolls in
 - cull: R.SetCull(false) shows every section; on again culls to the view
 - stepped open: a hide cancels the build; the next open goes on from where it stopped
+- stepped open: Escape cancels the build too; the next open goes on from where it stopped
+- stepped open: hiding the whole interface does not stop the build of an open showroom
 - cull: the shared menu closes at the skin change, never later as Library widgets scrolls in
 
 ### test_perf_buckets.lua (4)
@@ -766,7 +795,7 @@ Total.
 - keybinds: in combat the tab refuses, and no binding is written or saved
 - RV124A-ST: the suites hand Kit.keybindThroughTab their mock, never the kit's private field
 
-### test_lifecycle.lua (18)
+### test_lifecycle.lua (19)
 
 - lifecycle: the addon exposes no public global (WhatGroup WG-01)
 - lifecycle: NS IS the addon object (AceAddon mixes into the namespace)
@@ -784,6 +813,7 @@ Total.
 - lifecycle: a login taken in combat registers the panel at combat end
 - lifecycle: /st reset <path> resets one setting, with no confirmation
 - lifecycle: a bare /st reset explains the change rather than resetting or erroring
+- lifecycle: a bare /st reset names the page whose Defaults button resets everything
 - lifecycle: /st resetall asks for confirmation rather than resetting outright
 - lifecycle: /st resetall and the Defaults button share one OnAccept body
 
@@ -827,6 +857,44 @@ Total.
 - debuglog: a caught error logged while debug was off is still logged once it is on
 - debuglog: neither the console nor its copy window draws a line under its title (R4-SEP)
 
+### test_debug_showroom.lua (17)
+
+- debug off: a profile switch turns no name into text (DC-1)
+- debug off: the showroom's first open hands its timer no text (DC-1)
+- debug off: the stepped build's forwarder turns nothing into text (DC-1)
+- debug: a refused open names its reason, one line each (DC-2)
+- debug: a `/st show` the dispatcher refuses gets no second line (DC-2)
+- debug: a section that failed with logging off is said once logging is on, once (DC-4)
+- debug: with logging on a failed section writes its line as it fails (DC-4)
+- debug: the report names a failed section, and the window's caption points at it (DC-4)
+- debug: the report has no failed-sections line when none failed (DC-4)
+- debug: a redraw names the skin worn (DC-5)
+- debug: a change under a closed window is one held line, and the open flushes it (DC-5)
+- debug: Escape leaves its own line, and every other close keeps its one (DC-7)
+- debug: a close that fades out is one line, and Escape during the fade adds none (DC-7)
+- debug: a pick that changed the skin writes no [Selector] line; one that did not writes one (DC-10)
+- debug: a template this client lacks is named once, held until logging is on (DC-11)
+- debug: a client without AceGUI is one line, not one a sample (DC-11)
+- debug: a client with everything names nothing missing (DC-11)
+
+### test_debug_skin.lua (15)
+
+- debug: EllesmereUI chosen and not painting names what is missing, once (DC-3)
+- debug: the report says why EllesmereUI does not paint, and only under that source (DC-3)
+- debug: the report asks for no reload while EllesmereUI has painted (DC-3)
+- debug: a stored skin no library carries names the skin worn instead (DC-3)
+- debug: a font or texture that is not installed is named, in the log and the report (DC-3)
+- debug: a skin change that waits for a reload says so (DC-3)
+- debug: the library's own skin lines reach the log, held until logging is on (DC-3)
+- debug off: the skin's checks read nothing and build nothing (DC-3)
+- debug: the picker says it was shown, by which route, and that the addon took it down (DC-6)
+- debug: a picker that does not show says why (DC-6)
+- debug: a picker behind another addon's says it is queued, and that it was taken out (DC-6)
+- debug: the player's own close is not the addon's (DC-6)
+- debug: /st owned by another addon is held for the log and named in the report (DC-8)
+- debug: a bare /st reset and a client with no settings page name their refusal (DC-8)
+- debug: a font or texture set back to the skin's own reads in words (DC-9)
+
 ### test_library_lines.lua (8)
 
 - library lines: an unknown verb writes the library's [Cmd] refusal, once
@@ -867,7 +935,7 @@ Total.
 
 - every evidence id the register cites is assigned by its bundle in docs/audits/ or docs/reviews/
 
-### test_disabled.lua (22)
+### test_disabled.lua (25)
 
 - disabled 1: enabled, the addon holds NO registration, and that is pinned
 - disabled 1: the baseline snapshots T_on and F_on, and F_on holds both of the addon's windows
@@ -880,6 +948,9 @@ Total.
 - disabled 7: every reserved verb answers normally, and the bare /st opens the panel
 - disabled 7: every verb in COMMANDS gives its normal answer or exactly one refusal line
 - disabled 7: the feature verb answers exactly one refusal line by hold, and writes nothing
+- disabled 7: under the perf hold every feature verb answers the capture line and does nothing else
+- disabled 7: the routes past the dispatcher refuse under the perf hold too
+- disabled 7: a profile switch during a capture does not bring the first-run picker up
 - disabled 8: left-click opens the panel; right-click's menu grays Show window
 - disabled 8: the Show window key press refuses by hold: the disabled line, then the perf line
 - disabled 8: under the perf hold alone the launcher still reads Enabled, as the panel does
@@ -968,7 +1039,7 @@ Total.
 - skin values: no typed value outside the kit's categories and the host's rows
 - skin values: the check is falsifiable, a planted value of each shape is reported
 
-### test_skin_switch.lua (251)
+### test_skin_switch.lua (265)
 
 - skin switch: the check is falsifiable, a surface that redraws a literal is reported
 - skin switch: the check is falsifiable, a bar whose texture never moves is reported
@@ -1012,6 +1083,14 @@ Total.
 - skin switch: controls: EditBox (SearchBox, with text and its clear mark) changes with the Scope ignored
 - skin switch: controls: PageButton (prev, next) changes
 - skin switch: controls: PageButton (prev, next) changes with the Scope ignored
+- skin switch: controls: SaveBox (empty) changes
+- skin switch: controls: SaveBox (empty) changes with the Scope ignored
+- skin switch: controls: SaveBox (just saved) changes
+- skin switch: controls: SaveBox (just saved) changes with the Scope ignored
+- skin switch: controls: SaveBox (saved) changes
+- skin switch: controls: SaveBox (saved) changes with the Scope ignored
+- skin switch: controls: SaveBox (unsaved) changes
+- skin switch: controls: SaveBox (unsaved) changes with the Scope ignored
 - skin switch: controls: Slider changes
 - skin switch: controls: Slider changes with the Scope ignored
 - skin switch: controls: SquareIcon (crop) + IconBorder changes
@@ -1067,6 +1146,8 @@ Total.
 - skin switch: panels: Drawer (closed) changes with the Scope ignored
 - skin switch: panels: Drawer (open, set) changes
 - skin switch: panels: Drawer (open, set) changes with the Scope ignored
+- skin switch: panels: Figure box changes
+- skin switch: panels: Figure box changes with the Scope ignored
 - skin switch: panels: Inset changes
 - skin switch: panels: Inset changes with the Scope ignored
 - skin switch: panels: NavItem changes
@@ -1081,12 +1162,16 @@ Total.
 - skin switch: panels: Strip (test) changes with the Scope ignored
 - skin switch: overlays: the title changes
 - skin switch: overlays: the title changes with the Scope ignored
+- skin switch: overlays: Addon block in a tooltip (hover) changes
+- skin switch: overlays: Addon block in a tooltip (hover) changes with the Scope ignored
 - skin switch: overlays: ApplyBarFill changes
 - skin switch: overlays: ApplyBarFill changes with the Scope ignored
 - skin switch: overlays: Confirm popup (Shell, Header + Button) changes
 - skin switch: overlays: Confirm popup (Shell, Header + Button) changes with the Scope ignored
 - skin switch: overlays: FadeRegions (left) beside stock changes
 - skin switch: overlays: FadeRegions (left) beside stock changes with the Scope ignored
+- skin switch: overlays: Folded windows in test and sim mode (W.Fold) changes
+- skin switch: overlays: Folded windows in test and sim mode (W.Fold) changes with the Scope ignored
 - skin switch: overlays: Hot: mark rest, hot; at text.heading, hot; ListRow stripe, hover, both changes
 - skin switch: overlays: Hot: mark rest, hot; at text.heading, hot; ListRow stripe, hover, both changes with the Scope ignored
 - skin switch: overlays: IconBorder, fromSkin changes
@@ -1244,7 +1329,8 @@ Total.
 | Suite | Cases |
 |-------|------:|
 | test_harness.lua | 12 |
-| test_libka0s.lua | 58 |
+| test_libka0s.lua | 40 |
+| test_libka0s_degraded.lua | 18 |
 | test_surface_parity.lua | 9 |
 | test_mediasetup.lua | 13 |
 | test_envsetup.lua | 9 |
@@ -1254,10 +1340,13 @@ Total.
 | test_slash.lua | 24 |
 | test_selector.lua | 14 |
 | test_skin_default.lua | 2 |
-| test_showroom.lua | 58 |
+| test_showroom.lua | 41 |
+| test_showroom_chrome.lua | 18 |
 | test_showroom_coverage.lua | 6 |
+| test_showroom_savebox.lua | 3 |
+| test_showroom_samples.lua | 9 |
 | test_showroom_dropdowns.lua | 10 |
-| test_showroom_values.lua | 16 |
+| test_showroom_values.lua | 18 |
 | test_showroom_textures.lua | 8 |
 | test_showroom_owner.lua | 11 |
 | test_showroom_fonts.lua | 16 |
@@ -1265,7 +1354,7 @@ Total.
 | test_showroom_widgets.lua | 33 |
 | test_showroom_fold.lua | 16 |
 | test_showroom_fade.lua | 13 |
-| test_showroom_stepped.lua | 14 |
+| test_showroom_stepped.lua | 16 |
 | test_perf_buckets.lua | 4 |
 | test_menu_selected.lua | 4 |
 | test_sample_names.lua | 4 |
@@ -1280,14 +1369,16 @@ Total.
 | test_launcher.lua | 36 |
 | test_launcher_skin_entry.lua | 1 |
 | test_keybinds.lua | 9 |
-| test_lifecycle.lua | 18 |
+| test_lifecycle.lua | 19 |
 | test_debuglog.lua | 37 |
+| test_debug_showroom.lua | 17 |
+| test_debug_skin.lua | 15 |
 | test_library_lines.lua | 8 |
 | test_docmap.lua | 1 |
 | test_lintconfig.lua | 6 |
 | test_doc_structure.lua | 9 |
 | test_register.lua | 1 |
-| test_disabled.lua | 22 |
+| test_disabled.lua | 25 |
 | test_vendor_sync.lua | 3 |
 | test_eol.lua | 2 |
 | test_prose.lua | 16 |
@@ -1295,9 +1386,9 @@ Total.
 | test_diagnostics_contract.lua | 8 |
 | test_lizard_sighted.lua | 9 |
 | test_skin_values.lua | 3 |
-| test_skin_switch.lua | 251 |
+| test_skin_switch.lua | 265 |
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1062** |
+| **Total** | **1129** |

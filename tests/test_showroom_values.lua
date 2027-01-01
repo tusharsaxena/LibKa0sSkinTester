@@ -268,3 +268,39 @@ test("values: the GetFont line draws in text.body, at 14 px, under the window's 
     assertEqual(font[3], "OUTLINE", "All text: Ka0s Default's window outline, live")
     Skin:SetOutline(OWNER, "hud")
 end)
+
+test("values: the text colors group lists every text.* token in the schema", function()
+    -- TS-3 of docs/test-sim/2026-12-30. red under: a text token left out, or one the library adds
+    -- that a hand-written list misses.
+    local NS, mock = opened()
+    local Skin, want = mock.LibStub("LibKa0s-Skin-1.0"), 0
+    assertEqual(NS.Values.heads.text:GetText(), "Text colors (text.*)")
+    for _, entry in ipairs(Skin.SCHEMA) do
+        if entry.name:find("^text%.") then
+            want = want + 1
+            assertTrue(NS.Values.texts[entry.name] ~= nil, entry.name .. " has a line")
+        end
+    end
+    local n = 0
+    for _ in pairs(NS.Values.texts) do n = n + 1 end
+    assertEqual(n, want, "one line per text color, and nothing else")
+    for _, key in ipairs({ "value", "bodyAlt", "highlight", "subtle", "faint", "strong", "command" }) do
+        assertTrue(NS.Values.texts["text." .. key] ~= nil, "text." .. key .. ", which no sample showed")
+    end
+end)
+
+test("values: each text color line wears its own color, and follows a skin change", function()
+    local NS, mock = opened()
+    local Skin = mock.LibStub("LibKa0s-Skin-1.0")
+    for _, skin in ipairs({ "ka0s", "obsidian" }) do
+        NS.Selector.Pick(skin)
+        for key, line in pairs(NS.Values.texts) do
+            local r, g, b = Skin:Color(OWNER, key)
+            assertTrue(r ~= nil, skin .. " resolves " .. key)
+            assertEqual(line.text:GetText(), key)
+            local got, sw = mock.__paint(line.text).textColor, mock.__paint(line.swatch).color
+            assertTrue(near(got[1], r) and near(got[2], g) and near(got[3], b), skin .. ": " .. key .. "'s label")
+            assertTrue(near(sw[1], r) and near(sw[2], g) and near(sw[3], b), skin .. ": " .. key .. "'s swatch")
+        end
+    end
+end)

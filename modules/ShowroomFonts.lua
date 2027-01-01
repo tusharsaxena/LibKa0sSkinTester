@@ -162,8 +162,14 @@ function F.Lines() return linesFor(F.Measure()) end
 --- `/st widths`: a report (LibKa0s#79, the owner's routing ruling of 2026-11-08). The lines go to
 --- the debug console through D:Report, ungated, which reveals the console and prints one chat
 --- pointer; without the skin engine there is nothing to measure, and that one line is an error,
---- so it stays in chat and nothing is written. Returns the lines measured.
+--- so it stays in chat and nothing is written. Refused while stood down (slash-commands-§7), before
+--- anything is measured. Returns the lines measured, none when refused.
 function F.PrintWidths()
+    local refusal = NS.StandDownRefusal()
+    if refusal then
+        NS.Print(refusal)
+        return {}
+    end
     F.Invalidate()
     local rows = F.Rows()
     local out = linesFor(rows)

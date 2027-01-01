@@ -174,6 +174,8 @@ local PICKER_SEEN_PATH = "skin.pickerSeen"
 
 -- True only while the addon itself hides the picker; onClose then records nothing.
 local hostHiding = false
+-- True while the picker is up or queued, so taking down one that is neither writes no line.
+local pickerOut = false
 
 local PICKER_SPEC = {
     owner     = addonName,
@@ -195,6 +197,7 @@ local PICKER_SPEC = {
         isShown  = function() return NS.Showroom.IsShown() end,
     },
     onClose   = function()
+        pickerOut = false
         local S = NS.SchemaRuntime
         if hostHiding or not (S and Tester.db) then return end
         S.Set(PICKER_SEEN_PATH, true)
@@ -209,26 +212,51 @@ local PICKER_SPEC = {
 --- when it is not up.
 function NS.StandDownSkinPicker()
     if type(Helpers.HideSkinPicker) ~= "function" then return end
+    local was = pickerOut
     hostHiding = true
     local ok, err = pcall(Helpers.HideSkinPicker)
-    hostHiding = false
-    if not ok then NS.DebugErrorOnce("Skin", "StandDownSkinPicker", err) end
+    hostHiding, pickerOut = false, false
+    if not ok then
+        NS.DebugErrorOnce("Skin", "StandDownSkinPicker", err)
+    elseif was then
+        NS.Debug("Skin", "picker taken down by the addon")
+    end
+end
+
+--- Notes what asking the library for the picker came to; `route` says who asked. Combat and "no picker
+--- here" under `/st skin` are the library's own [Cfg] lines (debug-logging-§4).
+local function notePicker(win, why, route)
+    pickerOut = pickerOut or win ~= nil or why == "queued"
+    if win ~= nil then
+        NS.Debug("Skin", "picker shown (%s)", route)
+    elseif why == "queued" then
+        NS.Debug("Skin", "picker queued behind another addon's")
+    end
 end
 
 --- Show the skin picker when this profile has not closed it yet. Answers true when it is up, and
 --- false, "queued" when another Ka0s addon's picker is up, or the queue waits out combat, and this
 --- one waits behind it. A profile
---- that has seen it, or a disabled addon, takes down one that is up or queued.
+--- that has seen it, or a stood-down addon (disabled, or measured by a performance capture), takes
+--- down one that is up or queued. A profile a capture skipped is asked at its next login or profile
+--- event (slash-commands-§7).
 function NS.MaybeShowSkinPicker()
     local S, db = NS.SchemaRuntime, Tester.db
     if not (S and db and db.profile) then return false end
-    if S.Get(PICKER_SEEN_PATH) == true or not db.profile.enabled then
+    local seen = S.Get(PICKER_SEEN_PATH) == true
+    if seen or not db.profile.enabled or NS.IsStoodDown() then
         NS.StandDownSkinPicker()
+        local _, why = NS.StandDownRefusal()
+        if why and not seen then NS.Debug("Skin", "picker not shown: %s", why) end
         return false
     end
-    if InCombatLockdown and InCombatLockdown() then return false end
+    if InCombatLockdown and InCombatLockdown() then
+        NS.Debug("Skin", "picker not shown: in combat")
+        return false
+    end
     if type(Helpers.SkinPicker) ~= "function" then return false end
     local win, state = Helpers.SkinPicker(PICKER_SPEC)
+    notePicker(win, state, "first run")
     if win ~= nil then return true end
     return false, state
 end
@@ -261,11 +289,19 @@ end
 --- O.SkinVerb with the spec the first-run start builds, so it shows the picker a new profile shows
 --- whatever skin.pickerSeen says. The library prints its own lines (combat on every call, queued,
 --- unavailable); without LibKa0s the stub answers nil, "absent" and this prints the library-absent
---- line. Answers the picker's frame, or nil and the reason.
+--- line. Refused while stood down, which the launcher's entry and the showroom's button need: they
+--- pass no dispatcher. Answers the picker's frame, or nil and the reason ("suspended" then).
 function NS.RunSkinVerb()
+    local refusal, held = NS.StandDownRefusal()
+    if refusal then
+        NS.Debug("Skin", "picker not shown: %s", held)
+        NS.Print(refusal)
+        return nil, "suspended"
+    end
     local verb = type(Helpers.SkinVerb) == "function" and Helpers.SkinVerb
     local win, why
     if verb then win, why = verb(PICKER_SPEC) else why = "absent" end
+    notePicker(win, why, "/st skin")
     if win == nil and why == "absent" then
         NS.Print(NS.L["%s is unavailable: the LibKa0s library did not load."]:format("/st skin"))
     end
@@ -275,7 +311,7 @@ end
 --- The showroom's "Show the picker" (its Library widgets section): `/st skin`'s act, the same
 --- O.SkinVerb route, not while disabled (the verb's dispatcher gate refuses that; a button has none).
 --- A close marks the profile seen, which it may already be. Answers true when it is up, else false
---- and the library's reason ("combat", "queued", "unavailable").
+--- and the reason ("suspended" under a capture, else the library's "combat", "queued", "unavailable").
 function NS.ShowSkinPicker()
     local db = Tester.db
     if not (db and db.profile and db.profile.enabled) then return false end

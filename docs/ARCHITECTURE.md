@@ -110,8 +110,8 @@ showroom. The settings mark opens this addon's settings through the opener its l
 (`spec.settings` nil, Core's `OpenSettings(addonName)`, which calls `NS.addon:OpenSettings`). It passes
 no `hideOnSettings`: the showroom sits in MEDIUM, under the settings panel, and the Skin tab is meant to
 be read beside it. With no library widgets the close alone is placed by hand, as before. The confirm
-popup and the sample tooltip in the Overlays section are specimens, not this addon's windows, and carry
-no title marks. The Addon surfaces section's `SettingsFrameTemplate` miniature
+popup, the two folded title bars and the sample tooltips in the Overlays section are specimens, not this
+addon's windows, and carry no title marks. The Addon surfaces section's `SettingsFrameTemplate` miniature
 (`modules/ShowroomOwner.lua`, `stockWindow`) is a specimen too: it has a title and the template's own
 `ClosePanelButton` (its click cleared), shown to be skinned, and is deliberately not given a
 `W.HeaderButtons` strip. The Library widgets header-mark sample (`modules/ShowroomWidgets.lua`, `headerStrip`; ST-HB)
@@ -127,14 +127,14 @@ to show the library's default strip, which has the gear on by default since the 
 
 ### Tooltip placement (LibKa0s#92, AD-92-ST)
 
-standalone-windows' *Tooltip placement* binds every tooltip this addon places itself. There is one:
-the Overlays section's sample tooltip (`modules/ShowroomOverlays.lua`, `placeTip`), a frame of this
-addon's shown on hover of "Hover me". The button is a control in the showroom's content, so it is a
-**body** element: the frame is shown, then placed by one `LibKa0s-Tooltip-1.0` `PlaceOr(tip, btn,
+standalone-windows' *Tooltip placement* binds every tooltip this addon places itself. There are two,
+both in the Overlays section (`modules/ShowroomOverlays.lua`, `placeTip`) and each on its own "Hover me"
+button: a plain frame, and a `GameTooltip` of this addon's own holding the block an addon adds to a game
+tooltip. Each button is a control in the showroom's content, so a **body** element: the tooltip is shown, then placed by one `LibKa0s-Tooltip-1.0` `PlaceOr(tip, btn,
 "body", R.Frame(), { comparisons = false })` call (Tooltip minor 2, RV124A-ST): `PlaceBeside` against
 the showroom window (`R.Frame()`, a group of one: nothing docks to it), right of the window and else
 left, its top level with the button's top, the library's 2 px `TIP_GAP` off, with no comparison anchor
-type (it is no item tooltip). When the placers cannot read the geometry the library takes
+type (neither is an item tooltip). When the placers cannot read the geometry the library takes
 `PlaceAttached`, then a plain `BOTTOM` on the button's `TOP` + `TIP_GAP`, and remembers the whole
 chain for `Replace`. Only with no `PlaceOr` to ask (no library) does the host write that attach-above
 itself, 2 px off. It used to sit on the button's top-right corner, 4 px off, the corner offset the rule
@@ -169,7 +169,12 @@ Every `.md` under `docs/` appears in exactly one table below (`documentation-§3
 generated directories are named once each and never enumerated per run: `docs/audits/`,
 `docs/reviews/`, `docs/automated-tests/`, `docs/revendor/`, `docs/perf-analysis/`, `docs/test-sim/`
 (the dated test and sim re-look bundles of `/dev-copilot:wow-test-sim-mode-data`, frozen once
-executed apart from their `04_PLAN.md` ledger).
+executed apart from their `04_PLAN.md` ledger), `docs/settings/` (the dated settings bundles of
+`/dev-copilot:wow-settings`, frozen once ruled apart from their `04_PLAN.md`), `docs/debug-coverage/`
+(the dated debug bundles of `/dev-copilot:wow-debug-coverage`, frozen once ruled apart from their
+`04_PLAN.md`), `docs/pre-release-checklist/` (the dated release checklists of
+`/dev-copilot:wow-release-checklist`, frozen, and `attempt.json`, the questions and answers of the
+release now being prepared).
 
 ### Required (documentation-§3, Tier 1)
 
@@ -178,7 +183,7 @@ executed apart from their `04_PLAN.md` ledger).
 | `scope.md` | What the showroom is for, who uses it, and what it deliberately is not |
 | `module-map.md` | Every non-vendored file, its responsibility, and its load-order constraint |
 | `schema.md` | The persisted shape, every default, the window position and the migration seam |
-| `settings-panel.md` | The panel tree, the General page's tabs, and the write seam |
+| `settings-panel.md` | The panel tree, the General page's tabs, the write seam, and what stays fixed by design |
 | `data-flow.md` | A skin pick (card, tab or `/st set`) to a repainted showroom; `/st` to an open window; login |
 | `common-tasks.md` | Recipes for the changes made most often here |
 
@@ -224,6 +229,8 @@ deviation not in this table is not ratified. **Re-check trigger** is the conditi
 | `slash-commands-§7` | **Step 1 pins `R_on` empty, and step 6 (no handler runs on a fire) has nothing to fire.** The conformance suite asks for a non-empty registration set while enabled, torn down to empty by the stand-down. This addon registers no event, message or bucket, so `tests/test_disabled.lua` asserts `R_on` is empty enabled and disabled alike, and step 6 is not applicable. The library's own EllesmereUI watcher frame (`Skin.__euiEventFrame`) is excluded, because it is LibKa0s's registration, not this addon's. The showroom's one `OnLooksChanged` listener is not in `R_on` either: LibKa0s-Skin-1.0 offers no unregister, so it is the one-way exception and gates its own body, redrawing only a shown window on a standing-up addon and leaving the redraw pending otherwise; step 6 pins zero section redraws on a skin change while disabled. | The showroom is a window the player opens: it watches nothing. Inventing a registration to tear down would be test theater. The stand-down is still real: the window closes and every route back to the screen refuses. | 2026-10-26 | The first event, message or bucket this addon registers: step 1 turns red, and its teardown arrives with it |
 | `skinning-§3`, `skinning-§9` | **Ignore settings panel defaults to off** (`skin.ignorePanel = false`, `defaults/Profile.lua`). The standard has it on in every profile, so a settings panel stays stock until the player clears it. No migration writes it: a profile that stored `true` keeps it, and one that left the box at the old ticked default takes the new one, since AceDB never stored it. The Skin tab's "Copy to every Ka0s addon..." still carries this addon's Scope to the others as the library does, but another addon's copy or Apply to all never writes this addon's Scope: it registers with `keepScope = true` (LibKa0s Skin minor 17, `core/SkinSetup.lua`; SF1-ST). Every other Ka0s addon keeps the standard's default. | The tester is the skin showroom. Its "(Scope: panel)" samples (AceGUI Dropdown, Ka0sMedia_Font, Ka0sMedia_Statusbar, the TreeGroup) go through PaintAce, which paints nothing while the panel is ignored, so with the box on by default they showed stock and hid the very skin they exist to show (smoke round 1, item 1). Owner's answer 4 of smoke round 2 (2026-11-17, SR2-STP), reversing ruling R8 of 2026-11-10 (QFE-ST2), which had reversed R4-ST1 of 2026-11-03: "The Skin Tester exists to show skinning, so stock samples by default defeat its purpose." | 2026-11-17 | The standard letting a showroom or developer addon default the Scope off, or the showroom's AceGUI samples moving to a window paint, which ends the need |
 | `standalone-windows` (*Which marks a window owes, and where they go*, v2.115.0) | **The Skin showroom, this addon's primary window, carries no lock mark.** Its header carries the minimize mark, the settings mark and the close (`W.HeaderButtons`, `modules/Showroom.lua`), and no `lock` / `unlock` extra. | A developer tool with no lock concept: the showroom is always draggable by its title bar (its dropped position is remembered through `NS.Windows`, and the settings panel's Reset position forgets it), and it has no *Locked* setting, `/st lock` verb or launcher *Locked* entry for a mark to toggle. Owner waiver of 2026-11-19 (Ka0sAddonsCommonTasks `docs/2026-11-19-ADOPTION_FEEDBACK/inputs/OWNER_FEEDBACK.md`, the HUD header rulings; AF-WVR-ST). | 2026-11-19 | The showroom gaining a locked setting (a *Locked* row, a `/st lock` verb or a launcher *Locked* entry), or its position persistence growing past the remembered drop into anything a lock would guard |
+| `localization-§1` | **English only.** The schema rows' labels and tooltips (`settings/Schema.lua`), the Master controls' notes (`settings/Panel.lua`) and some chat lines are English literals that do not go through `NS.L`. The rest is routed: the slash help, the showroom's chrome and headings, the Profiles page and the refusals (`locales/enUS.lua`). | A developer tool that ships in English and has no translation, so a routed string would have no reader. Owner's ruling (`SKT-20 (docs/audits/2026-12-30/)`). | 2026-12-31 | The first non-English locale file added to `locales/` |
+| `preview-mode` (*Preview / test mode*) | **No test mode.** The Skin showroom is a window the player places, and the addon ships no *Test mode* row, no `test` verb and no launcher entry for one. `docs/settings-panel.md` describes what Master controls shows instead. | The showroom holds nothing but samples, so it is its own preview: the player sees and places it with everything in it, and there is no live data for a test mode to stand in for. Owner's ruling (`docs/test-sim/2026-12-30/03_FIX_LIST.md`, the row for `SIM:2026-12-14:TS-8`). | 2026-12-31 | The showroom, or any other display this addon gains, showing live data |
 
 ### Files over the 1500-line cap
 

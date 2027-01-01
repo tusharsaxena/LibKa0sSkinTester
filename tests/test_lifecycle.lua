@@ -199,6 +199,18 @@ test("lifecycle: a bare /st reset explains the change rather than resetting or e
     assertTrue(pointed, "and names the replacement for the old behavior")
 end)
 
+test("lifecycle: a bare /st reset names the page whose Defaults button resets everything", function()
+    -- red under: "the Defaults button on the settings page", when only General of the three pages has one.
+    local NS, _, mock = T.bootAddon()
+    local mark, line = #mock.prints, nil
+    runCmd(NS, "reset")
+    for i = mark + 1, #mock.prints do
+        if mock.prints[i]:find("/st resetall", 1, true) then line = mock.prints[i] end
+    end
+    line = tostring(line):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+    assertTrue(line:find("or the Defaults button on the General page.", 1, true) ~= nil, line)
+end)
+
 test("lifecycle: /st resetall asks for confirmation rather than resetting outright", function()
     local NS, _, mock = T.bootAddon()
     NS.addon.Settings.Helpers.Set("scale", 1.5)

@@ -374,14 +374,26 @@ NS.Showroom.Hide()
 -- ceilings are one constant over both profiles, so they take Forever's figure plus about 20, to the
 -- nearest 10.
 --
+-- Re-pinned 2026-12-31 (the save box samples, LibKa0s v1.151.1) at 1268 calls and 244929.1 bytes (Retail)
+-- and 1294.5 and 245713.1 (Forever) for skinRepaint, 911 / 179484.8 and 948 / 180268.8 for
+-- selectorPickInView: +84 calls and about +9.8 KB per switch on both. All of it is the Controls
+-- section's four new boxes, each repainting its box, its Save button and its state edge; the re-vendor
+-- alone measured the old figures exactly. Pinned as before.
+--
+-- Re-pinned 2026-12-31 (the four samples the owner accepted that day: the figure box, the folded title
+-- bars, the addon-block tooltip and the text colors) at 1303 calls and 256049.1 bytes (Retail) and 1329.5
+-- and 256833.1 (Forever) for skinRepaint, 926 / 186148.8 and 963 / 186932.8 for selectorPickInView. By
+-- sample, skinRepaint on Retail: the figure box +7 calls and +856 bytes, the two folded bars +6 and +3136,
+-- the block's hover button +7 and +1248, the text colors' lines and captions +15 and +5880.
+--
 -- Raise a ceiling only by re-measuring and saying why; a rise IS the finding. A LibKa0s re-vendor or a
 -- new sample moves the repaint's figures, so that is the moment to re-measure and re-pin them.
 local FOREVER = os.getenv("KA0S_KIT_CLIENT") == "forever"
-local REPAINT_MAX_BYTES, REPAINT_MAX_API = 235840, FOREVER and 1211 or 1184
+local REPAINT_MAX_BYTES, REPAINT_MAX_API = 256860, FOREVER and 1330 or 1303
 assert_(repaint.apiPerIter <= REPAINT_MAX_API,
     ("skinRepaint made %.1f API calls, over its pinned %d (%s profile)"):format(repaint.apiPerIter,
         REPAINT_MAX_API, FOREVER and "forever" or "retail"))
-local PICK_MAX_BYTES, PICK_MAX_API = 170530, FOREVER and 864 or 827
+local PICK_MAX_BYTES, PICK_MAX_API = 186960, FOREVER and 963 or 926
 assert_(pickInView.apiPerIter <= PICK_MAX_API,
     ("selectorPickInView made %.1f API calls, over its pinned %d (%s profile)"):format(
         pickInView.apiPerIter, PICK_MAX_API, FOREVER and "forever" or "retail"))
@@ -413,8 +425,8 @@ end
 --
 -- WHAT IS COVERED. The showroom, the addon's one window: a re-open of the built window, the open
 -- that runs a redraw left pending by a skin change while it was hidden (T2), the fold and unfold
--- (T3), the Master scale and opacity reapply (T4), a wheel scroll (T5) and the Chrome section's
--- sample tab click (T6). The library windows the addon configures, opened through its own seams:
+-- (T3), the Master scale and opacity reapply (T4), a wheel scroll (T5), the Chrome section's
+-- sample tab click (T6) and the "just saved" save box saving again. The library windows the addon configures, opened through its own seams:
 -- the debug console (first open and re-open) and the skin picker (`/st skin`, a re-open). The settings
 -- pages, though the library composes both (no host-built list, maker or custom widget): the landing
 -- page's first draw, the General page's first draw, re-show and each tab. The report verbs:
@@ -452,6 +464,19 @@ end
 -- (reportList 13147 -> 13700, 20 -> 21 lines), showing the console applies the scale
 -- (debugConsoleReopen 788 -> 932) and the library's diagnostics report is about 4.4 KB larger
 -- (reportDiagnostics 89529 -> 93923, the same 32 lines).
+--
+-- The save box samples (LibKa0s v1.151.1, 2026-12-31): four more boxes in the first view's Controls
+-- section, so showroomFirstOpen (about 3.78 -> 4.55 MB, 250 -> 411 calls, 118 -> 138 frames),
+-- firstRunIdlePicker, which opens it too, and selectorPick (178144 -> 187920 bytes, 311 -> 391 calls)
+-- grow by them. debugConsoleFirstOpen reads 422983 for 403143: a Lua table that holds every painted
+-- frame doubles inside that call instead of before it (four plain edit boxes in their place give the
+-- same step, eight do not). saveBoxGreenAgain is new.
+--
+-- The four samples of 2026-12-31 (the figure box in Panels, two folded title bars and the addon-block
+-- tooltip's button in Overlays, the text colors in Values) are below the first view, so they show in the
+-- stepped build (showroomSectionsStepped 7.70 -> 8.52 MB, 917 -> 1018 calls, 243 -> 268 frames), in the
+-- pick (selectorPick 187920 -> 194584 bytes, 391 -> 429 calls) and in Overlays' paint as it scrolls in
+-- (scrollRevealAfterPick 69251 -> 74155 bytes, 96 -> 108 calls).
 local BUDGET_CEIL = {
     showroomReopen             = { bytes = 200, api = 0, frames = 0, widgets = 0 },
     reopenPendingRedraw        = { bytes = 16800, api = 7, frames = 0, widgets = 0 },
@@ -460,8 +485,9 @@ local BUDGET_CEIL = {
     masterScale                = { bytes = 200, api = 0, frames = 0, widgets = 0 },
     masterAlpha                = { bytes = 200, api = 0, frames = 0, widgets = 0 },
     scrollWheel                = { bytes = 200, api = 0, frames = 0, widgets = 0 },
+    saveBoxGreenAgain          = { bytes = 36300, api = 43, frames = 0, widgets = 0 },
     sampleTabClick             = { bytes = 20200, api = 14, frames = 2, widgets = 0 },
-    debugConsoleFirstOpen      = { bytes = 411200, api = 58, frames = 18, widgets = 0 },
+    debugConsoleFirstOpen      = { bytes = 431500, api = 58, frames = 18, widgets = 0 },
     debugConsoleReopen         = { bytes = 960, api = 0, frames = 0, widgets = 0 },
     skinPickerReopen           = { bytes = 359700, api = 32, frames = 0, widgets = 6 },
     landingPageFirstOpen       = { bytes = 712500, api = 147, frames = 0, widgets = 25 },
@@ -477,12 +503,12 @@ local BUDGET_CEIL = {
     reportDiagnostics          = { bytes = 95900, api = 45, frames = 1, widgets = 0, lines = 34 },
     reportList                 = { bytes = 14000, api = 22, frames = 0, widgets = 0, lines = 22 },
     reportProfileList          = { bytes = 7000, api = 6, frames = 0, widgets = 0, lines = 5 },
-    showroomFirstOpen          = { bytes = 3858600, api = 255, frames = 121, widgets = 4 },
-    showroomSectionsStepped    = { bytes = 7820400, api = 935, frames = 247, widgets = 3, steps = 10 },
+    showroomFirstOpen          = { bytes = 4637100, api = 420, frames = 141, widgets = 4 },
+    showroomSectionsStepped    = { bytes = 8689300, api = 1039, frames = 274, widgets = 3, steps = 10 },
     firstRunPickerEnable       = { bytes = 194400, api = 23, frames = 10, widgets = 0 },
-    firstRunIdlePicker         = { bytes = 5082500, api = 334, frames = 141, widgets = 9 },
-    selectorPick               = { bytes = 180700, api = 318, frames = 0, widgets = 0 },
-    scrollRevealAfterPick      = { bytes = 70700, api = 98, frames = 0, widgets = 0 },
+    firstRunIdlePicker         = { bytes = 5857300, api = 498, frames = 162, widgets = 9 },
+    selectorPick               = { bytes = 198500, api = 438, frames = 0, widgets = 0 },
+    scrollRevealAfterPick      = { bytes = 75700, api = 111, frames = 0, widgets = 0 },
 }
 
 local PB = dofile("tests/_kit/perf_budget.lua")
@@ -572,6 +598,19 @@ do
         local dir = 1
         B:frame("scrollWheel", function() dir = -dir; wheel(f.scroll, dir) end,
             spec("scrollWheel", { iters = 50 }))
+    end
+
+    -- The "just saved" save box sample saving again as its two seconds end (THE SAVE BOX,
+    -- modules/ShowroomControls.lua): the one thing an open showroom does by itself. The mock answers
+    -- HasFocus with the frame, so the client's false is said here.
+    do
+        local box = R.Section("controls").saveBoxes.justSaved
+        rawset(box, "HasFocus", function() return false end)
+        box.__fire("OnShow")
+        B:frame("saveBoxGreenAgain", function() mock.fireCTimers() end,
+            spec("saveBoxGreenAgain", { iters = 20 }))
+        rawset(box, "HasFocus", nil)
+        mock.fireCTimers()
     end
 
     -- T6: the Chrome section's sample tabs, a click from the first to the third.

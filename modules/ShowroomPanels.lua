@@ -1,6 +1,6 @@
 local _, NS = ...
 -- modules/ShowroomPanels.lua — the Panels section: the surfaces a window is built from (Panel, Inset,
--- Card), a rule, a settings drawer open and closed, the test and simulation strips, the combat cover
+-- Card, as a text card and as a figure box), a rule, a settings drawer open and closed, the test and simulation strips, the combat cover
 -- and a nav-rail entry selected and not.
 
 local R, L = NS.Showroom, NS.L
@@ -10,6 +10,23 @@ local function boxed(cell, w, h)
     f:SetSize(w, h)
     f:SetPoint("TOPLEFT")
     return f
+end
+
+-- One figure and the label that names it, in the look the collection's figure boxes share
+-- (skinning-§12): the skin's Card as it is, the label first in text.muted, the figure under it, larger,
+-- in text.highlight. The figure is never the Card's title, which would paint it gold.
+local function figureBox(cell, paint)
+    local box = boxed(cell, 140, 60)
+    box.label = box:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    box.label:SetPoint("TOP", box, "TOP", 0, -10)
+    box.label:SetText("Items seen")
+    box.figure = box:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+    box.figure:SetPoint("TOP", box.label, "BOTTOM", 0, -6)
+    box.figure:SetText("1,024")
+    paint("Card", box)
+    paint("Text", box.label, "muted")
+    paint("Text", box.figure, "text.highlight")
+    return box
 end
 
 local function label(parent, text, template)
@@ -28,11 +45,13 @@ R.AddSection("panels", L["Panels"], function(body, paint)
     local card = boxed(g:Add(140, 60, "Card"), 140, 60)
     local title = card:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     title:SetPoint("TOPLEFT", card, "TOPLEFT", 8, -8)
-    title:SetText("1,024")
+    title:SetText("A card")
     local text = card:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     text:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -4)
-    text:SetText("items seen")
+    text:SetText("Its text")
     paint("Card", card, { title = title, text = text })
+    body.card = card
+    body.figureBox = figureBox(g:Add(140, 60, "Figure box"), paint)
 
     local rule = g:Add(200, 8, "Divider"):CreateTexture(nil, "ARTWORK")
     rule:SetPoint("LEFT")
