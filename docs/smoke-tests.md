@@ -74,7 +74,7 @@ is no absence check.
 - **SLASH-7. A bare `/st reset` (SR-2 of `docs/settings/2026-12-30/`).** `/st reset`. → Two chat lines and nothing is
   reset: the first says it takes a setting path, the second ends "or the Defaults button on the General page." Open
   Settings -> AddOns -> Ka0s Skin Tester -> General → that button is at the top of the page. Fail: a line naming "the
-  settings page", a setting reset, or a Lua error. Result:
+  settings page", a setting reset, or a Lua error. Result: pass (the owner's word, 2027-01-01)
 
 ## Settings panel
 
@@ -261,7 +261,7 @@ is no absence check.
   clients. General -> Window → hover "Tool window scale". → "Scales this addon's debug console, copy,
   performance and skin picker windows. Separate from Master scale.", then "Default: 1." Open each: `/st debug`,
   the console's Copy, `/st perf` and `/st skin`. Fail: an export, simulator or icon window named, one of the
-  four missing, or a Lua error. Result:
+  four missing, or a Lua error. Result: pass (the owner's word, 2027-01-01)
 
 ## Profiles
 
@@ -287,7 +287,7 @@ is no absence check.
   and pick Open skin selector from the minimap button's menu. → Each prints one line, "Not available during a
   performance capture.", and nothing opens. Finish or cancel the run, then type `/st skin`. → The picker opens.
   Fail: a picker, a showroom or a widths report during the capture, or two lines for one command.
-  Result:
+  Result: pass (the owner's word, 2027-01-01)
 
 ## Combat
 
@@ -328,11 +328,11 @@ is no absence check.
   Result: pass (owner-marked 2026-12-19)
 - **DIAG-11. The showroom's open and the long-frame watch in the debug console (PL-R-LibKa0sSkinTester; LibKa0s v1.137.0 DebugLogTiming).** `/reload`, `/st debug on`, then `/st show`. → The console has a [TIMING] line "showroom (first): <ms> ms (build <ms>) heap +<n> MB 2 of 12 sections, 10 stepped", under 50 ms (no "over the 50 ms budget"), and then one "showroom sections: 10 steps, ... largest step <ms> ms" line. Close and reopen → no second "(first)" line. `/st diagnostics` → its timing section reads "showroom: 1x, first <ms> ms, ..." and the showroom line reads "pending=0". Fail: no TIMING line, a line marked over its budget, pending above 0 once the window has been open a second, or a Lua error. Result: owner reported pass (2026-12-25)
 - **DIAG-12. The showroom's title joins its name and view with a middle dot (SKT-16).** `/st show` in Ka0s Default, then in Glass and WoW Forever. → The title bar reads **Skin Tester · Skin showroom**, the dot drawn in that skin's title font. The library's own windows keep their dash, as in **Skin Tester — Debug**. Fail: a dash in the showroom's title, or an empty box in place of the dot.
-  Result:
+  Result: pass (the owner's word, 2027-01-01)
 - **DIAG-13. The console explains what the showroom did (DC-2, DC-5, DC-7, DC-10 of `docs/debug-coverage/2026-12-30/`).** `/st debug on`, `/st show`, and press Escape. → "[Showroom] shown", then "[Showroom] hidden (Escape)" (Escape closes the console too; `/st debug` brings it back). `/st show`, click the Obsidian card, then click it again. → The first click writes "[Showroom] redrawn in ka0s:obsidian" and no [Selector] line; the second writes only "[Selector] obsidian is already worn". Close the window, `/st set skin.skin glass`, `/st show`. → "look changed to ka0s:glass: redraw waits for the window", then "held redraw done" and "shown". Close it, `/st set alpha 0`, then press the showroom's key or pick Show window in the minimap menu. → "[Showroom] not opened: opacity is 0". `/st set alpha 1` afterwards. Fail: a close with no line, "hidden" twice for one close, or two lines for the second click.
-  Result:
+  Result: pass (the owner's word, 2027-01-01)
 - **DIAG-14. The console explains a skin that is not worn, and the skin picker (DC-3, DC-6, DC-9 of `docs/debug-coverage/2026-12-30/`).** Without EllesmereUI installed, `/st debug on`, then choose EllesmereUI in the showroom's Source dropdown. → "[Skin] EllesmereUI chosen, still wearing Ka0s Default: EllesmereUI and its Blizzard Skin module are not loaded" (with the skin you wear), once; `/st diagnostics` has "EllesmereUI: painting=no" with the same reason. Choose Ka0s skins again. `/st skin`, then close it. → "[Skin] picker shown (/st skin)". On General -> Skin pick a font, then put it back to the skin's own. → No "not installed" line for a font from the list, and the last line reads "[Set] skin.font = (the skin's own)". With EllesmereUI and its Blizzard Skin module installed, if you have them: choose it, then go back to Ka0s skins. → No "still wearing" line while it paints, then "[Skin] reload needed to finish changing the skin". Fail: a "not installed" line for a shipped font, the same line twice in a row, or a reload asked for by `/st diagnostics`.
-  Result:
+  Result: pass (the owner's word, 2027-01-01)
 
 ## Degraded install
 
@@ -636,17 +636,17 @@ is no absence check.
 - **SHOW-86. The Source dropdown on its own row (SF-FIX, not run).**
   Open the showroom: the Source dropdown sits under the skin cards, inside the window's right edge, and still switches between Ka0s and EllesmereUI skins. Result: Passed (owner, 2026-11-02)
 - **SHOW-87. The save box in its four states (LibKa0s v1.152.0, `W.SaveBox`).** `/st show` in Ka0s Default and look at Controls, under the search boxes. → Four boxes in a row. "SaveBox (empty)" shows the gray hint "A note" and a muted Save. "SaveBox (unsaved)" holds "Prototype two" with an orange edge and a lit Save. "SaveBox (just saved)" holds "Prototype" with a green edge, a check mark and Saved, and the green stays for as long as you look, with no flicker. "SaveBox (saved)" holds "Prototype" with a plain edge, a check mark and Saved. Click Save on the unsaved box → its edge turns green, then plain after two seconds. Type in the empty box → orange; press Escape → it empties. Click into the just saved box and type → you keep the cursor and it turns orange. Pick Obsidian, Glass and WoW Forever in turn → each box keeps its state, in that skin's colors, with all four edges drawn. Fail: a box in another state, a missing bottom line, text running under the button, a green that blinks or goes out while you watch, the cursor taken from you, or a Lua error.
-  Result:
+  Result: pass (the owner's word, 2027-01-01)
 - **SHOW-88. The figure box (SKT-15, skinning-§12).** `/st show` in Ka0s Default and scroll to Panels. → "Card" shows a gold "A card" over "Its text". Beside it "Figure box" shows a small gray "Items seen" with a larger white "1,024" under it, both centered in the box. Pick Obsidian, Glass and WoW Forever in turn. → The label and the figure stay readable in each, the figure brighter than its label. Fail: a gold figure, a figure over its label, or text touching the box's edge.
-  Result:
+  Result: pass (the owner's word, 2027-01-01)
 - **SHOW-89. A folded window's mode word (TS-1 of `docs/test-sim/2026-12-30/`; LibKa0s `W.Fold`'s marker).** `/st show` in Ka0s Default and scroll to Overlays. → Under "Folded windows in test and sim mode" two small title bars read "A window TEST MODE" and "A window SIM", the first word in amber, the second in cyan, each on the title's line and in its font, clear of the bar's right edge. Pick Obsidian, Glass and WoW Forever in turn. → Both words take that skin's strip colors and title font and stay readable. Fail: a missing word, a word over the title or off the bar, or a color left from the skin before.
-  Result:
+  Result: pass (the owner's word, 2027-01-01)
 - **SHOW-90. The block Ka0s addons add to a tooltip (TS-2 of `docs/test-sim/2026-12-30/`; `LibKa0s-TooltipBlock-1.0`).** `/st show` in Ka0s Default, scroll to Overlays and hover the button over "Addon block in a tooltip (hover)". → A tooltip in the game's own frame opens beside the showroom: "A tooltip of the game's", a thin separator, "Sample addon: a block" in gold and larger, then a line for each role (heading, group, row, subrow, rate, note) with "its value" on the right, a small gap, and "Shift-click: what the key does" in small text, the key in yellow. Move off → it closes; hover again → the same lines, once each. Pick Obsidian, Glass and WoW Forever in turn and hover again. → The separator and every line take that skin's tooltip colors and stay readable on the game's frame. Fail: lines doubled, a separator across a line of text, a color left from the skin before, or the game's own tooltip changed on a bag item.
-  Result:
+  Result: pass (the owner's word, 2027-01-01)
 - **SHOW-91. The text colors (TS-3 of `docs/test-sim/2026-12-30/`).** `/st show` in Ka0s Default and scroll to Values. → Under Tooltip colors a "Text colors (text.*)" group lists every text color, `text.body` first, each a swatch with its name in that color, `text.value`, `text.bodyAlt`, `text.highlight`, `text.subtle`, `text.faint`, `text.strong` and `text.command` among them. Pick Obsidian, then Ember. → Every swatch and name changes with the skin. Fail: a name with no swatch, a line reading "none", two lines running into each other, or a color left from the skin before.
-  Result:
+  Result: pass (the owner's word, 2027-01-01)
 - **SHOW-92. Escape stops the showroom's unfinished build (SHOW-82 for Escape).** The build takes well under a second, so a macro does what Escape does, in the open's own frame. Make a macro of two lines, `/st show` and `/run LibKa0sSkinTesterShowroom:Hide()`. `/reload`, run it once, then `/st diagnostics`. → The showroom line reads "shown=false" with "pending" above 0; wait two seconds and run `/st diagnostics` again → "pending" is the same number. `/st show`, wait a second, then `/st diagnostics` → "pending=0", and every section is there when you scroll. Press Escape → the showroom closes. Fail: "pending" falling while the showroom is closed, a section left on its loading line, or a Lua error.
-  Result:
+  Result: pass (the owner's word, 2027-01-01)
 
 ## First-run skin picker
 
@@ -1072,4 +1072,4 @@ The settings review of 2026-12-30 (`docs/settings/2026-12-30/`, D-3) corrects tw
   (`/console scriptErrors 1`, or BugSack), log in to the world on Retail, then `/reload`; repeat on WoW
   Forever. No Lua error and no taint warning at login or after the reload, on either client. **Fail:**
   any Lua error naming this addon or LibKa0s, at login or after the reload.
-  Result: Retail: owner reported pass (2026-12-25); Forever: owner reported pass (2026-12-25)
+  Result: Retail: owner reported pass (2027-01-01); Forever: owner reported pass (2027-01-01)
